@@ -3,7 +3,7 @@ import SiteLayout from './components/SiteLayout'
 import { usePageTitle } from './lib/usePageTitle'
 import DataPage from './pages/DataPage'
 import FinderPage from './pages/FinderPage'
-import HomePage from './pages/HomePage'
+import HomePage from './pages/home/HomePage'
 import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipesPage from './pages/RecipesPage'
 

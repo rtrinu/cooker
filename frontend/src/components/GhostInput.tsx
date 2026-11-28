@@ -26,6 +26,12 @@ type GhostInputProps = Omit<
   onClear?: () => void
 }
 
+// Room for the × only while it shows, so an empty input keeps its full width
+// for the placeholder.
+function clearRoom(onClear: unknown, value: string) {
+  return onClear && value ? { paddingRight: '3.5rem' } : undefined
+}
+
 // A pantry list is edited as a whole more often than word by word.
 function selectAll(event: MouseEvent<HTMLInputElement>) {
   event.currentTarget.select()
@@ -124,6 +130,7 @@ export default function GhostInput({
       <input
         {...props}
         ref={inputRef}
+        style={clearRoom(onClear, value)}
         value={value}
         onDoubleClick={selectAll}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {

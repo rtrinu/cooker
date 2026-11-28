@@ -1,0 +1,161 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { getStats } from '../../api/client'
+import PantryForm from '../../components/PantryForm'
+import { coverage, plural, recipeHref } from './matches'
+import { scaled, stagger, useCountUp } from './motion'
+import { STAPLES } from './staples'
+import { useLiveMatches } from './useLiveMatches'
+import { usePantryDraft } from './usePantryDraft'
+
+// How much of the recipe the pantry covers, as a ring that fills.
+function Ring({ value }: { value: number }) {
+  const circumference = 2 * Math.PI * 18
+  return (
+    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-11 -rotate-90">
+      <circle cx="22" cy="22" r="18" fill="none" strokeWidth="4" className="stroke-field/12" />
+      <circle
+        cx="22"
+        cy="22"
+        r="18"
+        fill="none"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={circumference * (1 - value)}
+        className="stroke-heat transition-[stroke-dashoffset] duration-700 ease-out"
+      />
+    </svg>
+  )
+}
+
+// A dark pantry shelf: tap what you have and it lights up; the shelf below
+// fills with what that opens.
+export default function ShelfVersion() {
+  const draft = usePantryDraft()
+  const live = useLiveMatches(draft.pantry, 4)
+  const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
+  const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
+  const shown = useCountUp(total)
+
+  return (
+    <>
+      <section className="on-ink bg-ink text-field">
+        <div className="shell pb-16 pt-6 md:pb-24">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <h1
+              className="font-display leading-[0.86] lg:col-span-8"
+              style={scaled('--text-poster')}
+            >
+              Light up <span className="text-heat">your shelf.</span>
+            </h1>
+            <div className="lg:col-span-4 lg:pb-3" aria-live="polite">
+              <p
+                key={total}
+                className="home-land font-display tabular-nums leading-none text-heat"
+                style={scaled('--text-head')}
+              >
+                {shown.toLocaleString('en-US')}
+              </p>
+              <p className="mt-2 text-small text-field/60">
+                {live.active
+                  ? `${plural(total, 'recipe', 'recipes')} you can start`
+                  : 'recipes on the shelf'}
+              </p>
+            </div>
+          </div>
+
+          <ul
+            aria-label="Staples"
+            className="mt-10 grid grid-cols-3 gap-2 sm:grid-cols-4 md:gap-3 lg:grid-cols-6"
+          >
+            {STAPLES.map((name) => {
+              const on = draft.has(name)
+              return (
+                <li key={name}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => draft.toggle(name)}
+                    className={`flex aspect-[3/2] w-full lg:aspect-[2/1] items-end rounded-2xl p-3 text-left font-display text-lead transition-[background-color,color,box-shadow] duration-300 md:p-4 ${
+                      on
+                        ? 'home-press bg-heat text-ink shadow-[0_0_48px_-6px_var(--color-heat)]'
+                        : 'bg-field/[0.06] text-field/80 ring-1 ring-field/10 hover:bg-field/[0.11] hover:text-field'
+                    }`}
+                  >
+                    {name}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+
+          <div className="mt-8 rounded-2xl bg-heat p-4 text-ink md:p-6 [&_form]:mt-0">
+            <PantryForm
+              key={draft.seed.key}
+              compact
+              id="home-pantry"
+              initialValue={draft.seed.value}
+              onValueChange={draft.setPantry}
+              onSubmit={draft.submit}
+            />
+          </div>
+
+          {live.active && (
+            <ol
+              aria-label="Recipes for your pantry"
+              className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {live.items.map((hit, index) => (
+                <li key={hit.recipe.id} className="home-rise" style={stagger(index)}>
+                  <Link
+                    to={recipeHref(hit)}
+                    className="group flex h-full flex-col justify-between gap-6 rounded-2xl bg-field/[0.06] p-5 ring-1 ring-field/10 transition-colors hover:bg-field/[0.1]"
+                  >
+                    <span className="font-display text-lead text-field group-hover:text-heat">
+                      {hit.recipe.name}
+                    </span>
+                    <span className="flex items-center gap-3 text-small text-field/60">
+                      <Ring value={hit.pantry_coverage} />
+                      <span className="tabular-nums">{coverage(hit)} ingredients</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+          {live.unmatched.length > 0 && (
+            <p className="mt-4 text-small text-field/60">
+              Nothing on the shelf uses {live.unmatched.join(', ')}.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="bg-heat section">
+        <div className="shell grid gap-10 md:grid-cols-2">
+          <h2 className="font-display leading-[0.9]" style={scaled('--text-head')}>
+            Ranked by what you’re missing.
+          </h2>
+          <p className="max-w-lg text-lead text-ink/80 md:pt-3">
+            Every recipe is scored by how much of its list you already have.
+            Missing ingredients stay on the card, so you know what the shop run
+            is before you start.
+          </p>
+        </div>
+      </section>
+
+      <section className="on-ink bg-ink section text-field">
+        <div className="shell max-w-5xl">
+          <h2 className="font-display leading-[0.92]" style={scaled('--text-head')}>
+            No accounts. No tracking. <span className="text-heat">No guesswork.</span>
+          </h2>
+          <p className="mt-6 max-w-2xl text-lead text-field/70">
+            Nutrition comes from the recipe or its ingredients, never from thin
+            air. No panel means nobody measured it.
+          </p>
+        </div>
+      </section>
+    </>
+  )
+}

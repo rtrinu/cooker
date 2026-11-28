@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -19,6 +20,8 @@ type PantryFormProps = {
   support?: ReactNode
   id?: string
   status?: ButtonStatus
+  // Reports every edit, for pages that react to the pantry as it is typed.
+  onValueChange?: (value: string) => void
 }
 
 export default function PantryForm({
@@ -28,12 +31,16 @@ export default function PantryForm({
   hero = false,
   support,
   id = 'pantry',
-  ...submitButton
+  ...optional
 }: PantryFormProps) {
   const [value, setValue] = useState(initialValue)
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerId = useId()
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
+  const { onValueChange } = optional
+  useEffect(() => {
+    onValueChange?.(value)
+  }, [value, onValueChange])
 
   const terms = splitPantry(value)
   const uniqueTerms = [
@@ -171,7 +178,7 @@ export default function PantryForm({
             autoCapitalize="none"
             spellCheck={false}
             aria-describedby={`${id}-hint`}
-            className="w-full bg-transparent py-1 pr-14 font-display text-poster text-heat outline-none placeholder:text-heat/80"
+            className="w-full bg-transparent py-1 font-display text-poster text-heat outline-none placeholder:text-heat/80"
           />
         </div>
 
@@ -180,7 +187,7 @@ export default function PantryForm({
         {selectedList}
 
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Button type="submit" tone="ink" status={submitButton.status}>
+          <Button type="submit" tone="ink" status={optional.status}>
             Find recipes
           </Button>
           <p id={`${id}-hint`} className="text-small text-ink/80">
@@ -216,9 +223,9 @@ export default function PantryForm({
           autoCapitalize="none"
           spellCheck={false}
           aria-describedby={`${id}-hint`}
-          className="min-h-14 w-full min-w-0 bg-ink px-5 pr-14 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
+          className="min-h-14 w-full min-w-0 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
         />
-        <Button type="submit" tone="ink" status={submitButton.status}>
+        <Button type="submit" tone="ink" status={optional.status}>
           Find recipes
         </Button>
       </div>
