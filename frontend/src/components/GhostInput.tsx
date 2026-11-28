@@ -5,12 +5,14 @@ import {
   type ChangeEvent,
   type InputHTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
+  type RefObject,
 } from 'react'
 import type { Ghost } from '../lib/pantry'
 
 type GhostInputProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
-  'value' | 'onChange'
+  'value' | 'onChange' | 'onFocus' | 'onBlur'
 > & {
   value: string
   onValueChange: (value: string) => void
@@ -20,6 +22,41 @@ type GhostInputProps = Omit<
   // up with the typed text.
   ghostClassName: string
   wrapperClassName?: string
+  // Shows a clear (×) button at the end of the input while it holds text.
+  onClear?: () => void
+}
+
+// A pantry list is edited as a whole more often than word by word.
+function selectAll(event: MouseEvent<HTMLInputElement>) {
+  event.currentTarget.select()
+}
+
+// Clears the input and returns focus to it; hidden while there is no text.
+function ClearButton({
+  value,
+  onClear,
+  inputRef,
+}: {
+  value: string
+  onClear?: () => void
+  inputRef: RefObject<HTMLInputElement | null>
+}) {
+  if (!onClear || !value) {
+    return null
+  }
+  return (
+    <button
+      type="button"
+      aria-label="Clear ingredients"
+      onClick={() => {
+        onClear()
+        inputRef.current?.focus()
+      }}
+      className="absolute inset-y-0 right-0 flex min-w-12 items-center justify-center text-lead leading-none text-heat/80 hover:text-heat focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-heat"
+    >
+      <span aria-hidden="true">×</span>
+    </button>
+  )
 }
 
 function ghostText(ghost: Ghost) {
@@ -37,13 +74,13 @@ export default function GhostInput({
   onAccept,
   ghostClassName,
   wrapperClassName = '',
-  onFocus,
-  onBlur,
+  onClear,
   ...props
 }: GhostInputProps) {
   const [focused, setFocused] = useState(false)
   const [typed, setTyped] = useState<string | null>(null)
   const [overflowing, setOverflowing] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLSpanElement>(null)
   const candidate = focused && typed === value ? ghost : null
@@ -86,21 +123,19 @@ export default function GhostInput({
     <div className={`relative ${wrapperClassName}`}>
       <input
         {...props}
+        ref={inputRef}
         value={value}
+        onDoubleClick={selectAll}
         onChange={(event: ChangeEvent<HTMLInputElement>) => {
           setTyped(event.currentTarget.value)
           onValueChange(event.currentTarget.value)
         }}
         onKeyDown={handleKeyDown}
-        onFocus={(event) => {
+        onFocus={() => {
           setFocused(true)
           setTyped(null)
-          onFocus?.(event)
         }}
-        onBlur={(event) => {
-          setFocused(false)
-          onBlur?.(event)
-        }}
+        onBlur={() => setFocused(false)}
       />
       <div
         ref={overlayRef}
@@ -115,6 +150,7 @@ export default function GhostInput({
           {candidate && <span>{ghostText(candidate)}</span>}
         </span>
       </div>
+      <ClearButton value={value} onClear={onClear} inputRef={inputRef} />
     </div>
   )
 }

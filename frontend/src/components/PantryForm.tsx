@@ -114,15 +114,6 @@ export default function PantryForm({
         </span>
         Browse ingredients
       </button>
-      {terms.length > 0 && (
-        <button
-          type="button"
-          onClick={() => setValue('')}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center text-small font-semibold text-ink underline decoration-2 underline-offset-4 hover:decoration-4"
-        >
-          Clear all
-        </button>
-      )}
     </div>
   )
 
@@ -173,13 +164,14 @@ export default function PantryForm({
             onValueChange={setValue}
             ghost={ghost}
             onAccept={addIngredient}
-            ghostClassName="py-1 font-display text-poster text-heat/50"
+            ghostClassName="py-1 pr-14 font-display text-poster text-heat/50"
+            onClear={() => setValue('')}
             placeholder="what you have"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             aria-describedby={`${id}-hint`}
-            className="w-full bg-transparent py-1 font-display text-poster text-heat outline-none placeholder:text-heat/80"
+            className="w-full bg-transparent py-1 pr-14 font-display text-poster text-heat outline-none placeholder:text-heat/80"
           />
         </div>
 
@@ -217,13 +209,14 @@ export default function PantryForm({
           ghost={ghost}
           onAccept={addIngredient}
           wrapperClassName="flex min-w-0 flex-1"
-          ghostClassName="px-5 text-body text-heat/50"
+          ghostClassName="px-5 pr-14 text-body text-heat/50"
+          onClear={() => setValue('')}
           placeholder="eggs, flour, butter"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
           aria-describedby={`${id}-hint`}
-          className="min-h-14 w-full min-w-0 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
+          className="min-h-14 w-full min-w-0 bg-ink px-5 pr-14 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
         />
         <Button type="submit" tone="ink" status={submitButton.status}>
           Find recipes
