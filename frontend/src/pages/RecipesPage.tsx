@@ -7,6 +7,7 @@ import Pagination from '../components/Pagination'
 import RangeSlider, { type RangeValue } from '../components/RangeSlider'
 import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
+import { useSearchFeedback } from '../lib/searchFeedback'
 import { taxonomyLabel } from '../lib/labels'
 import { usePageTitle } from '../lib/usePageTitle'
 
@@ -136,6 +137,11 @@ export default function RecipesPage() {
     }),
     placeholderData: (previous) => previous,
   })
+  const { status, resultsRef, track } = useSearchFeedback<HTMLDivElement>({
+    key: params.toString(),
+    isFetching: recipes.isFetching,
+    isError: recipes.isError,
+  })
 
   // Push slider movements into the URL after a short pause so dragging does
   // not fire a request on every step.
@@ -167,6 +173,7 @@ export default function RecipesPage() {
       next.delete('page')
     }
     setParams(next)
+    return next.toString()
   }
 
   function clearFilters() {
@@ -230,7 +237,8 @@ export default function RecipesPage() {
               <SearchForm
                 key={q}
                 initialValue={q}
-                onSubmit={(value) => updateParam('q', value)}
+                onSubmit={(value) => track(updateParam('q', value))}
+                status={status}
                 label="Search recipes"
                 placeholder="Search by recipe name"
               />
@@ -314,7 +322,7 @@ export default function RecipesPage() {
             </div>
           )}
 
-          <div className="mt-8">
+          <div ref={resultsRef} className="mt-8">
             {recipes.isPending && <LoadingRows label="Loading recipes" rows={6} />}
             {recipes.isError && (
               <ErrorState

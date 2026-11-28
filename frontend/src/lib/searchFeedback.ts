@@ -46,15 +46,15 @@ const STATUS: Record<SearchProgress['phase'], ButtonStatus> = {
 
 // Drives a search button: loading from `track` until the submitted search
 // settles, then scrolls the results into view and shows success briefly.
-export function useSearchFeedback(
+export function useSearchFeedback<T extends HTMLElement = HTMLElement>(
   snapshot: SearchSnapshot,
   initialTarget?: string | null,
 ): {
   status: ButtonStatus
-  resultsRef: RefObject<HTMLElement | null>
+  resultsRef: RefObject<T | null>
   track: (target: string) => void
 } {
-  const resultsRef = useRef<HTMLElement | null>(null)
+  const resultsRef = useRef<T | null>(null)
   const [state, setState] = useState<{
     progress: SearchProgress
     scrolls: number
