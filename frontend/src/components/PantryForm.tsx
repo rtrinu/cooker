@@ -29,7 +29,7 @@ export default function PantryForm({
   hero = false,
   support,
   id = 'pantry',
-  status,
+  ...submitButton
 }: PantryFormProps) {
   const [value, setValue] = useState(initialValue)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -195,7 +195,7 @@ export default function PantryForm({
         {selectedList}
 
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Button type="submit" tone="ink" status={status}>
+          <Button type="submit" tone="ink" status={submitButton.status}>
             Find recipes
           </Button>
           <p id={`${id}-hint`} className="text-small text-ink/80">
@@ -228,7 +228,7 @@ export default function PantryForm({
           aria-describedby={`${id}-hint`}
           className="min-h-14 min-w-0 flex-1 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
         />
-        <Button type="submit" tone="ink" status={status}>
+        <Button type="submit" tone="ink" status={submitButton.status}>
           Find recipes
         </Button>
       </div>

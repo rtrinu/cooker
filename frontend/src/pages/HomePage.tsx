@@ -103,6 +103,7 @@ export default function HomePage() {
                 value
                   ? `/finder?ingredients=${encodeURIComponent(value)}`
                   : '/finder',
+                { state: { scrollToResults: true } },
               )
             }
             support={

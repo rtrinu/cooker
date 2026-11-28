@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getFinder, type FinderMode } from '../api/client'
-import { Button } from '../components/Button'
+import { Button, type ButtonStatus } from '../components/Button'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
 import FinderResultCard from '../components/FinderResultCard'
 import PageHero from '../components/PageHero'
 import Pagination from '../components/Pagination'
 import PantryForm from '../components/PantryForm'
+import { useSearchFeedback } from '../lib/searchFeedback'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const PAGE_SIZE = 10
@@ -16,9 +18,113 @@ const TABS: { mode: FinderMode; label: string }[] = [
   { mode: 'most', label: 'Most of my ingredients' },
 ]
 
+const EXAMPLE = 'eggs, flour, butter'
+
+type Origin = 'form' | 'example'
+
+function finderSearch(value: string) {
+  return new URLSearchParams({ ingredients: value }).toString()
+}
+
+function foundLabel(count: number) {
+  return `${count} ${count === 1 ? 'recipe' : 'recipes'} found`
+}
+
+// A search started on the home page arrives with this state and gets the
+// same scroll to the results as one started here.
+function homeSearchTarget(state: unknown, params: URLSearchParams) {
+  const fromSearch =
+    (state as { scrollToResults?: boolean } | null)?.scrollToResults === true
+  return fromSearch && params.get('ingredients')?.trim()
+    ? params.toString()
+    : null
+}
+
+// Announces the result count once a search settles, for screen readers. It
+// always renders so the live region exists before its text changes.
+function FoundStatus({
+  settled,
+  data,
+}: {
+  settled: boolean
+  data?: { count: number }
+}) {
+  return (
+    <p role="status" className="sr-only">
+      {settled && data ? foundLabel(data.count) : ''}
+    </p>
+  )
+}
+
+function FinderTabs({
+  mode,
+  onChange,
+}: {
+  mode: FinderMode
+  onChange: (mode: FinderMode) => void
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Which recipes to show"
+      className="mb-8 flex flex-wrap gap-2"
+    >
+      {TABS.map((tab) => {
+        const selected = tab.mode === mode
+        return (
+          <button
+            key={tab.mode}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(tab.mode)}
+            className={`min-h-11 px-4 py-2 text-small transition-colors ${
+              selected
+                ? 'bg-ink text-field'
+                : 'text-ink ring-1 ring-ink/30 hover:bg-ink/10'
+            }`}
+          >
+            {tab.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+// Runs a finder search from either button and tracks its progress, so only
+// the button that started it shows loading and success.
+function useFinderSearch(
+  params: URLSearchParams,
+  query: { isFetching: boolean; isError: boolean },
+) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const { status, resultsRef, track } = useSearchFeedback(
+    { key: params.toString(), ...query },
+    homeSearchTarget(location.state, params),
+  )
+  const [origin, setOrigin] = useState<Origin>('form')
+  const statuses: Record<Origin, ButtonStatus> = {
+    form: 'idle',
+    example: 'idle',
+    [origin]: status,
+  }
+
+  function search(value: string, from: Origin) {
+    if (!value) {
+      navigate('/finder')
+      return
+    }
+    setOrigin(from)
+    track(finderSearch(value))
+    navigate(`/finder?${finderSearch(value)}`)
+  }
+
+  return { status, statuses, resultsRef, search }
+}
+
 export default function FinderPage() {
   usePageTitle('Finder')
-  const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const ingredients = params.get('ingredients') ?? ''
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
@@ -29,6 +135,11 @@ export default function FinderPage() {
     queryFn: () => getFinder({ ingredients, mode, page, pageSize: PAGE_SIZE }),
     enabled: Boolean(ingredients.trim()),
     placeholderData: (previous) => previous,
+  })
+
+  const { status, statuses, resultsRef, search } = useFinderSearch(params, {
+    isFetching: results.isFetching,
+    isError: results.isError,
   })
 
   // A tab is its own order, so switching starts again at its first page.
@@ -63,29 +174,24 @@ export default function FinderPage() {
               initialValue={ingredients}
               compact
               id="finder-pantry"
-              onSubmit={(value) =>
-                navigate(
-                  value
-                    ? `/finder?ingredients=${encodeURIComponent(value)}`
-                    : '/finder',
-                )
-              }
+              status={statuses.form}
+              onSubmit={(value) => search(value, 'form')}
             />
             <Button
               type="button"
               className="mt-4 w-full sm:w-auto"
-              onClick={() =>
-                navigate('/finder?ingredients=eggs%2C%20flour%2C%20butter')
-              }
+              status={statuses.example}
+              onClick={() => search(EXAMPLE, 'example')}
             >
-              Try eggs, flour, butter
+              Try {EXAMPLE}
             </Button>
           </PageHero>
         </div>
       </section>
 
-      <section className="bg-field section-sm">
+      <section ref={resultsRef} className="bg-field section-sm">
         <div className="shell">
+          <FoundStatus settled={status === 'success'} data={results.data} />
           {!ingredients.trim() && (
             <EmptyState title="Add what you have.">
               Type one or more ingredients above, or browse the list to pick
@@ -106,35 +212,11 @@ export default function FinderPage() {
 
           {results.data && ingredients.trim() && (
             <>
-              <div
-                role="group"
-                aria-label="Which recipes to show"
-                className="mb-8 flex flex-wrap gap-2"
-              >
-                {TABS.map((tab) => {
-                  const selected = tab.mode === mode
-                  return (
-                    <button
-                      key={tab.mode}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => showMode(tab.mode)}
-                      className={`min-h-11 px-4 py-2 text-small transition-colors ${
-                        selected
-                          ? 'bg-ink text-field'
-                          : 'text-ink ring-1 ring-ink/30 hover:bg-ink/10'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  )
-                })}
-              </div>
+              <FinderTabs mode={mode} onChange={showMode} />
 
               <div>
                 <h2 className="font-display text-head">
-                  {results.data.count}{' '}
-                  {results.data.count === 1 ? 'recipe' : 'recipes'} found
+                  {foundLabel(results.data.count)}
                 </h2>
                 <p className="mt-2 max-w-2xl text-body text-muted-field">
                   Using {results.data.ingredients.join(', ')}.

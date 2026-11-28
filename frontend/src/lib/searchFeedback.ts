@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { ButtonStatus } from '../components/Button'
 
-export const SUCCESS_MS = 1600
+const SUCCESS_MS = 1600
 
 export type SearchProgress =
   | { phase: 'idle' }
@@ -55,20 +55,24 @@ export function useSearchFeedback(
   track: (target: string) => void
 } {
   const resultsRef = useRef<HTMLElement | null>(null)
-  const [state, setState] = useState<{ progress: SearchProgress; scrolls: number }>(
-    () => ({
-      progress: initialTarget
-        ? { phase: 'waiting', target: initialTarget }
-        : { phase: 'idle' },
-      scrolls: 0,
-    }),
-  )
+  const [state, setState] = useState<{
+    progress: SearchProgress
+    scrolls: number
+  }>(() => ({
+    progress: initialTarget
+      ? { phase: 'waiting', target: initialTarget }
+      : { phase: 'idle' },
+    scrolls: 0,
+  }))
   const { progress, scrolls } = state
 
   // Settle during render, as the query state arrives, rather than in an effect.
   const next = settleSearch(progress, snapshot)
   if (next.progress !== progress) {
-    setState({ progress: next.progress, scrolls: scrolls + Number(next.scroll) })
+    setState({
+      progress: next.progress,
+      scrolls: scrolls + Number(next.scroll),
+    })
   }
 
   useEffect(() => {
@@ -88,14 +92,18 @@ export function useSearchFeedback(
       return
     }
     const timeout = window.setTimeout(
-      () => setState((current) => ({ ...current, progress: { phase: 'idle' } })),
+      () =>
+        setState((current) => ({ ...current, progress: { phase: 'idle' } })),
       SUCCESS_MS,
     )
     return () => window.clearTimeout(timeout)
   }, [progress])
 
   const track = useCallback((target: string) => {
-    setState((current) => ({ ...current, progress: { phase: 'waiting', target } }))
+    setState((current) => ({
+      ...current,
+      progress: { phase: 'waiting', target },
+    }))
   }, [])
 
   return { status: STATUS[progress.phase], resultsRef, track }
