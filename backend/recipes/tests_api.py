@@ -110,48 +110,41 @@ class ApiTests(TestCase):
             [i["recipe"]["name"] for i in payload["items"]],
             ["Omelette", "Soup", "Fried Bread", "Wellington"],
         )
-        self.assertEqual(
-            (payload["count"], payload["any_count"], payload["all_count"]),
-            (4, 4, 2),
-        )
+        self.assertEqual(payload["count"], 4)
 
-    def test_finder_all_mode_needs_every_ingredient(self):
+    def test_finder_most_mode_ranks_by_pantry_ingredients_used(self):
         self._recipe_with(
             "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True
         )
         self._recipe_with("Soup", ["Egg", "Oil", "Broth"])
         self._recipe_with("Omelette", ["Egg"])
-        payload = self._finder(ingredients="egg, oil", mode="all")
+        payload = self._finder(ingredients="egg, oil", mode="most")
         self.assertEqual(
-            [i["recipe"]["name"] for i in payload["items"]], ["Soup", "Wellington"]
+            [i["recipe"]["name"] for i in payload["items"]],
+            ["Soup", "Wellington", "Omelette"],
         )
-        self.assertEqual(
-            (payload["count"], payload["any_count"], payload["all_count"]),
-            (2, 3, 2),
-        )
+        self.assertEqual(payload["count"], 3)
 
-    def test_finder_all_mode_empty_when_an_ingredient_is_unused(self):
+    def test_finder_most_mode_keeps_recipes_missing_a_pantry_ingredient(self):
         self._recipe_with("Omelette", ["Egg"])
-        payload = self._finder(ingredients="egg, dragonfruit", mode="all")
+        payload = self._finder(ingredients="egg, dragonfruit", mode="most")
         self.assertEqual(
-            (payload["count"], payload["any_count"], payload["all_count"]),
-            (0, 1, 0),
+            [i["recipe"]["name"] for i in payload["items"]], ["Omelette"]
         )
-        self.assertEqual(payload["items"], [])
         self.assertEqual(payload["unmatched"], ["dragonfruit"])
 
-    def test_finder_all_mode_counts_overlapping_pantry_terms(self):
+    def test_finder_counts_overlapping_pantry_terms(self):
         # One line can satisfy a broad and a narrow pantry term at once.
         self._recipe_with("Roast Breast", ["Chicken breast", "Salt"])
-        payload = self._finder(ingredients="chicken, chicken breast", mode="all")
+        payload = self._finder(ingredients="chicken, chicken breast", mode="most")
         self.assertEqual(
-            [i["recipe"]["name"] for i in payload["items"]], ["Roast Breast"]
+            payload["items"][0]["matched"], ["chicken", "chicken breast"]
         )
         self.assertEqual(payload["unmatched"], [])
 
     def test_finder_rejects_unknown_mode(self):
         response = self.client.get(
-            "/recipes/finder", query_params={"ingredients": "egg", "mode": "some"}
+            "/recipes/finder", query_params={"ingredients": "egg", "mode": "all"}
         )
         self.assertEqual(response.status_code, 422)
 

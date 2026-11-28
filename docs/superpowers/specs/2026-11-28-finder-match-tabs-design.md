@@ -1,4 +1,4 @@
-# Finder tabs: any vs all of my ingredients
+# Finder tabs: any vs most of my ingredients
 
 Date: 2026-11-28 · Size: small change
 
@@ -64,3 +64,14 @@ Maadnous, 2 of 17). The user wants two ways to look at a pantry:
 
 - Tab styling, consistent with the existing page.
 - Exact empty-state wording beyond the facts above.
+
+## Revision (2026-11-28): "All" became "Most"
+
+On real data no recipe uses all 7 of a typical pantry, so the All tab was
+empty. The user revised it: the second tab is labelled "Most of my
+ingredients", filters nothing, and ranks by how many pantry ingredients a
+recipe uses, then fewest to buy, then share, then name. A recipe using 5 of 7
+still shows. API `mode` is now `"any" | "most"` (URL `mode=most`); both tabs
+hold the same recipes, so `any_count`/`all_count` were removed and `count`
+serves both. A recipe line now counts toward every pantry term it touches
+("chicken breast" uses both "chicken" and "chicken breast").

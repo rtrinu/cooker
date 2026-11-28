@@ -41,15 +41,9 @@ class FinderHit:
 
 @dataclass
 class FinderResult:
-    """One page of a finder search plus the size of each tab.
+    """One page of a finder search and the number of recipes it ranks."""
 
-    ``any_count`` counts recipes that use at least one pantry term,
-    ``all_count`` those that use every term; ``items`` is the requested page
-    of the requested tab.
-    """
-
-    any_count: int
-    all_count: int
+    count: int
     items: list[FinderHit]
     unmatched: list[str]
 
@@ -90,15 +84,16 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     """Return a :class:`FinderResult` for a pantry.
 
     ``recipes`` is an iterable of ``Recipe`` objects with ``nutrition`` and
-    ``ingredients__ingredient`` selected. ``mode="any"`` lists every recipe
-    that uses at least one pantry term; ``mode="all"`` only those that use
-    every term. Both are ranked the same way: fewest ingredients still to buy,
-    then the larger share of the recipe the pantry covers, then name, so a
-    nearly complete short recipe beats a long one the pantry barely starts.
+    ``ingredients__ingredient`` selected. Both modes list every recipe that
+    uses at least one pantry term. ``mode="any"`` ranks by fewest ingredients
+    still to buy, so a nearly complete short recipe beats a long one the
+    pantry barely starts. ``mode="most"`` ranks by how many pantry terms the
+    recipe uses first, so the recipe that uses up most of the pantry leads.
+    Ties fall to fewer to buy, then the larger share covered, then name.
     """
     terms = pantry_terms(raw_ingredients)
     if not terms:
-        return FinderResult(0, 0, [], [])
+        return FinderResult(0, [], [])
 
     all_ingredient_tokens = {}
     matched_terms_seen = set()
@@ -123,7 +118,7 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
         for line, tokens in recipe_token_sets:
             # Every term a line touches counts as used: "chicken breast" uses
             # both a "chicken" and a "chicken breast" pantry term, and the
-            # all-ingredients tab must see both.
+            # most-ingredients ranking must see both.
             line_matched = False
             for term in terms:
                 if terms_touch(term.tokens, tokens):
@@ -152,12 +147,12 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
 
     hits.sort(
         key=lambda hit: (
+            -len(hit.matched) if mode == "most" else 0,
             hit.to_buy,
             -hit.pantry_coverage,
             hit.recipe.name.casefold(),
         )
     )
-    uses_all = [hit for hit in hits if len(hit.matched) == len(terms)]
 
     unmatched = [
         term.display for term in terms if term.display not in matched_terms_seen
@@ -166,10 +161,8 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     page = max(1, int(page or 1))
     page_size = min(50, max(1, int(page_size or 20)))
     start = (page - 1) * page_size
-    listed = uses_all if mode == "all" else hits
     return FinderResult(
-        any_count=len(hits),
-        all_count=len(uses_all),
-        items=listed[start : start + page_size],
+        count=len(hits),
+        items=hits[start : start + page_size],
         unmatched=unmatched,
     )

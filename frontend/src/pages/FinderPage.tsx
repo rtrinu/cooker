@@ -13,7 +13,7 @@ const PAGE_SIZE = 10
 
 const TABS: { mode: FinderMode; label: string }[] = [
   { mode: 'any', label: 'Any of my ingredients' },
-  { mode: 'all', label: 'All of my ingredients' },
+  { mode: 'most', label: 'Most of my ingredients' },
 ]
 
 export default function FinderPage() {
@@ -22,7 +22,7 @@ export default function FinderPage() {
   const [params, setParams] = useSearchParams()
   const ingredients = params.get('ingredients') ?? ''
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
-  const mode: FinderMode = params.get('mode') === 'all' ? 'all' : 'any'
+  const mode: FinderMode = params.get('mode') === 'most' ? 'most' : 'any'
 
   const results = useQuery({
     queryKey: ['finder', { ingredients, mode, page }],
@@ -31,11 +31,11 @@ export default function FinderPage() {
     placeholderData: (previous) => previous,
   })
 
-  // A tab is its own list, so switching starts again at its first page.
+  // A tab is its own order, so switching starts again at its first page.
   function showMode(nextMode: FinderMode) {
     const next = new URLSearchParams(params)
-    if (nextMode === 'all') {
-      next.set('mode', 'all')
+    if (nextMode === 'most') {
+      next.set('mode', 'most')
     } else {
       next.delete('mode')
     }
@@ -113,10 +113,6 @@ export default function FinderPage() {
               >
                 {TABS.map((tab) => {
                   const selected = tab.mode === mode
-                  const count =
-                    tab.mode === 'all'
-                      ? results.data.all_count
-                      : results.data.any_count
                   return (
                     <button
                       key={tab.mode}
@@ -129,7 +125,7 @@ export default function FinderPage() {
                           : 'text-ink ring-1 ring-ink/30 hover:bg-ink/10'
                       }`}
                     >
-                      {tab.label} ({count})
+                      {tab.label}
                     </button>
                   )
                 })}
@@ -152,21 +148,7 @@ export default function FinderPage() {
                 </div>
               )}
 
-              {results.data.items.length === 0 && mode === 'all' ? (
-                <div className="mt-8">
-                  <EmptyState title="No recipe uses all of them.">
-                    No recipe uses every ingredient you entered.{' '}
-                    <button
-                      type="button"
-                      className="underline underline-offset-4"
-                      onClick={() => showMode('any')}
-                    >
-                      Show recipes using any of them
-                    </button>
-                    .
-                  </EmptyState>
-                </div>
-              ) : results.data.items.length === 0 ? (
+              {results.data.items.length === 0 ? (
                 <div className="mt-8">
                   <EmptyState title="Nothing matched yet.">
                     Try one ingredient at a time, or a broader word such as

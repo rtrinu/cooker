@@ -66,7 +66,7 @@ def find_by_ingredients(
     ingredients: str,
     page: int = 1,
     page_size: int = 20,
-    mode: Literal["any", "all"] = "any",
+    mode: Literal["any", "most"] = "any",
 ):
     recipes = Recipe.objects.select_related("nutrition").prefetch_related(
         "ingredients__ingredient"
@@ -75,9 +75,7 @@ def find_by_ingredients(
         recipes, ingredients, page=page, page_size=page_size, mode=mode
     )
     return {
-        "count": result.all_count if mode == "all" else result.any_count,
-        "any_count": result.any_count,
-        "all_count": result.all_count,
+        "count": result.count,
         "ingredients": [term.display for term in pantry_terms(ingredients)],
         "unmatched": result.unmatched,
         "items": [

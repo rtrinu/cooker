@@ -96,9 +96,9 @@ export async function getRecipeBySlug(slug: string) {
   )
 }
 
-// "any": recipes using at least one pantry ingredient; "all": only those
-// using every one.
-export type FinderMode = 'any' | 'all'
+// Both list every recipe using at least one pantry ingredient. "any" ranks by
+// fewest ingredients to buy; "most" by how many pantry ingredients it uses.
+export type FinderMode = 'any' | 'most'
 
 export type FinderQuery = {
   ingredients: string
