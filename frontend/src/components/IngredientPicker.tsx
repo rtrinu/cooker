@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getAllIngredients, type Ingredient } from '../api/client'
 import { commonRank, groupRank, ingredientGroup } from '../lib/ingredients'
+import { pantryName } from '../lib/pantry'
 
 const NOISE = [
   ' and ',
@@ -85,6 +86,20 @@ function displayName(name: string) {
     .replace(/[\s,;:-]+$/, '')
     .trim()
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+}
+
+// Labels as they enter the pantry: one comma part each, chosen by the filter
+// text, with repeats shown once.
+function pantryLabels(items: { ingredient: Ingredient }[], q: string) {
+  const labels = new Map<string, { id: number; name: string }>()
+  for (const { ingredient } of items) {
+    const name = pantryName(ingredient.name, q)
+    const key = name.toLowerCase()
+    if (name && !labels.has(key)) {
+      labels.set(key, { id: ingredient.id, name })
+    }
+  }
+  return [...labels.values()]
 }
 
 function isClean(name: string) {
@@ -198,7 +213,7 @@ export default function IngredientPicker({
       : pool
   }, [all, group, q])
 
-  const visible = filtered.slice(0, 160)
+  const visible = pantryLabels(filtered, q).slice(0, 160)
   const status = ingredients.isPending
     ? 'Loading ingredients…'
     : ingredients.isError
@@ -301,20 +316,20 @@ export default function IngredientPicker({
 
       {visible.length > 0 && (
         <ul className="mt-2 flex max-h-80 flex-wrap gap-2 overflow-y-auto">
-          {visible.map(({ ingredient }) => {
-            const isSelected = selected.has(ingredient.name.toLowerCase())
+          {visible.map(({ id, name }) => {
+            const isSelected = selected.has(name.toLowerCase())
             return (
-              <li key={ingredient.id}>
+              <li key={id}>
                 <button
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => onToggle(ingredient.name)}
+                  onClick={() => onToggle(name)}
                   className={`${chipBase} ${
                     isSelected ? chipOn : chipOff
                   }`}
                 >
                   {isSelected ? '✓ ' : ''}
-                  {ingredient.name}
+                  {name}
                 </button>
               </li>
             )

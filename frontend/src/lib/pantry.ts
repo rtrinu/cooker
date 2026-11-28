@@ -93,3 +93,38 @@ export function termsTouch(term: string, ingredient: string) {
 export function currentTerm(text: string) {
   return text.slice(text.lastIndexOf(',') + 1).trim()
 }
+
+// The name an ingredient enters the pantry as: one comma part, never the
+// whole USDA-style name. Prefer the part holding what the user typed
+// ("Spices, oregano, dried" + "oreg" gives "oregano"), else the first part
+// ("Broccoli, raw" gives "Broccoli").
+export function pantryName(name: string, term = '') {
+  const parts = name
+    .split(',')
+    // A comma inside brackets leaves an unclosed "(" on the part: drop it.
+    .map((part) => part.replace(/\s*\([^)]*$/, '').trim())
+    .filter(Boolean)
+  const needle = term.trim().toLowerCase()
+  const holding = needle
+    ? parts.find((part) => part.toLowerCase().includes(needle))
+    : undefined
+  return holding ?? parts[0] ?? ''
+}
+
+// Suggestion names ready to show: pantry names for the typed term, without
+// ones already chosen or repeated, at most six.
+export function suggestionNames(
+  names: string[],
+  chosen: Set<string>,
+  term = '',
+) {
+  const unique = new Map<string, string>()
+  for (const name of names) {
+    const clean = pantryName(name, term)
+    const key = clean.toLowerCase()
+    if (clean && !chosen.has(key) && !unique.has(key)) {
+      unique.set(key, clean)
+    }
+  }
+  return [...unique.values()].slice(0, 6)
+}

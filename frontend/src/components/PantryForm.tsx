@@ -1,14 +1,12 @@
 import {
-  useDeferredValue,
   useId,
   useRef,
   useState,
   type FormEvent,
   type ReactNode,
 } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { getIngredientSuggestions } from '../api/client'
-import { currentTerm, splitPantry } from '../lib/pantry'
+import { splitPantry } from '../lib/pantry'
+import { usePantrySuggestions } from '../lib/usePantrySuggestions'
 import { Button, type ButtonStatus } from './Button'
 import IngredientPicker from './IngredientPicker'
 
@@ -35,22 +33,13 @@ export default function PantryForm({
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerId = useId()
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
-  const deferred = useDeferredValue(currentTerm(value))
-  const suggestions = useQuery({
-    queryKey: ['ingredient-suggestions', deferred],
-    queryFn: () => getIngredientSuggestions(deferred),
-    enabled: deferred.length >= 2,
-    staleTime: 60_000,
-  })
 
   const terms = splitPantry(value)
   const uniqueTerms = [
     ...new Map(terms.map((term) => [term.toLowerCase(), term])).values(),
   ]
   const chosen = new Set(terms.map((item) => item.toLowerCase()))
-  const visibleSuggestions = (suggestions.data ?? [])
-    .filter((ingredient) => !chosen.has(ingredient.name.toLowerCase()))
-    .slice(0, 6)
+  const { names: suggestions } = usePantrySuggestions(value, chosen)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -136,18 +125,18 @@ export default function PantryForm({
     </div>
   )
 
-  const suggestionList = visibleSuggestions.length > 0 && (
+  const suggestionList = suggestions.length > 0 && (
     <div className="mt-4 max-w-3xl">
       <p className="text-small text-ink/80">Add an ingredient</p>
       <ul className="mt-2 flex flex-wrap gap-2" aria-label="Ingredient suggestions">
-        {visibleSuggestions.map((ingredient) => (
-          <li key={ingredient.id}>
+        {suggestions.map((name) => (
+          <li key={name}>
             <button
               type="button"
-              onClick={() => addIngredient(ingredient.name)}
+              onClick={() => addIngredient(name)}
               className="min-h-11 bg-ink px-3 py-2 text-small font-semibold text-heat transition-[background-color,color,box-shadow] hover:bg-field hover:text-ink hover:shadow-[inset_0_0_0_2px_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
             >
-              {ingredient.name}
+              {name}
             </button>
           </li>
         ))}
