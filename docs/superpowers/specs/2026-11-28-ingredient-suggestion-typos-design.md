@@ -56,7 +56,9 @@ The user picked the recommendation (1).
     (one `icontains` filter per word), with the same ordering, compound-line
     filter and `limit`.
 - Vocabulary: the distinct lowercase alphabetic words (3+ letters) across names
-  of ingredients some recipe uses, built once per process and cached.
+  of ingredients some recipe uses, built on each fallback call (no cache: the
+  fallback only runs on a miss, ~1,400 words build in milliseconds, and new
+  imports show up without a restart).
 - Response shape is unchanged, so the frontend needs no change.
 
 ## Calls left to the builder (mine, correctable)
@@ -66,8 +68,6 @@ The user picked the recommendation (1).
 - Cutoff 0.8 and 4-letter minimum: tuned so "brocoli" → "broccoli" and
   "tomatoe" → "tomato" work while short words do not drift. Adjust if tests
   show misses.
-- The vocabulary cache lives for the server process; after importing new
-  recipes, restart the server to pick up new words.
 - Tests go in `backend/recipes/tests_api.py`: typo returns the right
   ingredient, correct spelling unchanged, nonsense input returns `[]`, short
   typo is not corrected.
