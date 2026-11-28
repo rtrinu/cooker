@@ -12,7 +12,8 @@
     "analyze:fix": "fallow fix --dry-run",
     "preview": "vite preview",
     "api:types": "openapi-typescript openapi.json -o src/api/schema.d.ts",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test": "node --test 'tests/**/*.test.ts'"
   },
   "dependencies": {
     "@fontsource-variable/work-sans": "^5.3.0",
