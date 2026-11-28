@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { getFinder } from '../api/client'
+import { getFinder, type FinderMode } from '../api/client'
 import { Button } from '../components/Button'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
 import FinderResultCard from '../components/FinderResultCard'
@@ -11,19 +11,37 @@ import { usePageTitle } from '../lib/usePageTitle'
 
 const PAGE_SIZE = 10
 
+const TABS: { mode: FinderMode; label: string }[] = [
+  { mode: 'any', label: 'Any of my ingredients' },
+  { mode: 'all', label: 'All of my ingredients' },
+]
+
 export default function FinderPage() {
   usePageTitle('Finder')
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const ingredients = params.get('ingredients') ?? ''
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
+  const mode: FinderMode = params.get('mode') === 'all' ? 'all' : 'any'
 
   const results = useQuery({
-    queryKey: ['finder', { ingredients, page }],
-    queryFn: () => getFinder({ ingredients, page, pageSize: PAGE_SIZE }),
+    queryKey: ['finder', { ingredients, mode, page }],
+    queryFn: () => getFinder({ ingredients, mode, page, pageSize: PAGE_SIZE }),
     enabled: Boolean(ingredients.trim()),
     placeholderData: (previous) => previous,
   })
+
+  // A tab is its own list, so switching starts again at its first page.
+  function showMode(nextMode: FinderMode) {
+    const next = new URLSearchParams(params)
+    if (nextMode === 'all') {
+      next.set('mode', 'all')
+    } else {
+      next.delete('mode')
+    }
+    next.delete('page')
+    setParams(next)
+  }
 
   function goToPage(nextPage: number) {
     const next = new URLSearchParams(params)
@@ -88,6 +106,36 @@ export default function FinderPage() {
 
           {results.data && ingredients.trim() && (
             <>
+              <div
+                role="tablist"
+                aria-label="Which recipes to show"
+                className="mb-8 flex flex-wrap gap-2"
+              >
+                {TABS.map((tab) => {
+                  const selected = tab.mode === mode
+                  const count =
+                    tab.mode === 'all'
+                      ? results.data.all_count
+                      : results.data.any_count
+                  return (
+                    <button
+                      key={tab.mode}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => showMode(tab.mode)}
+                      className={`min-h-11 px-4 py-2 text-small transition-colors ${
+                        selected
+                          ? 'bg-ink text-field'
+                          : 'text-ink ring-1 ring-ink/30 hover:bg-ink/10'
+                      }`}
+                    >
+                      {tab.label} ({count})
+                    </button>
+                  )
+                })}
+              </div>
+
               <div>
                 <h2 className="font-display text-head">
                   {results.data.count}{' '}
@@ -105,7 +153,21 @@ export default function FinderPage() {
                 </div>
               )}
 
-              {results.data.items.length === 0 ? (
+              {results.data.items.length === 0 && mode === 'all' ? (
+                <div className="mt-8">
+                  <EmptyState title="No recipe uses all of them.">
+                    No recipe uses every ingredient you entered.{' '}
+                    <button
+                      type="button"
+                      className="underline underline-offset-4"
+                      onClick={() => showMode('any')}
+                    >
+                      Show recipes using any of them
+                    </button>
+                    .
+                  </EmptyState>
+                </div>
+              ) : results.data.items.length === 0 ? (
                 <div className="mt-8">
                   <EmptyState title="Nothing matched yet.">
                     Try one ingredient at a time, or a broader word such as

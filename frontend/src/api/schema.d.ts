@@ -299,6 +299,10 @@ export interface components {
         FinderOut: {
             /** Count */
             count: number;
+            /** Any Count */
+            any_count: number;
+            /** All Count */
+            all_count: number;
             /** Ingredients */
             ingredients: string[];
             /** Unmatched */
@@ -582,6 +586,7 @@ export interface operations {
                 ingredients: string;
                 page?: number;
                 page_size?: number;
+                mode?: "any" | "all";
             };
             header?: never;
             path?: never;

@@ -271,6 +271,20 @@
               "type": "integer"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "schema": {
+              "default": "any",
+              "enum": [
+                "any",
+                "all"
+              ],
+              "title": "Mode",
+              "type": "string"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -881,6 +895,14 @@
             "title": "Count",
             "type": "integer"
           },
+          "any_count": {
+            "title": "Any Count",
+            "type": "integer"
+          },
+          "all_count": {
+            "title": "All Count",
+            "type": "integer"
+          },
           "ingredients": {
             "items": {
               "type": "string"
@@ -905,6 +927,8 @@
         },
         "required": [
           "count",
+          "any_count",
+          "all_count",
           "ingredients",
           "unmatched",
           "items"

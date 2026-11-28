@@ -96,14 +96,20 @@ export async function getRecipeBySlug(slug: string) {
   )
 }
 
+// "any": recipes using at least one pantry ingredient; "all": only those
+// using every one.
+export type FinderMode = 'any' | 'all'
+
 export type FinderQuery = {
   ingredients: string
+  mode?: FinderMode
   page?: number
   pageSize?: number
 }
 
 export async function getFinder({
   ingredients,
+  mode = 'any',
   page = 1,
   pageSize = 20,
 }: FinderQuery) {
@@ -112,6 +118,7 @@ export async function getFinder({
       params: {
         query: {
           ingredients,
+          mode,
           page,
           page_size: pageSize,
         },
