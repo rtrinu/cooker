@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getIngredientSuggestions } from '../api/client'
-import { splitPantry } from '../lib/pantry'
+import { currentTerm, splitPantry } from '../lib/pantry'
 import { Button, type ButtonStatus } from './Button'
 import IngredientPicker from './IngredientPicker'
 
@@ -35,7 +35,7 @@ export default function PantryForm({
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerId = useId()
   const pickerButtonRef = useRef<HTMLButtonElement>(null)
-  const deferred = useDeferredValue(value.trim())
+  const deferred = useDeferredValue(currentTerm(value))
   const suggestions = useQuery({
     queryKey: ['ingredient-suggestions', deferred],
     queryFn: () => getIngredientSuggestions(deferred),

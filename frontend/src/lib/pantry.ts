@@ -87,3 +87,9 @@ export function termsTouch(term: string, ingredient: string) {
   const bInA = [...b].every((token) => a.has(token))
   return aInB || bInA
 }
+
+// The term being typed: suggestions describe only the text after the last
+// comma, since the earlier terms are already chosen.
+export function currentTerm(text: string) {
+  return text.slice(text.lastIndexOf(',') + 1).trim()
+}
