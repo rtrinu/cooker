@@ -120,15 +120,20 @@ export default function RecipesPage() {
       'recipes',
       { q, category, cuisine, kcalMin, kcalMax, proteinMin, proteinMax, page },
     ],
-    queryFn: () =>
-      getRecipes({
+    // The limits travel with the page they produced: while the next page
+    // loads, the previous one stays on screen and its flags must still be
+    // worded against the limits that matched it.
+    queryFn: async () => ({
+      ...(await getRecipes({
         q,
         category,
         cuisine,
         ...limits,
         page,
         pageSize: PAGE_SIZE,
-      }),
+      })),
+      limits,
+    }),
     placeholderData: (previous) => previous,
   })
 
@@ -327,7 +332,10 @@ export default function RecipesPage() {
               <ul className="space-y-1">
                 {recipes.data.items.map((recipe) => (
                   <li key={recipe.id} className="min-w-0">
-                    <RecipeListItem recipe={recipe} limits={limits} />
+                    <RecipeListItem
+                      recipe={recipe}
+                      limits={recipes.data.limits}
+                    />
                   </li>
                 ))}
               </ul>
