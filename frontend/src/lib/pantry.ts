@@ -128,3 +128,29 @@ export function suggestionNames(
   }
   return [...unique.values()].slice(0, 6)
 }
+
+export type Ghost =
+  | { kind: 'continue'; name: string; rest: string }
+  | { kind: 'replace'; name: string }
+
+// What the pantry input previews for the term being typed: the rest of a name
+// the term starts, or, for a corrected typo (no name contains the term), the
+// top name as a replacement. A name that only contains the term ("flour" in
+// "Cornflour") is a jump, not a completion, so it gets no ghost.
+export function ghostFor(term: string, names: string[]): Ghost | null {
+  const needle = term.toLowerCase()
+  if (!needle || names.length === 0) {
+    return null
+  }
+  const lower = names.map((name) => name.toLowerCase())
+  const index = lower.findIndex(
+    (name) => name.startsWith(needle) && name.length > needle.length,
+  )
+  if (index >= 0) {
+    const name = names[index]
+    return { kind: 'continue', name, rest: name.slice(term.length) }
+  }
+  return lower.some((name) => name.includes(needle))
+    ? null
+    : { kind: 'replace', name: names[0] }
+}

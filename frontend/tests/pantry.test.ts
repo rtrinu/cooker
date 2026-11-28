@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   currentTerm,
+  ghostFor,
   pantryName,
   suggestionNames,
 } from '../src/lib/pantry.ts'
@@ -54,4 +55,29 @@ test('pantry names drop a bracket the comma cut open', () => {
     'Broccoli',
   )
   assert.equal(pantryName('Flour (almond)', 'flour'), 'Flour (almond)')
+})
+
+test('ghost continues a name the term starts', () => {
+  assert.deepEqual(ghostFor('BROC', ['Broccoli', 'Broccoli Pieces']), {
+    kind: 'continue',
+    name: 'Broccoli',
+    rest: 'coli',
+  })
+})
+
+test('ghost replaces a corrected typo', () => {
+  assert.deepEqual(ghostFor('brocoli', ['Broccoli']), {
+    kind: 'replace',
+    name: 'Broccoli',
+  })
+})
+
+test('no ghost when names only contain the term', () => {
+  assert.equal(ghostFor('flour', ['Cornflour', 'Oat flour']), null)
+})
+
+test('no ghost for an empty term, a finished name or no names', () => {
+  assert.equal(ghostFor('', ['Broccoli']), null)
+  assert.equal(ghostFor('broccoli', ['Broccoli']), null)
+  assert.equal(ghostFor('brocoli', []), null)
 })

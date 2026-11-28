@@ -8,6 +8,7 @@ import {
 import { splitPantry } from '../lib/pantry'
 import { usePantrySuggestions } from '../lib/usePantrySuggestions'
 import { Button, type ButtonStatus } from './Button'
+import GhostInput from './GhostInput'
 import IngredientPicker from './IngredientPicker'
 
 type PantryFormProps = {
@@ -39,7 +40,7 @@ export default function PantryForm({
     ...new Map(terms.map((term) => [term.toLowerCase(), term])).values(),
   ]
   const chosen = new Set(terms.map((item) => item.toLowerCase()))
-  const { names: suggestions } = usePantrySuggestions(value, chosen)
+  const { names: suggestions, ghost } = usePantrySuggestions(value, chosen)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -165,11 +166,14 @@ export default function PantryForm({
           <label htmlFor={id} className="sr-only">
             Ingredients you already have
           </label>
-          <input
+          <GhostInput
             id={id}
             type="text"
             value={value}
-            onChange={(event) => setValue(event.target.value)}
+            onValueChange={setValue}
+            ghost={ghost}
+            onAccept={addIngredient}
+            ghostClassName="py-1 font-display text-poster text-heat/50"
             placeholder="what you have"
             autoComplete="off"
             autoCapitalize="none"
@@ -205,17 +209,21 @@ export default function PantryForm({
         Ingredients you already have
       </label>
       <div className="flex max-w-3xl flex-col gap-2 sm:flex-row">
-        <input
+        <GhostInput
           id={id}
           type="text"
           value={value}
-          onChange={(event) => setValue(event.target.value)}
+          onValueChange={setValue}
+          ghost={ghost}
+          onAccept={addIngredient}
+          wrapperClassName="flex min-w-0 flex-1"
+          ghostClassName="px-5 text-body text-heat/50"
           placeholder="eggs, flour, butter"
           autoComplete="off"
           autoCapitalize="none"
           spellCheck={false}
           aria-describedby={`${id}-hint`}
-          className="min-h-14 min-w-0 flex-1 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
+          className="min-h-14 w-full min-w-0 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
         />
         <Button type="submit" tone="ink" status={submitButton.status}>
           Find recipes
