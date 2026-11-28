@@ -140,6 +140,15 @@ class ApiTests(TestCase):
         self.assertEqual(payload["items"], [])
         self.assertEqual(payload["unmatched"], ["dragonfruit"])
 
+    def test_finder_all_mode_counts_overlapping_pantry_terms(self):
+        # One line can satisfy a broad and a narrow pantry term at once.
+        self._recipe_with("Roast Breast", ["Chicken breast", "Salt"])
+        payload = self._finder(ingredients="chicken, chicken breast", mode="all")
+        self.assertEqual(
+            [i["recipe"]["name"] for i in payload["items"]], ["Roast Breast"]
+        )
+        self.assertEqual(payload["unmatched"], [])
+
     def test_finder_rejects_unknown_mode(self):
         response = self.client.get(
             "/recipes/finder", query_params={"ingredients": "egg", "mode": "some"}

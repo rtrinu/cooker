@@ -107,7 +107,7 @@ export default function FinderPage() {
           {results.data && ingredients.trim() && (
             <>
               <div
-                role="tablist"
+                role="group"
                 aria-label="Which recipes to show"
                 className="mb-8 flex flex-wrap gap-2"
               >
@@ -121,8 +121,7 @@ export default function FinderPage() {
                     <button
                       key={tab.mode}
                       type="button"
-                      role="tab"
-                      aria-selected={selected}
+                      aria-pressed={selected}
                       onClick={() => showMode(tab.mode)}
                       className={`min-h-11 px-4 py-2 text-small transition-colors ${
                         selected

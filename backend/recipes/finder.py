@@ -121,6 +121,9 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
         missing = []
         missing_seen = set()
         for line, tokens in recipe_token_sets:
+            # Every term a line touches counts as used: "chicken breast" uses
+            # both a "chicken" and a "chicken breast" pantry term, and the
+            # all-ingredients tab must see both.
             line_matched = False
             for term in terms:
                 if terms_touch(term.tokens, tokens):
@@ -128,7 +131,6 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
                     if term.display not in matched:
                         matched.append(term.display)
                     matched_terms_seen.add(term.display)
-                    break
             if line_matched:
                 matched_ingredient_ids.add(line.ingredient_id)
             else:
