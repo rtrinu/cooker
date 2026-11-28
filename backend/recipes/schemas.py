@@ -132,7 +132,11 @@ class FinderRecipeOut(Schema):
 
 
 class FinderOut(Schema):
+    # ``count`` is the requested tab's size, so pagination keeps working;
+    # both tab sizes are returned so the page can label its tabs.
     count: int
+    any_count: int
+    all_count: int
     ingredients: list[str]
     unmatched: list[str]
     items: list[FinderRecipeOut]

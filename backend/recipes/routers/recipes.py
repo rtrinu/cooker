@@ -1,3 +1,5 @@
+from typing import Literal
+
 from ninja import Router
 from ninja.errors import HttpError
 from ninja.pagination import PageNumberPagination, paginate
@@ -64,17 +66,20 @@ def find_by_ingredients(
     ingredients: str,
     page: int = 1,
     page_size: int = 20,
+    mode: Literal["any", "all"] = "any",
 ):
     recipes = Recipe.objects.select_related("nutrition").prefetch_related(
         "ingredients__ingredient"
     )
-    count, _, hits, unmatched = find_recipes(
-        recipes, ingredients, page=page, page_size=page_size
+    result = find_recipes(
+        recipes, ingredients, page=page, page_size=page_size, mode=mode
     )
     return {
-        "count": count,
+        "count": result.all_count if mode == "all" else result.any_count,
+        "any_count": result.any_count,
+        "all_count": result.all_count,
         "ingredients": [term.display for term in pantry_terms(ingredients)],
-        "unmatched": unmatched,
+        "unmatched": result.unmatched,
         "items": [
             {
                 "recipe": hit.recipe,
@@ -84,7 +89,7 @@ def find_by_ingredients(
                 "total_ingredients": hit.total_ingredients,
                 "pantry_coverage": hit.pantry_coverage,
             }
-            for hit in hits
+            for hit in result.items
         ],
     }
 

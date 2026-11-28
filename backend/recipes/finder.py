@@ -28,10 +28,30 @@ class FinderHit:
     total_ingredients: int = 0
 
     @property
+    def to_buy(self):
+        """Distinct ingredients the recipe needs that the pantry does not cover."""
+        return self.total_ingredients - self.matched_ingredients
+
+    @property
     def pantry_coverage(self):
         if not self.total_ingredients:
             return 0.0
         return self.matched_ingredients / self.total_ingredients
+
+
+@dataclass
+class FinderResult:
+    """One page of a finder search plus the size of each tab.
+
+    ``any_count`` counts recipes that use at least one pantry term,
+    ``all_count`` those that use every term; ``items`` is the requested page
+    of the requested tab.
+    """
+
+    any_count: int
+    all_count: int
+    items: list[FinderHit]
+    unmatched: list[str]
 
 
 def pantry_terms(raw):
@@ -66,18 +86,19 @@ def terms_touch(left, right):
     return left <= right or right <= left
 
 
-def find_recipes(recipes, raw_ingredients, page=1, page_size=20):
-    """Return ``(result_count, total_recipes, items, unmatched)`` for a pantry.
+def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
+    """Return a :class:`FinderResult` for a pantry.
 
     ``recipes`` is an iterable of ``Recipe`` objects with ``nutrition`` and
-    ``ingredients__ingredient`` selected. Results are ranked by pantry terms
-    matched first, then by the share of the recipe's distinct ingredients those
-    terms cover, then by recipes that actually carry nutrition, so the macro
-    cards at the top are the most useful ones.
+    ``ingredients__ingredient`` selected. ``mode="any"`` lists every recipe
+    that uses at least one pantry term; ``mode="all"`` only those that use
+    every term. Both are ranked the same way: fewest ingredients still to buy,
+    then the larger share of the recipe the pantry covers, then name, so a
+    nearly complete short recipe beats a long one the pantry barely starts.
     """
     terms = pantry_terms(raw_ingredients)
     if not terms:
-        return 0, 0, [], []
+        return FinderResult(0, 0, [], [])
 
     all_ingredient_tokens = {}
     matched_terms_seen = set()
@@ -129,12 +150,12 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20):
 
     hits.sort(
         key=lambda hit: (
-            -len(hit.matched),
-            not hasattr(hit.recipe, "nutrition"),
+            hit.to_buy,
             -hit.pantry_coverage,
             hit.recipe.name.casefold(),
         )
     )
+    uses_all = [hit for hit in hits if len(hit.matched) == len(terms)]
 
     unmatched = [
         term.display for term in terms if term.display not in matched_terms_seen
@@ -143,4 +164,10 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20):
     page = max(1, int(page or 1))
     page_size = min(50, max(1, int(page_size or 20)))
     start = (page - 1) * page_size
-    return len(hits), len(recipes), hits[start : start + page_size], unmatched
+    listed = uses_all if mode == "all" else hits
+    return FinderResult(
+        any_count=len(hits),
+        all_count=len(uses_all),
+        items=listed[start : start + page_size],
+        unmatched=unmatched,
+    )

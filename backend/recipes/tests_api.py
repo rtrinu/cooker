@@ -79,6 +79,73 @@ class ApiTests(TestCase):
         self.assertEqual(hit["total_ingredients"], 2)
         self.assertEqual(payload["unmatched"], ["salt"])
 
+    def _recipe_with(self, name, ingredient_names, nutrition=False):
+        recipe = Recipe.objects.create(name=name, servings=1)
+        for position, ingredient_name in enumerate(ingredient_names, 1):
+            ingredient, _ = Ingredient.objects.get_or_create(name=ingredient_name)
+            RecipeIngredient.objects.create(
+                recipe=recipe,
+                ingredient=ingredient,
+                quantity_text="1",
+                position=position,
+            )
+        if nutrition:
+            Nutrition.objects.create(
+                recipe=recipe, kcal=1, protein_g=1, carbs_g=1, fat_g=1
+            )
+        return recipe
+
+    def _finder(self, **params):
+        return self.client.get("/recipes/finder", query_params=params).json()
+
+    def test_finder_ranks_by_fewest_to_buy(self):
+        self._recipe_with(
+            "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True
+        )
+        self._recipe_with("Soup", ["Egg", "Oil", "Broth"])
+        self._recipe_with("Omelette", ["Egg"])
+        self._recipe_with("Fried Bread", ["Oil", "Bread"])
+        payload = self._finder(ingredients="egg, oil")
+        self.assertEqual(
+            [i["recipe"]["name"] for i in payload["items"]],
+            ["Omelette", "Soup", "Fried Bread", "Wellington"],
+        )
+        self.assertEqual(
+            (payload["count"], payload["any_count"], payload["all_count"]),
+            (4, 4, 2),
+        )
+
+    def test_finder_all_mode_needs_every_ingredient(self):
+        self._recipe_with(
+            "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True
+        )
+        self._recipe_with("Soup", ["Egg", "Oil", "Broth"])
+        self._recipe_with("Omelette", ["Egg"])
+        payload = self._finder(ingredients="egg, oil", mode="all")
+        self.assertEqual(
+            [i["recipe"]["name"] for i in payload["items"]], ["Soup", "Wellington"]
+        )
+        self.assertEqual(
+            (payload["count"], payload["any_count"], payload["all_count"]),
+            (2, 3, 2),
+        )
+
+    def test_finder_all_mode_empty_when_an_ingredient_is_unused(self):
+        self._recipe_with("Omelette", ["Egg"])
+        payload = self._finder(ingredients="egg, dragonfruit", mode="all")
+        self.assertEqual(
+            (payload["count"], payload["any_count"], payload["all_count"]),
+            (0, 1, 0),
+        )
+        self.assertEqual(payload["items"], [])
+        self.assertEqual(payload["unmatched"], ["dragonfruit"])
+
+    def test_finder_rejects_unknown_mode(self):
+        response = self.client.get(
+            "/recipes/finder", query_params={"ingredients": "egg", "mode": "some"}
+        )
+        self.assertEqual(response.status_code, 422)
+
     def test_finder_returns_nothing_for_unknown_ingredient(self):
         response = self.client.get(
             "/recipes/finder", query_params={"ingredients": "dragonfruit"}
