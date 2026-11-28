@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
 import { getStats } from '../../api/client'
 import PantryForm from '../../components/PantryForm'
-import { pantryName } from '../../lib/pantry'
+import ImageSlot from './ImageSlot'
 import LiveBar from './LiveBar'
-import { coverage, plural, recipeHref } from './matches'
-import { scaled, stagger, useCountUp } from './motion'
+import RecipePills from './RecipePills'
+import { plural } from './matches'
+import { scaled } from './motion'
+import RollingNumber from './RollingNumber'
 import { STAPLES } from './staples'
 import { useLiveMatches } from './useLiveMatches'
 import { usePantryDraft } from './usePantryDraft'
@@ -45,10 +46,9 @@ function Tick() {
 // page is what it lets you cook.
 export default function LarderVersion() {
   const draft = usePantryDraft()
-  const live = useLiveMatches(draft.pantry)
+  const live = useLiveMatches(draft.pantry, 6)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
-  const shown = useCountUp(total)
 
   return (
     <>
@@ -77,7 +77,7 @@ export default function LarderVersion() {
               initialValue={draft.seed.value}
               onValueChange={draft.setPantry}
               onSubmit={draft.submit}
-              showChosen={false}
+              minimal
             />
 
             <ul
@@ -95,7 +95,13 @@ export default function LarderVersion() {
                       onClick={() => draft.toggle(name)}
                       className="flex min-h-10 w-full items-center gap-3 text-left font-display text-lead text-ink"
                     >
-                      <span className="relative size-5 shrink-0 border border-ink/50">
+                      {/* Keyed on state so the press plays on tick and untick. */}
+                      <span
+                        key={String(on)}
+                        className={`relative size-5 shrink-0 border border-ink/50 ${
+                          on ? 'home-box' : ''
+                        }`}
+                      >
                         {on && <Tick />}
                       </span>
                       <span>{name}</span>
@@ -118,51 +124,19 @@ export default function LarderVersion() {
             </p>
             <p className="mt-4 font-display leading-[0.85] text-ink">
               <span
-                key={total}
-                className="home-land inline-block tabular-nums"
+                className="inline-block tabular-nums"
                 style={scaled('--text-mega')}
               >
-                {shown.toLocaleString('en-US')}
+                <RollingNumber value={total} />
               </span>
               <em className="mt-1 block text-title text-accent">
                 {plural(total, 'recipe', 'recipes')}
               </em>
             </p>
 
-            <ol className="mt-10 border-t border-ink/20">
-              {live.items.map((hit, index) => (
-                <li
-                  key={hit.recipe.id}
-                  className="home-rise border-b border-ink/12"
-                  style={stagger(index)}
-                >
-                  <Link
-                    to={recipeHref(hit)}
-                    className="group flex items-baseline-last gap-3 py-4"
-                  >
-                    <span className="font-display text-title text-ink group-hover:text-accent">
-                      {hit.recipe.name}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="mb-1.5 min-w-6 flex-1 border-b border-dotted border-ink/35"
-                    />
-                    <span className="shrink-0 text-small tabular-nums text-ink/75">
-                      {coverage(hit)}
-                    </span>
-                  </Link>
-                  {hit.missing.length > 0 && (
-                    <p className="-mt-2 pb-4 font-display text-body italic text-accent">
-                      still need{' '}
-                      {hit.missing
-                        .slice(0, 3)
-                        .map((name) => pantryName(name).toLowerCase())
-                        .join(', ')}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
+            <div className="mt-10">
+              <RecipePills items={live.items} />
+            </div>
             {!live.active && (
               <p className="mt-6 max-w-sm font-display text-lead italic text-ink/80">
                 Tick a few things on the left page. The recipes they open turn
@@ -181,8 +155,11 @@ export default function LarderVersion() {
       <section className="bg-field section">
         <ol className="shell grid gap-10 md:grid-cols-3 md:gap-14">
           {NOTES.map(([numeral, title, body]) => (
-            <li key={title} className="border-t border-ink/20 pt-6">
-              <p className="font-display text-title italic text-accent">
+            <li key={title}>
+              <div className="text-ink">
+                <ImageSlot name={title} />
+              </div>
+              <p className="mt-6 border-t border-ink/20 pt-6 font-display text-title italic text-accent">
                 {numeral}
               </p>
               <h2 className="mt-3 font-display text-title text-ink">{title}</h2>
@@ -194,16 +171,16 @@ export default function LarderVersion() {
         </ol>
       </section>
 
-      <section className="on-ink bg-ink section-sm text-field">
+      <section className="bg-heat section-sm">
         <div className="shell">
           <h2
             className="font-display leading-[0.95]"
             style={scaled('--text-head')}
           >
             No accounts, no tracking,{' '}
-            <em className="text-heat">no guesswork.</em>
+            <em className="text-accent">no guesswork.</em>
           </h2>
-          <p className="mt-6 max-w-2xl text-lead text-field/75">
+          <p className="mt-6 max-w-2xl text-lead text-ink/75">
             Nutrition comes from the recipe or its ingredients, never from thin
             air. No panel means nobody measured it.
           </p>

@@ -5,7 +5,8 @@ import PantryForm from '../../components/PantryForm'
 import { pantryName } from '../../lib/pantry'
 import LiveBar from './LiveBar'
 import { plural, recipeHref } from './matches'
-import { scaled, stagger, useCountUp } from './motion'
+import { scaled, stagger } from './motion'
+import RollingNumber from './RollingNumber'
 import { STAPLES } from './staples'
 import { useLiveMatches } from './useLiveMatches'
 import { usePantryDraft } from './usePantryDraft'
@@ -54,7 +55,6 @@ export default function ShelfVersion() {
   const live = useLiveMatches(draft.pantry, 4)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
-  const shown = useCountUp(total)
 
   return (
     <>
@@ -78,11 +78,10 @@ export default function ShelfVersion() {
               aria-live="polite"
             >
               <p
-                key={total}
-                className="home-land font-display tabular-nums leading-[0.86] text-heat"
+                className="font-display tabular-nums leading-[0.86] text-heat"
                 style={scaled('--text-poster')}
               >
-                {shown.toLocaleString('en-US')}
+                <RollingNumber value={total} />
               </p>
               <p className="mt-2 text-small text-field/60">
                 {live.active
@@ -125,7 +124,7 @@ export default function ShelfVersion() {
               initialValue={draft.seed.value}
               onValueChange={draft.setPantry}
               onSubmit={draft.submit}
-              showChosen={false}
+              minimal
             />
           </div>
 

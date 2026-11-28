@@ -3,9 +3,11 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { getStats } from '../../api/client'
 import PantryForm from '../../components/PantryForm'
+import ImageSlot from './ImageSlot'
 import LiveBar from './LiveBar'
 import { coverage, plural, recipeHref } from './matches'
-import { scaled, stagger, useCountUp } from './motion'
+import { scaled, stagger } from './motion'
+import RollingNumber from './RollingNumber'
 import { STAPLES } from './staples'
 import { useLiveMatches } from './useLiveMatches'
 import { usePantryDraft } from './usePantryDraft'
@@ -25,7 +27,6 @@ export default function HeatVersion() {
   const fitChars = Math.max(13, draft.pantry.length)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
-  const shown = useCountUp(total)
 
   return (
     <>
@@ -49,7 +50,7 @@ export default function HeatVersion() {
                 initialValue={draft.seed.value}
                 onValueChange={draft.setPantry}
                 onSubmit={draft.submit}
-                showChosen={false}
+                minimal
               />
             </div>
             <div className="mt-8">
@@ -90,11 +91,10 @@ export default function HeatVersion() {
                 : 'Recipes in the index'}
             </p>
             <p
-              key={total}
-              className="home-land mt-4 font-display tabular-nums leading-[0.82] text-heat"
+              className="mt-4 font-display tabular-nums leading-[0.82] text-heat"
               style={scaled('--text-mega')}
             >
-              {shown.toLocaleString('en-US')}
+              <RollingNumber value={total} />
             </p>
 
             <ol className="mt-8 space-y-1">
@@ -144,6 +144,9 @@ export default function HeatVersion() {
         <ol className="shell grid gap-10 md:grid-cols-3 md:gap-8">
           {STEPS.map(([title, body], index) => (
             <li key={title}>
+              <div className="mb-8 text-field">
+                <ImageSlot name={title} />
+              </div>
               <p
                 aria-hidden="true"
                 className="font-display leading-none text-heat"

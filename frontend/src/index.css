@@ -367,8 +367,9 @@ html[data-motion="off"] :is(.home-rise, .home-land, .home-press) {
 
 .home-draw {
   stroke-dasharray: 1;
-  animation: home-draw calc(320ms * var(--motion-time, 1))
-    cubic-bezier(0.55, 0, 0.3, 1) both;
+  animation: home-draw calc(560ms * var(--motion-time, 1))
+    cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: calc(140ms * var(--motion-time, 1));
 }
 
 html[data-motion="off"] .home-draw {
@@ -427,4 +428,131 @@ html[data-motion="off"] .home-drop {
   .heat-fit :is(h1, input, [aria-hidden="true"]) {
     transition: none;
   }
+}
+
+/* Odometer digits: each changed digit turns in from above on the X axis,
+   blurred while it moves and sharp when it lands. */
+.home-odometer {
+  perspective: 600px;
+}
+
+@keyframes home-roll {
+  from {
+    opacity: 0.2;
+    filter: blur(5px);
+    transform: translateY(-0.32em) rotateX(80deg);
+  }
+  60% {
+    filter: blur(1.5px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.home-roll {
+  transform-origin: 50% 50% -0.3em;
+  animation: home-roll calc(300ms * var(--motion-time, 1))
+    cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  animation-delay: calc(var(--i, 0) * 22ms * var(--motion-time, 1));
+}
+
+html[data-motion="off"] .home-roll {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-roll {
+    animation: none;
+  }
+}
+
+/* Ingredient pills drop in and bounce: anticipation from above, squash on
+   landing, a small rebound, settle. */
+@keyframes home-bounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.92);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.03, 0.95);
+  }
+  70% {
+    transform: translateY(-2px) scale(0.99, 1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.home-bounce {
+  animation: home-bounce calc(620ms * var(--motion-time, 1))
+    cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms * var(--motion-time, 1));
+}
+
+.capitalize-first::first-letter {
+  text-transform: uppercase;
+}
+
+/* Larder box press: dip, overshoot, settle, slow enough to watch. */
+@keyframes home-box {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.82);
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.home-box {
+  animation: home-box calc(520ms * var(--motion-time, 1))
+    cubic-bezier(0.3, 0.6, 0.3, 1);
+}
+
+html[data-motion="off"] :is(.home-bounce, .home-box) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.home-bounce, .home-box) {
+    animation: none;
+  }
+}
+
+/* Larder keeps green for type only: the input and footer sit on paper. */
+html[data-home="larder"] #home-pantry {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+  padding-left: 0;
+}
+
+html[data-home="larder"] #home-pantry::placeholder {
+  color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+
+html[data-home="larder"] #home-pantry ~ [aria-hidden="true"] {
+  color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  padding-left: 0;
+}
+
+html[data-home="larder"] #home-pantry ~ button {
+  color: var(--color-ink);
+}
+
+html[data-home="larder"] footer {
+  --color-ink: #e6dcc6;
+  --color-field: #173a28;
+  --color-heat: #c8402a;
 }

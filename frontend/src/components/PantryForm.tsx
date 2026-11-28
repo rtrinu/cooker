@@ -22,9 +22,59 @@ type PantryFormProps = {
   status?: ButtonStatus
   // Reports every edit, for pages that react to the pantry as it is typed.
   onValueChange?: (value: string) => void
-  // False hides the removable chip row, for pages that show the chosen
-  // ingredients another way.
-  showChosen?: boolean
+  // Just the input: no chip row, Find recipes or Browse ingredients, for
+  // pages that show the chosen ingredients and results themselves. Enter
+  // still submits.
+  minimal?: boolean
+}
+
+// The Browse ingredients toggle and the picker it opens; closing the picker
+// returns focus to the toggle.
+function BrowseIngredients({
+  selected,
+  onToggle,
+  onClear,
+}: {
+  selected: Set<string>
+  onToggle: (name: string) => void
+  onClear: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const pickerId = useId()
+  const toggleRef = useRef<HTMLButtonElement>(null)
+
+  return (
+    <>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button
+          ref={toggleRef}
+          type="button"
+          onClick={() => setOpen((current) => !current)}
+          aria-expanded={open}
+          aria-controls={pickerId}
+          className="inline-flex min-h-11 items-center gap-2 bg-ink px-4 text-small font-semibold text-heat transition-[background-color,color,box-shadow] hover:bg-field hover:text-ink hover:shadow-[inset_0_0_0_2px_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+        >
+          <span aria-hidden="true" className="text-body leading-none">
+            {open ? '−' : '+'}
+          </span>
+          Browse ingredients
+        </button>
+      </div>
+      {open && (
+        <div id={pickerId}>
+          <IngredientPicker
+            selected={selected}
+            onToggle={onToggle}
+            onClear={onClear}
+            onClose={() => {
+              setOpen(false)
+              toggleRef.current?.focus()
+            }}
+          />
+        </div>
+      )}
+    </>
+  )
 }
 
 export default function PantryForm({
@@ -37,9 +87,6 @@ export default function PantryForm({
   ...optional
 }: PantryFormProps) {
   const [value, setValue] = useState(initialValue)
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const pickerId = useId()
-  const pickerButtonRef = useRef<HTMLButtonElement>(null)
   const { onValueChange } = optional
   useEffect(() => {
     onValueChange?.(value)
@@ -74,18 +121,18 @@ export default function PantryForm({
   function toggleIngredient(name: string) {
     const key = name.toLowerCase()
     if (chosen.has(key)) {
-      setValue(
-        terms
-          .filter((term) => term.toLowerCase() !== key)
-          .join(', '),
-      )
+      setValue(terms.filter((term) => term.toLowerCase() !== key).join(', '))
       return
     }
     setValue([...terms, name].join(', '))
   }
 
-  const selectedList = optional.showChosen !== false && uniqueTerms.length > 0 && (
-    <ul className="mt-4 flex max-w-3xl flex-wrap gap-2" aria-label="Your ingredients">
+  const actions = !optional.minimal
+  const selectedList = actions && uniqueTerms.length > 0 && (
+    <ul
+      className="mt-4 flex max-w-3xl flex-wrap gap-2"
+      aria-label="Your ingredients"
+    >
       {uniqueTerms.map((term) => (
         <li key={term}>
           <button
@@ -104,33 +151,19 @@ export default function PantryForm({
     </ul>
   )
 
-  function closePicker() {
-    setPickerOpen(false)
-    pickerButtonRef.current?.focus()
-  }
-
-  const pickerToggle = (
-    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-      <button
-        ref={pickerButtonRef}
-        type="button"
-        onClick={() => setPickerOpen((current) => !current)}
-        aria-expanded={pickerOpen}
-        aria-controls={pickerId}
-        className="inline-flex min-h-11 items-center gap-2 bg-ink px-4 text-small font-semibold text-heat transition-[background-color,color,box-shadow] hover:bg-field hover:text-ink hover:shadow-[inset_0_0_0_2px_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-      >
-        <span aria-hidden="true" className="text-body leading-none">
-          {pickerOpen ? '−' : '+'}
-        </span>
-        Browse ingredients
-      </button>
-    </div>
+  const submit = actions && (
+    <Button type="submit" tone="ink" status={optional.status}>
+      Find recipes
+    </Button>
   )
 
   const suggestionList = suggestions.length > 0 && (
     <div className="mt-4 max-w-3xl">
       <p className="text-small text-ink/80">Add an ingredient</p>
-      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Ingredient suggestions">
+      <ul
+        className="mt-2 flex flex-wrap gap-2"
+        aria-label="Ingredient suggestions"
+      >
         {suggestions.map((name) => (
           <li key={name}>
             <button
@@ -146,15 +179,12 @@ export default function PantryForm({
     </div>
   )
 
-  const picker = pickerOpen && (
-    <div id={pickerId}>
-      <IngredientPicker
-        selected={chosen}
-        onToggle={toggleIngredient}
-        onClear={() => setValue('')}
-        onClose={closePicker}
-      />
-    </div>
+  const browse = actions && (
+    <BrowseIngredients
+      selected={chosen}
+      onToggle={toggleIngredient}
+      onClear={() => setValue('')}
+    />
   )
 
   if (hero) {
@@ -190,16 +220,13 @@ export default function PantryForm({
         {selectedList}
 
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Button type="submit" tone="ink" status={optional.status}>
-            Find recipes
-          </Button>
+          {submit}
           <p id={`${id}-hint`} className="text-small text-ink/80">
             Separate ingredients with commas. Partial matches count.
           </p>
         </div>
 
-        {pickerToggle}
-        {picker}
+        {browse}
         {suggestionList}
       </form>
     )
@@ -228,17 +255,14 @@ export default function PantryForm({
           aria-describedby={`${id}-hint`}
           className="min-h-14 w-full min-w-0 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
         />
-        <Button type="submit" tone="ink" status={optional.status}>
-          Find recipes
-        </Button>
+        {submit}
       </div>
       <p id={`${id}-hint`} className="mt-2 text-small text-ink/80">
         Separate ingredients with commas. Partial matches count.
       </p>
 
       {selectedList}
-      {pickerToggle}
-      {picker}
+      {browse}
       {suggestionList}
     </form>
   )
