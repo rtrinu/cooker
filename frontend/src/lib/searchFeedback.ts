@@ -5,7 +5,7 @@ const SUCCESS_MS = 1600
 
 export type SearchProgress =
   | { phase: 'idle' }
-  | { phase: 'waiting'; target: string }
+  | { phase: 'waiting'; target: string; reached: boolean }
   | { phase: 'success' }
 
 // `key` is the URL search string the page currently shows results for, and a
@@ -23,14 +23,22 @@ export function settleSearch(
   progress: SearchProgress,
   snapshot: SearchSnapshot,
 ): { progress: SearchProgress; scroll: boolean } {
+  if (progress.phase !== 'waiting') {
+    return { progress, scroll: false }
+  }
   // Navigations run in a transition, so the first render after a submit can
   // still show the old URL and its finished query: wait for the URL to match.
-  if (
-    progress.phase !== 'waiting' ||
-    snapshot.key !== progress.target ||
-    snapshot.isFetching
-  ) {
-    return { progress, scroll: false }
+  // Once it has matched, a different URL means the user moved on (a tab, a
+  // page, Back) before the results came in, so the search is abandoned.
+  if (snapshot.key !== progress.target) {
+    return progress.reached
+      ? { progress: { phase: 'idle' }, scroll: false }
+      : { progress, scroll: false }
+  }
+  if (snapshot.isFetching) {
+    return progress.reached
+      ? { progress, scroll: false }
+      : { progress: { ...progress, reached: true }, scroll: false }
   }
   return {
     progress: snapshot.isError ? { phase: 'idle' } : { phase: 'success' },
@@ -60,7 +68,7 @@ export function useSearchFeedback<T extends HTMLElement = HTMLElement>(
     scrolls: number
   }>(() => ({
     progress: initialTarget
-      ? { phase: 'waiting', target: initialTarget }
+      ? { phase: 'waiting', target: initialTarget, reached: false }
       : { phase: 'idle' },
     scrolls: 0,
   }))
@@ -102,7 +110,7 @@ export function useSearchFeedback<T extends HTMLElement = HTMLElement>(
   const track = useCallback((target: string) => {
     setState((current) => ({
       ...current,
-      progress: { phase: 'waiting', target },
+      progress: { phase: 'waiting', target, reached: false },
     }))
   }, [])
 

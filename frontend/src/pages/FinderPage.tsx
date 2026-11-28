@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getFinder, type FinderMode } from '../api/client'
 import { Button, type ButtonStatus } from '../components/Button'
@@ -99,10 +99,18 @@ function useFinderSearch(
 ) {
   const navigate = useNavigate()
   const location = useLocation()
+  const homeTarget = homeSearchTarget(location.state, params)
   const { status, resultsRef, track } = useSearchFeedback(
     { key: params.toString(), ...query },
-    homeSearchTarget(location.state, params),
+    homeTarget,
   )
+  // The state is a one-shot: clear it from this history entry so Back and
+  // reload return here without replaying the search feedback.
+  useEffect(() => {
+    if (homeTarget) {
+      navigate({ search: location.search }, { replace: true, state: null })
+    }
+  }, [homeTarget, location.search, navigate])
   const [origin, setOrigin] = useState<Origin>('form')
   const statuses: Record<Origin, ButtonStatus> = {
     form: 'idle',
