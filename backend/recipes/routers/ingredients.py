@@ -1,3 +1,6 @@
+import difflib
+import re
+
 from ninja import Router
 from ninja.errors import HttpError
 from ninja.pagination import PageNumberPagination, paginate
@@ -30,23 +33,46 @@ def list_ingredients(
     return ingredients.order_by("name").distinct()
 
 
-@router.get("/suggestions", response=list[IngredientOut])
-def suggest_ingredients(request, q: str = "", limit: int = 12):
-    """Autocomplete limited to ingredients some recipe actually uses.
+WORD = re.compile(r"[a-z]+")
 
-    The USDA import adds thousands of foods nobody can cook with on their own
-    (babyfood, restaurant items); sending those to the pantry input would make
-    the suggestion list useless.
+
+def used_vocabulary():
+    """Every word (3+ letters) in the names of ingredients some recipe uses."""
+    names = (
+        Ingredient.objects.filter(recipeingredient__isnull=False)
+        .values_list("name", flat=True)
+        .distinct()
+    )
+    return {
+        word
+        for name in names
+        for word in WORD.findall(name.casefold())
+        if len(word) >= 3
+    }
+
+
+def correct_words(text, vocabulary):
+    """Replace misspelt words with their closest vocabulary word.
+
+    Returns None when nothing changed, so a miss on correctly spelt words is
+    not searched twice. Words under four letters are too ambiguous to correct.
     """
-    text = " ".join(q.split())
-    if not text:
-        return []
-    limit = max(1, min(20, limit))
+    words = WORD.findall(text.casefold())
+    corrected = []
+    for word in words:
+        match = None
+        if len(word) >= 4 and word not in vocabulary:
+            match = next(
+                iter(difflib.get_close_matches(word, vocabulary, n=1, cutoff=0.8)),
+                None,
+            )
+        corrected.append(match or word)
+    return corrected if corrected != words else None
+
+
+def _suggestion_rows(ingredients, limit):
     rows = list(
-        Ingredient.objects.filter(
-            recipeingredient__isnull=False, name__icontains=text
-        )
-        .annotate(name_length=Length("name"))
+        ingredients.annotate(name_length=Length("name"))
         .order_by("name_length", "name")
         .distinct()[: limit * 4]
     )
@@ -60,6 +86,32 @@ def suggest_ingredients(request, q: str = "", limit: int = 12):
             for marker in (" and ", " or ", " each", " with ")
         )
     ][:limit]
+
+
+@router.get("/suggestions", response=list[IngredientOut])
+def suggest_ingredients(request, q: str = "", limit: int = 12):
+    """Autocomplete limited to ingredients some recipe actually uses.
+
+    The USDA import adds thousands of foods nobody can cook with on their own
+    (babyfood, restaurant items); sending those to the pantry input would make
+    the suggestion list useless.
+    """
+    text = " ".join(q.split())
+    if not text:
+        return []
+    limit = max(1, min(20, limit))
+    used = Ingredient.objects.filter(recipeingredient__isnull=False)
+    exact = _suggestion_rows(used.filter(name__icontains=text), limit)
+    # Typo correction only runs on a miss, so correct spellings keep exactly
+    # the results they had before.
+    if exact:
+        return exact
+    words = correct_words(text, used_vocabulary())
+    if words is None:
+        return []
+    for word in words:
+        used = used.filter(name__icontains=word)
+    return _suggestion_rows(used, limit)
 
 
 @router.get("/{ingredient_id}", response=IngredientDetailOut)

@@ -166,6 +166,45 @@ class ApiTests(TestCase):
         names = [item["name"] for item in response.json()]
         self.assertEqual(names, ["Flour"])
 
+    def _suggest(self, q):
+        response = self.client.get(
+            "/ingredients/suggestions", query_params={"q": q}
+        )
+        self.assertEqual(response.status_code, 200)
+        return [item["name"] for item in response.json()]
+
+    def _use(self, name):
+        ingredient = Ingredient.objects.create(name=name, category="vegetables")
+        RecipeIngredient.objects.create(
+            recipe=self.recipe,
+            ingredient=ingredient,
+            quantity_text="1 cup",
+            position=3,
+        )
+        return ingredient
+
+    def test_suggestions_correct_a_misspelt_word(self):
+        self._use("Broccoli, raw")
+        Ingredient.objects.create(name="Broccolini", category="vegetables")
+        self.assertEqual(self._suggest("  BROCOLI "), ["Broccoli, raw"])
+
+    def test_suggestions_keep_exact_matches_unchanged(self):
+        self.assertEqual(self._suggest("flour"), ["Flour"])
+        self.assertEqual(self._suggest("flo"), ["Flour"])
+
+    def test_suggestions_correct_only_the_misspelt_word(self):
+        self._use("Flour, sugar blend")
+        self.assertEqual(self._suggest("flour suger"), ["Flour, sugar blend"])
+
+    def test_suggestions_return_nothing_for_nonsense(self):
+        self.assertEqual(self._suggest("qwerty"), [])
+
+    def test_suggestions_do_not_correct_short_words(self):
+        self.assertEqual(self._suggest("flr"), [])
+
+    def test_suggestions_return_nothing_when_no_word_changes(self):
+        self.assertEqual(self._suggest("sugar flour"), [])
+
     def test_filter_recipes(self):
         response = self.client.get("/recipes/", query_params={"q": "cake"})
         self.assertEqual(response.json()["count"], 1)
