@@ -4,6 +4,7 @@ from ninja.pagination import PageNumberPagination, paginate
 
 from ..finder import find_recipes, pantry_terms
 from ..models import Recipe
+from ..nutrition_filters import apply_nutrition_filters
 from ..schemas import FinderOut, RecipeDetailOut, RecipeListOut
 
 router = Router(tags=["recipes"])
@@ -35,7 +36,7 @@ def list_recipes(
     protein_min: float | None = None,
     protein_max: float | None = None,
 ):
-    recipes = Recipe.objects.select_related("nutrition").order_by("name")
+    recipes = Recipe.objects.select_related("nutrition")
     if q:
         recipes = recipes.filter(name__icontains=q)
     if category:
@@ -48,15 +49,13 @@ def list_recipes(
         # JSONField containment is not supported on SQLite, so fall back to a
         # text match against the serialized list. Good enough for filtering.
         recipes = recipes.filter(tags__icontains=tag)
-    if kcal_min is not None:
-        recipes = recipes.filter(nutrition__kcal__gte=kcal_min)
-    if kcal_max is not None:
-        recipes = recipes.filter(nutrition__kcal__lte=kcal_max)
-    if protein_min is not None:
-        recipes = recipes.filter(nutrition__protein_g__gte=protein_min)
-    if protein_max is not None:
-        recipes = recipes.filter(nutrition__protein_g__lte=protein_max)
-    return recipes
+    return apply_nutrition_filters(
+        recipes,
+        kcal_min=kcal_min,
+        kcal_max=kcal_max,
+        protein_min=protein_min,
+        protein_max=protein_max,
+    )
 
 
 @router.get("/finder", response=FinderOut)

@@ -120,14 +120,14 @@ class ApiTests(TestCase):
             "/recipes/", query_params={"kcal_max": 300, "protein_min": 20}
         )
         names = [item["name"] for item in response.json()["items"]]
-        self.assertEqual(names, ["Lean Salad"])
+        self.assertEqual(names, ["Lean Salad", "Unrated Soup"])
 
-        # Recipes without a nutrition row drop out once a bound is applied.
+        # Recipes without a panel stay visible, last, flagged unknown.
         response = self.client.get(
             "/recipes/", query_params={"kcal_max": 5000, "protein_min": 0}
         )
         names = [item["name"] for item in response.json()["items"]]
-        self.assertEqual(names, ["Lean Salad", "Test Cake"])
+        self.assertEqual(names, ["Lean Salad", "Test Cake", "Unrated Soup"])
 
     def test_filter_recipes_by_nutrition_boundaries(self):
         response = self.client.get(
@@ -147,6 +147,118 @@ class ApiTests(TestCase):
 
         response = self.client.get("/recipes/", query_params={"protein_min": 50})
         self.assertEqual(response.json()["count"], 0)
+
+    def _panel(self, name, kcal, protein, used, total, method="computed"):
+        recipe = Recipe.objects.create(name=name, servings=1)
+        Nutrition.objects.create(
+            recipe=recipe,
+            kcal=kcal,
+            protein_g=protein,
+            carbs_g=0,
+            fat_g=0,
+            method=method,
+            lines_used=used,
+            lines_total=total,
+        )
+        return recipe
+
+    def test_nutrition_filter_keeps_uncertain_recipes_flagged(self):
+        self._panel("Bean Wrap", 149, 8, used=8, total=11)
+        self._panel("Big Stew", 500, 30, used=5, total=10)
+        self._panel("Lentil Soup", 320, 18, used=6, total=6)
+        Recipe.objects.create(name="Pickled Beets", servings=4)
+        items = self.client.get(
+            "/recipes/", query_params={"kcal_max": 400}
+        ).json()["items"]
+        self.assertEqual(
+            [(i["name"], i["nutrition_tier"], i["nutrition_flags"]) for i in items],
+            [
+                ("Lentil Soup", "full", []),
+                ("Test Cake", "full", []),
+                ("Bean Wrap", "lower_bound", ["kcal-may-exceed"]),
+                ("Pickled Beets", "unknown", ["unknown"]),
+            ],
+        )
+
+    def test_nutrition_min_filter_on_lower_bound(self):
+        self._panel("Chili", 400, 30, used=7, total=9)
+        self._panel("Wrap", 300, 12, used=7, total=9)
+        self._panel("Salad", 180, 10, used=4, total=4)
+        items = self.client.get(
+            "/recipes/", query_params={"protein_min": 25}
+        ).json()["items"]
+        self.assertEqual(
+            [(i["name"], i["nutrition_flags"]) for i in items],
+            [("Chili", []), ("Wrap", ["protein-may-fall-short"])],
+        )
+
+    def test_nutrition_filter_boundaries_on_lower_bound(self):
+        self._panel("At Max", 400, 25, used=1, total=2)
+        items = self.client.get(
+            "/recipes/", query_params={"kcal_max": 400, "protein_min": 25}
+        ).json()["items"]
+        self.assertEqual(
+            [(i["name"], i["nutrition_flags"]) for i in items],
+            [("At Max", ["kcal-may-exceed"])],
+        )
+
+    def test_nutrition_flags_accumulate(self):
+        self._panel("Wrap", 300, 12, used=7, total=9)
+        items = self.client.get(
+            "/recipes/",
+            query_params={"kcal_min": 350, "kcal_max": 600, "protein_min": 25},
+        ).json()["items"]
+        self.assertEqual(
+            [(i["name"], i["nutrition_flags"]) for i in items],
+            [
+                (
+                    "Wrap",
+                    [
+                        "kcal-may-exceed",
+                        "kcal-may-fall-short",
+                        "protein-may-fall-short",
+                    ],
+                )
+            ],
+        )
+
+    def test_source_panel_counts_as_full(self):
+        self._panel("Printed", 200, 10, used=1, total=5, method="source")
+        items = self.client.get(
+            "/recipes/", query_params={"kcal_max": 400}
+        ).json()["items"]
+        printed = next(i for i in items if i["name"] == "Printed")
+        self.assertEqual(
+            (printed["nutrition_tier"], printed["nutrition_flags"]), ("full", [])
+        )
+
+    def test_unfiltered_list_is_alphabetical_without_flags(self):
+        self._panel("Apple Wrap", 149, 8, used=1, total=2)
+        Recipe.objects.create(name="Beets", servings=1)
+        items = self.client.get("/recipes/").json()["items"]
+        self.assertEqual(
+            [(i["name"], i["nutrition_tier"], i["nutrition_flags"]) for i in items],
+            [
+                ("Apple Wrap", "lower_bound", []),
+                ("Beets", "unknown", []),
+                ("Test Cake", "full", []),
+            ],
+        )
+
+    def test_filtered_pagination_continues_tier_order(self):
+        for n in range(20):
+            self._panel(f"Z Full {n:02}", 100, 5, used=1, total=1)
+        self._panel("A Partial", 100, 5, used=1, total=2)
+        page2 = self.client.get(
+            "/recipes/", query_params={"kcal_max": 400, "page": 2}
+        ).json()["items"]
+        self.assertEqual([i["name"] for i in page2], ["Z Full 19", "A Partial"])
+
+    def test_recipe_detail_reports_tier(self):
+        payload = self.client.get(f"/recipes/{self.recipe.id}").json()
+        self.assertEqual(
+            (payload["nutrition_tier"], payload["nutrition_flags"]), ("full", [])
+        )
 
     def test_recipe_detail(self):
         response = self.client.get(f"/recipes/{self.recipe.id}")

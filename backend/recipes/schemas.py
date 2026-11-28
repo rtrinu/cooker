@@ -2,6 +2,8 @@ from datetime import date, datetime
 
 from ninja import Schema
 
+from .nutrition_filters import nutrition_flags, nutrition_tier
+
 
 class IngredientOut(Schema):
     id: int
@@ -100,6 +102,18 @@ class RecipeListOut(Schema):
     collection: str
     license: str
     nutrition: NutritionOut | None = None
+    # How complete the panel is (full, lower_bound, unknown), and which
+    # active nutrition filters this recipe only might meet.
+    nutrition_tier: str
+    nutrition_flags: list[str]
+
+    @staticmethod
+    def resolve_nutrition_tier(obj):
+        return nutrition_tier(obj)
+
+    @staticmethod
+    def resolve_nutrition_flags(obj):
+        return nutrition_flags(obj)
 
 
 class RecipeDetailOut(RecipeListOut):
