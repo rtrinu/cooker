@@ -22,6 +22,9 @@ type PantryFormProps = {
   status?: ButtonStatus
   // Reports every edit, for pages that react to the pantry as it is typed.
   onValueChange?: (value: string) => void
+  // False hides the removable chip row, for pages that show the chosen
+  // ingredients another way.
+  showChosen?: boolean
 }
 
 export default function PantryForm({
@@ -81,7 +84,7 @@ export default function PantryForm({
     setValue([...terms, name].join(', '))
   }
 
-  const selectedList = uniqueTerms.length > 0 && (
+  const selectedList = optional.showChosen !== false && uniqueTerms.length > 0 && (
     <ul className="mt-4 flex max-w-3xl flex-wrap gap-2" aria-label="Your ingredients">
       {uniqueTerms.map((term) => (
         <li key={term}>

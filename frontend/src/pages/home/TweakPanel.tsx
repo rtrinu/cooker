@@ -115,7 +115,8 @@ export default function TweakPanel({
               htmlFor={scaleId}
               className="mb-1.5 flex justify-between text-[11px] uppercase tracking-[0.08em] text-white/50"
             >
-              Type scale <span className="tabular-nums">{scale.toFixed(2)}×</span>
+              Type scale{' '}
+              <span className="tabular-nums">{scale.toFixed(2)}×</span>
             </label>
             <input
               id={scaleId}

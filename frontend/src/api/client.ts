@@ -135,33 +135,6 @@ export async function getIngredientSuggestions(q: string) {
   )
 }
 
-export type IngredientQuery = {
-  q?: string
-  category?: string
-  page?: number
-  pageSize?: number
-}
-
-export async function getIngredients({
-  q,
-  category,
-  page = 1,
-  pageSize = 24,
-}: IngredientQuery = {}) {
-  return unwrap(
-    await api.GET('/api/ingredients/', {
-      params: {
-        query: {
-          q: q || undefined,
-          category: category || undefined,
-          page,
-          page_size: pageSize,
-        },
-      },
-    }),
-  )
-}
-
 const INGREDIENT_PAGE_SIZE = 100
 
 export async function getAllIngredients() {

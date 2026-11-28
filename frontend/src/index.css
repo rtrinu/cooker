@@ -185,30 +185,6 @@
   }
 }
 
-@keyframes pantry-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.pantry-viewport {
-  overflow: hidden;
-}
-
-.pantry-track {
-  width: max-content;
-  animation: pantry-scroll 55s linear infinite;
-}
-
-.pantry-track:hover,
-.pantry-track:focus-within,
-.pantry-track[data-paused="true"] {
-  animation-play-state: paused;
-}
-
 @keyframes hero-rise {
   from {
     opacity: 0;
@@ -260,18 +236,6 @@
   .page-in,
   .meter-fill {
     animation: none;
-  }
-
-  .pantry-viewport {
-    overflow-x: auto;
-  }
-
-  .pantry-track {
-    animation: none;
-  }
-
-  .pantry-track > [data-dup="true"] {
-    display: none;
   }
 }
 
@@ -414,5 +378,53 @@ html[data-motion="off"] .home-draw {
 @media (prefers-reduced-motion: reduce) {
   .home-draw {
     animation: none;
+  }
+}
+
+/* The phone count bar drops in from above (slow out, no bounce). */
+@keyframes home-drop {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.home-drop {
+  animation: home-drop calc(360ms * var(--motion-time, 1))
+    cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+html[data-motion="off"] .home-drop {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-drop {
+    animation: none;
+  }
+}
+
+/* Heat's hero poster resets its size to fit the pantry: the longer the list,
+   the smaller the type, so the whole sentence always shows. */
+.heat-fit {
+  --text-poster: clamp(2.25rem, calc(86vw / (var(--fit-chars) * 0.47)), 7.25rem);
+}
+
+@media (min-width: 1024px) {
+  .heat-fit {
+    --text-poster: clamp(2.5rem, calc(50vw / (var(--fit-chars) * 0.47)), 7.25rem);
+  }
+}
+
+.heat-fit :is(h1, input, [aria-hidden="true"]) {
+  transition: font-size calc(320ms * var(--motion-time, 1))
+    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heat-fit :is(h1, input, [aria-hidden="true"]) {
+    transition: none;
   }
 }

@@ -14,7 +14,11 @@ export type Tweaks = {
 
 const MOTIONS: Motion[] = ['off', 'calm', 'lively']
 // Lively runs faster and travels further; calm is the designed default.
-const MOTION_TIME: Record<Motion, string> = { off: '0', calm: '1', lively: '0.7' }
+const MOTION_TIME: Record<Motion, string> = {
+  off: '0',
+  calm: '1',
+  lively: '0.7',
+}
 
 function clampScale(raw: string | null) {
   const value = Number(raw)
@@ -56,7 +60,13 @@ export function useTweaks() {
 
 // Applies the version to <html> so the shared header and footer follow it,
 // and restores the site's own look when the landing page unmounts.
-export function useApplyTweaks({ version, accent, scale, motion, grain }: Tweaks) {
+export function useApplyTweaks({
+  version,
+  accent,
+  scale,
+  motion,
+  grain,
+}: Tweaks) {
   useEffect(() => {
     const root = document.documentElement
     root.dataset.home = version.id

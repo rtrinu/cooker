@@ -2,30 +2,48 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { getStats } from '../../api/client'
 import PantryForm from '../../components/PantryForm'
-import { coverage, plural, recipeHref } from './matches'
+import { pantryName } from '../../lib/pantry'
+import LiveBar from './LiveBar'
+import { plural, recipeHref } from './matches'
 import { scaled, stagger, useCountUp } from './motion'
 import { STAPLES } from './staples'
 import { useLiveMatches } from './useLiveMatches'
 import { usePantryDraft } from './usePantryDraft'
 
 // How much of the recipe the pantry covers, as a ring that fills.
-function Ring({ value }: { value: number }) {
+function Ring({ value, label }: { value: number; label: string }) {
   const circumference = 2 * Math.PI * 18
   return (
-    <svg viewBox="0 0 44 44" aria-hidden="true" className="size-11 -rotate-90">
-      <circle cx="22" cy="22" r="18" fill="none" strokeWidth="4" className="stroke-field/12" />
-      <circle
-        cx="22"
-        cy="22"
-        r="18"
-        fill="none"
-        strokeWidth="4"
-        strokeLinecap="round"
-        strokeDasharray={circumference}
-        strokeDashoffset={circumference * (1 - value)}
-        className="stroke-heat transition-[stroke-dashoffset] duration-700 ease-out"
-      />
-    </svg>
+    <span className="relative grid size-12 shrink-0 place-items-center">
+      <svg
+        viewBox="0 0 44 44"
+        aria-hidden="true"
+        className="absolute inset-0 size-12 -rotate-90"
+      >
+        <circle
+          cx="22"
+          cy="22"
+          r="18"
+          fill="none"
+          strokeWidth="4"
+          className="stroke-field/12"
+        />
+        <circle
+          cx="22"
+          cy="22"
+          r="18"
+          fill="none"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - value)}
+          className="stroke-heat transition-[stroke-dashoffset] duration-700 ease-out"
+        />
+      </svg>
+      <span className="text-[11px] font-semibold tabular-nums text-field">
+        {label}
+      </span>
+    </span>
   )
 }
 
@@ -40,8 +58,14 @@ export default function ShelfVersion() {
 
   return (
     <>
+      <LiveBar
+        active={live.active}
+        count={total}
+        first={live.items[0]}
+        onOpen={() => draft.submit(draft.pantry)}
+      />
       <section className="on-ink bg-ink text-field">
-        <div className="shell pb-16 pt-6 md:pb-24">
+        <div className="shell pb-16 pt-12 md:pb-24 md:pt-16">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
             <h1
               className="font-display leading-[0.86] lg:col-span-8"
@@ -49,11 +73,14 @@ export default function ShelfVersion() {
             >
               Light up <span className="text-heat">your shelf.</span>
             </h1>
-            <div className="lg:col-span-4 lg:pb-3" aria-live="polite">
+            <div
+              className="lg:col-span-4 lg:pb-3 lg:text-right"
+              aria-live="polite"
+            >
               <p
                 key={total}
-                className="home-land font-display tabular-nums leading-none text-heat"
-                style={scaled('--text-head')}
+                className="home-land font-display tabular-nums leading-[0.86] text-heat"
+                style={scaled('--text-poster')}
               >
                 {shown.toLocaleString('en-US')}
               </p>
@@ -67,7 +94,7 @@ export default function ShelfVersion() {
 
           <ul
             aria-label="Staples"
-            className="mt-10 grid grid-cols-3 gap-2 sm:grid-cols-4 md:gap-3 lg:grid-cols-6"
+            className="mt-10 grid grid-cols-3 gap-2 sm:grid-cols-6 md:gap-3 lg:grid-cols-9"
           >
             {STAPLES.map((name) => {
               const on = draft.has(name)
@@ -77,9 +104,9 @@ export default function ShelfVersion() {
                     type="button"
                     aria-pressed={on}
                     onClick={() => draft.toggle(name)}
-                    className={`flex aspect-[3/2] w-full lg:aspect-[2/1] items-end rounded-2xl p-3 text-left font-display text-lead transition-[background-color,color,box-shadow] duration-300 md:p-4 ${
+                    className={`flex aspect-[2/1] w-full items-end sm:aspect-[3/2] rounded-2xl p-3 text-left font-display text-lead transition-[background-color,color,box-shadow] duration-300 md:p-4 ${
                       on
-                        ? 'home-press bg-heat text-ink shadow-[0_0_48px_-6px_var(--color-heat)]'
+                        ? 'home-press bg-heat text-ink shadow-[0_0_14px_-4px_var(--color-heat)]'
                         : 'bg-field/[0.06] text-field/80 ring-1 ring-field/10 hover:bg-field/[0.11] hover:text-field'
                     }`}
                   >
@@ -98,6 +125,7 @@ export default function ShelfVersion() {
               initialValue={draft.seed.value}
               onValueChange={draft.setPantry}
               onSubmit={draft.submit}
+              showChosen={false}
             />
           </div>
 
@@ -107,7 +135,11 @@ export default function ShelfVersion() {
               className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
             >
               {live.items.map((hit, index) => (
-                <li key={hit.recipe.id} className="home-rise" style={stagger(index)}>
+                <li
+                  key={hit.recipe.id}
+                  className="home-rise"
+                  style={stagger(index)}
+                >
                   <Link
                     to={recipeHref(hit)}
                     className="group flex h-full flex-col justify-between gap-6 rounded-2xl bg-field/[0.06] p-5 ring-1 ring-field/10 transition-colors hover:bg-field/[0.1]"
@@ -116,8 +148,27 @@ export default function ShelfVersion() {
                       {hit.recipe.name}
                     </span>
                     <span className="flex items-center gap-3 text-small text-field/60">
-                      <Ring value={hit.pantry_coverage} />
-                      <span className="tabular-nums">{coverage(hit)} ingredients</span>
+                      <Ring
+                        value={hit.pantry_coverage}
+                        label={`${hit.matched_ingredients}/${hit.total_ingredients}`}
+                      />
+                      <span>
+                        {hit.missing.length === 0 ? (
+                          <span className="font-semibold text-heat">
+                            Nothing to buy
+                          </span>
+                        ) : (
+                          <>
+                            Need{' '}
+                            <span className="text-heat">
+                              {hit.missing
+                                .slice(0, 2)
+                                .map((name) => pantryName(name).toLowerCase())
+                                .join(', ')}
+                            </span>
+                          </>
+                        )}
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -134,7 +185,10 @@ export default function ShelfVersion() {
 
       <section className="bg-heat section">
         <div className="shell grid gap-10 md:grid-cols-2">
-          <h2 className="font-display leading-[0.9]" style={scaled('--text-head')}>
+          <h2
+            className="font-display leading-[0.9]"
+            style={scaled('--text-head')}
+          >
             Ranked by what you’re missing.
           </h2>
           <p className="max-w-lg text-lead text-ink/80 md:pt-3">
@@ -146,9 +200,13 @@ export default function ShelfVersion() {
       </section>
 
       <section className="on-ink bg-ink section text-field">
-        <div className="shell max-w-5xl">
-          <h2 className="font-display leading-[0.92]" style={scaled('--text-head')}>
-            No accounts. No tracking. <span className="text-heat">No guesswork.</span>
+        <div className="shell">
+          <h2
+            className="font-display leading-[0.92]"
+            style={scaled('--text-head')}
+          >
+            No accounts. No tracking.{' '}
+            <span className="text-heat">No guesswork.</span>
           </h2>
           <p className="mt-6 max-w-2xl text-lead text-field/70">
             Nutrition comes from the recipe or its ingredients, never from thin

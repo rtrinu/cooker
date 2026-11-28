@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { getStats } from '../../api/client'
 import PantryForm from '../../components/PantryForm'
+import LiveBar from './LiveBar'
 import { coverage, plural, recipeHref } from './matches'
 import { scaled, stagger, useCountUp } from './motion'
 import { STAPLES } from './staples'
@@ -18,29 +20,43 @@ const STEPS = [
 // headline, and it moves every time the pantry does.
 export default function HeatVersion() {
   const draft = usePantryDraft()
-  const live = useLiveMatches(draft.pantry)
+  const live = useLiveMatches(draft.pantry, 5)
+  // "what you have" sets the smallest line the poster ever needs to fit.
+  const fitChars = Math.max(13, draft.pantry.length)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
   const shown = useCountUp(total)
 
   return (
     <>
+      <LiveBar
+        active={live.active}
+        count={total}
+        first={live.items[0]}
+        onOpen={() => draft.submit(draft.pantry)}
+      />
       <section className="bg-heat">
         <div className="shell grid gap-10 pb-16 pt-6 md:pb-24 lg:grid-cols-12 lg:gap-8">
           <div className="min-w-0 lg:col-span-7">
-            <PantryForm
-              key={draft.seed.key}
-              hero
-              id="home-pantry"
-              initialValue={draft.seed.value}
-              onValueChange={draft.setPantry}
-              onSubmit={draft.submit}
-            />
+            <div
+              className="heat-fit"
+              style={{ '--fit-chars': fitChars } as CSSProperties}
+            >
+              <PantryForm
+                key={draft.seed.key}
+                hero
+                id="home-pantry"
+                initialValue={draft.seed.value}
+                onValueChange={draft.setPantry}
+                onSubmit={draft.submit}
+                showChosen={false}
+              />
+            </div>
             <div className="mt-8">
               <p className="text-small font-semibold text-ink/80">
                 Or tap what’s always there
               </p>
-              <ul className="mt-3 flex flex-wrap gap-x-1 gap-y-1">
+              <ul className="mt-3 -ml-2 flex flex-wrap gap-x-1 gap-y-1">
                 {STAPLES.map((name) => {
                   const on = draft.has(name)
                   return (
@@ -49,7 +65,7 @@ export default function HeatVersion() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => draft.toggle(name)}
-                        className={`min-h-11 px-2.5 font-display text-lead uppercase transition-colors ${
+                        className={`min-h-11 px-2 font-display text-lead uppercase transition-colors ${
                           on
                             ? 'home-press bg-ink text-heat'
                             : 'text-ink/70 hover:text-ink'
@@ -66,9 +82,9 @@ export default function HeatVersion() {
 
           <aside
             aria-label="Recipes for your pantry"
-            className="on-ink flex flex-col bg-ink p-6 text-field md:p-8 lg:sticky lg:top-6 lg:col-span-5 lg:self-start"
+            className="on-ink flex flex-col bg-ink p-6 text-field md:p-8 lg:col-span-5"
           >
-            <p className="text-small text-field/60" aria-live="polite">
+            <p className="text-lead text-field/80" aria-live="polite">
               {live.active
                 ? `${plural(total, 'Recipe', 'Recipes')} you can start`
                 : 'Recipes in the index'}
@@ -112,8 +128,7 @@ export default function HeatVersion() {
             </ol>
             {!live.active && (
               <p className="mt-2 max-w-xs text-body text-field/70">
-                Type an ingredient or tap one. The closest recipes show up
-                here.
+                Type an ingredient or tap one. The closest recipes show up here.
               </p>
             )}
             {live.unmatched.length > 0 && (
@@ -146,9 +161,13 @@ export default function HeatVersion() {
       </section>
 
       <section className="bg-heat section">
-        <div className="shell max-w-5xl">
+        <div className="shell">
           <h2 className="font-display" style={scaled('--text-head')}>
-            No accounts. No tracking. No guesswork.
+            No accounts.
+            <br />
+            No tracking.
+            <br />
+            No guesswork.
           </h2>
           <p className="mt-6 max-w-2xl text-lead text-ink/80">
             Nutrition comes from the recipe or its ingredients, never from thin

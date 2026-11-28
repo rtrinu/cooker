@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { getStats } from '../../api/client'
 import PantryForm from '../../components/PantryForm'
 import { pantryName } from '../../lib/pantry'
+import LiveBar from './LiveBar'
 import { coverage, plural, recipeHref } from './matches'
 import { scaled, stagger, useCountUp } from './motion'
 import { STAPLES } from './staples'
@@ -12,7 +13,11 @@ import { usePantryDraft } from './usePantryDraft'
 const NOTES = [
   ['i.', 'Write it down.', 'What’s in the cupboard, in any order.'],
   ['ii.', 'It reads the list.', 'Plurals, spellings and aliases all count.'],
-  ['iii.', 'It turns to the page.', 'Closest recipe first, missing items named.'],
+  [
+    'iii.',
+    'It turns to the page.',
+    'Closest recipe first, missing items named.',
+  ],
 ]
 
 // A tick that draws itself like a pencil stroke (straight-ahead action).
@@ -47,6 +52,12 @@ export default function LarderVersion() {
 
   return (
     <>
+      <LiveBar
+        active={live.active}
+        count={total}
+        first={live.items[0]}
+        onOpen={() => draft.submit(draft.pantry)}
+      />
       <section className="bg-heat">
         <div className="shell grid pb-16 pt-6 md:pb-24 lg:grid-cols-2">
           <div className="min-w-0 lg:pr-14">
@@ -66,6 +77,7 @@ export default function LarderVersion() {
               initialValue={draft.seed.value}
               onValueChange={draft.setPantry}
               onSubmit={draft.submit}
+              showChosen={false}
             />
 
             <ul
@@ -81,14 +93,12 @@ export default function LarderVersion() {
                       role="checkbox"
                       aria-checked={on}
                       onClick={() => draft.toggle(name)}
-                      className="flex min-h-12 w-full items-center gap-3 text-left font-display text-lead text-ink"
+                      className="flex min-h-10 w-full items-center gap-3 text-left font-display text-lead text-ink"
                     >
                       <span className="relative size-5 shrink-0 border border-ink/50">
                         {on && <Tick />}
                       </span>
-                      <span className={on ? 'text-ink' : 'text-ink/75'}>
-                        {name}
-                      </span>
+                      <span>{name}</span>
                     </button>
                   </li>
                 )
@@ -100,8 +110,11 @@ export default function LarderVersion() {
             aria-label="Recipes for your pantry"
             className="mt-14 min-w-0 border-ink/20 lg:mt-0 lg:border-l lg:pl-14"
           >
-            <p className="text-small tracking-[0.18em] text-ink/70 uppercase" aria-live="polite">
-              {live.active ? 'You can make' : 'In the index'}
+            <p
+              className="text-small tracking-[0.18em] text-ink/70 uppercase"
+              aria-live="polite"
+            >
+              {live.active ? 'Within reach' : 'In the index'}
             </p>
             <p className="mt-4 font-display leading-[0.85] text-ink">
               <span
@@ -111,7 +124,7 @@ export default function LarderVersion() {
               >
                 {shown.toLocaleString('en-US')}
               </span>
-              <em className="ml-3 align-baseline text-title text-accent">
+              <em className="mt-1 block text-title text-accent">
                 {plural(total, 'recipe', 'recipes')}
               </em>
             </p>
@@ -125,7 +138,7 @@ export default function LarderVersion() {
                 >
                   <Link
                     to={recipeHref(hit)}
-                    className="group flex items-baseline gap-3 py-4"
+                    className="group flex items-baseline-last gap-3 py-4"
                   >
                     <span className="font-display text-title text-ink group-hover:text-accent">
                       {hit.recipe.name}
@@ -139,8 +152,12 @@ export default function LarderVersion() {
                     </span>
                   </Link>
                   {hit.missing.length > 0 && (
-                    <p className="-mt-2 pb-4 text-small text-ink/70">
-                      Still need {hit.missing.slice(0, 3).map((name) => pantryName(name)).join(', ')}
+                    <p className="-mt-2 pb-4 font-display text-body italic text-accent">
+                      still need{' '}
+                      {hit.missing
+                        .slice(0, 3)
+                        .map((name) => pantryName(name).toLowerCase())
+                        .join(', ')}
                     </p>
                   )}
                 </li>
@@ -177,9 +194,12 @@ export default function LarderVersion() {
         </ol>
       </section>
 
-      <section className="on-ink bg-ink section text-field">
-        <div className="shell max-w-5xl">
-          <h2 className="font-display leading-[0.95]" style={scaled('--text-head')}>
+      <section className="on-ink bg-ink section-sm text-field">
+        <div className="shell">
+          <h2
+            className="font-display leading-[0.95]"
+            style={scaled('--text-head')}
+          >
             No accounts, no tracking,{' '}
             <em className="text-heat">no guesswork.</em>
           </h2>

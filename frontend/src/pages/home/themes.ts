@@ -35,8 +35,16 @@ export const VERSIONS: Version[] = [
     label: 'Larder',
     note: 'A cookbook spread. Paper, bottle green and a red pencil.',
     accents: [
-      { id: 'tomato', label: 'Tomato', tokens: { '--color-accent': '#c8402a' } },
-      { id: 'mustard', label: 'Mustard', tokens: { '--color-accent': '#b9841a' } },
+      {
+        id: 'tomato',
+        label: 'Tomato',
+        tokens: { '--color-accent': '#c8402a' },
+      },
+      {
+        id: 'mustard',
+        label: 'Mustard',
+        tokens: { '--color-accent': '#b9841a' },
+      },
       { id: 'beet', label: 'Beet', tokens: { '--color-accent': '#8a2b52' } },
     ],
   },
@@ -45,7 +53,11 @@ export const VERSIONS: Version[] = [
     label: 'Shelf',
     note: 'A dark pantry. Light up what you have.',
     accents: [
-      { id: 'saffron', label: 'Saffron', tokens: { '--color-heat': '#f4b53f' } },
+      {
+        id: 'saffron',
+        label: 'Saffron',
+        tokens: { '--color-heat': '#f4b53f' },
+      },
       { id: 'mint', label: 'Mint', tokens: { '--color-heat': '#7fd8b2' } },
       { id: 'coral', label: 'Coral', tokens: { '--color-heat': '#ff806e' } },
     ],
