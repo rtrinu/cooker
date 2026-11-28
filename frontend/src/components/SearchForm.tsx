@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react'
-import { Button } from './Button'
+import { Button, type ButtonStatus } from './Button'
 
 type SearchFormProps = {
   initialValue?: string
@@ -7,6 +7,7 @@ type SearchFormProps = {
   label: string
   placeholder: string
   buttonLabel?: string
+  status?: ButtonStatus
 }
 
 export default function SearchForm({
@@ -15,6 +16,7 @@ export default function SearchForm({
   label,
   placeholder,
   buttonLabel = 'Search',
+  status,
 }: SearchFormProps) {
   const id = useId()
   const [value, setValue] = useState(initialValue)
@@ -37,7 +39,7 @@ export default function SearchForm({
         placeholder={placeholder}
         className="min-h-14 min-w-0 flex-1 bg-ink px-5 text-body text-field outline-none placeholder:text-field/50 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
       />
-      <Button type="submit" tone="ink">
+      <Button type="submit" tone="ink" status={status}>
         {buttonLabel}
       </Button>
     </form>

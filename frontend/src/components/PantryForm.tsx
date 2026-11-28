@@ -9,7 +9,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { getIngredientSuggestions } from '../api/client'
 import { splitPantry } from '../lib/pantry'
-import { Button } from './Button'
+import { Button, type ButtonStatus } from './Button'
 import IngredientPicker from './IngredientPicker'
 
 type PantryFormProps = {
@@ -19,6 +19,7 @@ type PantryFormProps = {
   hero?: boolean
   support?: ReactNode
   id?: string
+  status?: ButtonStatus
 }
 
 export default function PantryForm({
@@ -28,6 +29,7 @@ export default function PantryForm({
   hero = false,
   support,
   id = 'pantry',
+  status,
 }: PantryFormProps) {
   const [value, setValue] = useState(initialValue)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -193,7 +195,7 @@ export default function PantryForm({
         {selectedList}
 
         <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Button type="submit" tone="ink">
+          <Button type="submit" tone="ink" status={status}>
             Find recipes
           </Button>
           <p id={`${id}-hint`} className="text-small text-ink/80">
@@ -226,7 +228,7 @@ export default function PantryForm({
           aria-describedby={`${id}-hint`}
           className="min-h-14 min-w-0 flex-1 bg-ink px-5 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
         />
-        <Button type="submit" tone="ink">
+        <Button type="submit" tone="ink" status={status}>
           Find recipes
         </Button>
       </div>
