@@ -1,4 +1,6 @@
 import {
+  useEffect,
+  useRef,
   useState,
   type ChangeEvent,
   type InputHTMLAttributes,
@@ -25,8 +27,9 @@ function ghostText(ghost: Ghost) {
 }
 
 // A text input that previews a completion after the typed text. Tab, or →
-// at the end of the text, accepts it; Escape hides it until the text changes.
-// Keys keep their usual behaviour whenever no preview shows.
+// at the end of the text, accepts it; Escape hides it. The preview only
+// covers text typed in this focus (never a prefilled or just-accepted term),
+// and only while it fits; keys keep their usual behaviour otherwise.
 export default function GhostInput({
   value,
   onValueChange,
@@ -39,16 +42,28 @@ export default function GhostInput({
   ...props
 }: GhostInputProps) {
   const [focused, setFocused] = useState(false)
+  const [typed, setTyped] = useState<string | null>(null)
   const [overflowing, setOverflowing] = useState(false)
-  const [dismissedAt, setDismissedAt] = useState<string | null>(null)
-  const shown =
-    focused && !overflowing && dismissedAt !== value ? ghost : null
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLSpanElement>(null)
+  const candidate = focused && typed === value ? ghost : null
+  const shown = overflowing ? null : candidate
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.currentTarget
-    setOverflowing(input.scrollWidth > input.clientWidth)
-    onValueChange(input.value)
-  }
+  // The overlay clips what does not fit; a clipped preview must not take Tab.
+  // Watching both boxes covers typing, accepting and window resizes.
+  useEffect(() => {
+    const overlay = overlayRef.current
+    const content = contentRef.current
+    if (!overlay || !content) {
+      return
+    }
+    const observer = new ResizeObserver(() =>
+      setOverflowing(overlay.scrollWidth > overlay.clientWidth),
+    )
+    observer.observe(overlay)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [])
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (!shown) {
@@ -60,9 +75,10 @@ export default function GhostInput({
       (event.key === 'ArrowRight' && atEnd)
     if (accepts) {
       event.preventDefault()
+      setTyped(null)
       onAccept(shown.name)
     } else if (event.key === 'Escape') {
-      setDismissedAt(value)
+      setTyped(null)
     }
   }
 
@@ -71,10 +87,14 @@ export default function GhostInput({
       <input
         {...props}
         value={value}
-        onChange={handleChange}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          setTyped(event.currentTarget.value)
+          onValueChange(event.currentTarget.value)
+        }}
         onKeyDown={handleKeyDown}
         onFocus={(event) => {
           setFocused(true)
+          setTyped(null)
           onFocus?.(event)
         }}
         onBlur={(event) => {
@@ -82,16 +102,19 @@ export default function GhostInput({
           onBlur?.(event)
         }}
       />
-      {shown && (
-        <div
-          aria-hidden="true"
-          data-ghost={shown.kind}
-          className={`pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre ${ghostClassName}`}
-        >
+      <div
+        ref={overlayRef}
+        aria-hidden="true"
+        data-ghost={shown?.kind}
+        className={`pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre ${
+          shown ? '' : 'invisible'
+        } ${ghostClassName}`}
+      >
+        <span ref={contentRef} className="inline-block">
           <span className="invisible">{value}</span>
-          <span>{ghostText(shown)}</span>
-        </div>
-      )}
+          {candidate && <span>{ghostText(candidate)}</span>}
+        </span>
+      </div>
     </div>
   )
 }

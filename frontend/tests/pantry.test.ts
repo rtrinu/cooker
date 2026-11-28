@@ -81,3 +81,14 @@ test('no ghost for an empty term, a finished name or no names', () => {
   assert.equal(ghostFor('broccoli', ['Broccoli']), null)
   assert.equal(ghostFor('brocoli', []), null)
 })
+
+test('pantry names never pick a descriptor part', () => {
+  assert.equal(pantryName('Broccoli, frozen', 'fro'), 'Broccoli')
+  assert.equal(pantryName('Broccoli, raw', 'ra'), 'Broccoli')
+  assert.equal(pantryName('Spices, oregano, dried', 'dri'), 'Spices')
+})
+
+test('pantry names prefer a part with a word starting the term', () => {
+  assert.equal(pantryName('Oil, olive, salad or cooking', 'oli'), 'olive')
+  assert.equal(pantryName('Cheese, cheddar, sharp', 'ched'), 'cheddar')
+})

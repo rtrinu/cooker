@@ -95,8 +95,9 @@ export function currentTerm(text: string) {
 }
 
 // The name an ingredient enters the pantry as: one comma part, never the
-// whole USDA-style name. Prefer the part holding what the user typed
-// ("Spices, oregano, dried" + "oreg" gives "oregano"), else the first part
+// whole USDA-style name and never a descriptor part ("raw", "frozen"). Prefer
+// the part with a word starting what the user typed ("Spices, oregano, dried"
+// + "oreg" gives "oregano"), then a part containing it, else the first part
 // ("Broccoli, raw" gives "Broccoli").
 export function pantryName(name: string, term = '') {
   const parts = name
@@ -104,11 +105,19 @@ export function pantryName(name: string, term = '') {
     // A comma inside brackets leaves an unclosed "(" on the part: drop it.
     .map((part) => part.replace(/\s*\([^)]*$/, '').trim())
     .filter(Boolean)
+  const foods = parts.filter((part) => pantryTokens(part).size > 0)
+  const pool = foods.length > 0 ? foods : parts
   const needle = term.trim().toLowerCase()
-  const holding = needle
-    ? parts.find((part) => part.toLowerCase().includes(needle))
+  const startsWord = (part: string) =>
+    part
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .some((word) => word.startsWith(needle))
+  const pick = needle
+    ? (pool.find(startsWord) ??
+      pool.find((part) => part.toLowerCase().includes(needle)))
     : undefined
-  return holding ?? parts[0] ?? ''
+  return pick ?? pool[0] ?? ''
 }
 
 // Suggestion names ready to show: pantry names for the typed term, without
