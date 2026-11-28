@@ -1,4 +1,4 @@
-import type { Nutrition } from '../api/client'
+import type { Nutrition, NutritionLimits } from '../api/client'
 import { taxonomyLabel } from './labels'
 
 export type NutritionMacro = 'kcal' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'
@@ -104,4 +104,26 @@ export function nutritionWarnings(nutrition: Nutrition): NutritionWarning[] {
       detail: copy?.detail ?? `The panel was flagged "${code}".`,
     }
   })
+}
+
+// Flags mark recipes that only might meet an active nutrition filter. The
+// wording needs the limit the user chose, so it is built here, not stored.
+export function nutritionFlagLabel(
+  code: string,
+  { kcalMin, kcalMax, proteinMin, proteinMax }: NutritionLimits,
+): string | null {
+  switch (code) {
+    case 'kcal-may-exceed':
+      return `May exceed ${kcalMax} kcal`
+    case 'kcal-may-fall-short':
+      return `May be under ${kcalMin} kcal`
+    case 'protein-may-exceed':
+      return `May exceed ${proteinMax} g protein`
+    case 'protein-may-fall-short':
+      return `May be under ${proteinMin} g protein`
+    case 'unknown':
+      return 'Nutrition unknown'
+    default:
+      return null
+  }
 }

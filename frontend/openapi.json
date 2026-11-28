@@ -841,6 +841,17 @@
                 "type": "null"
               }
             ]
+          },
+          "nutrition_tier": {
+            "title": "Nutrition Tier",
+            "type": "string"
+          },
+          "nutrition_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nutrition Flags",
+            "type": "array"
           }
         },
         "required": [
@@ -857,7 +868,9 @@
           "source_title",
           "source_year",
           "collection",
-          "license"
+          "license",
+          "nutrition_tier",
+          "nutrition_flags"
         ],
         "title": "RecipeListOut",
         "type": "object"
@@ -1085,6 +1098,17 @@
               }
             ]
           },
+          "nutrition_tier": {
+            "title": "Nutrition Tier",
+            "type": "string"
+          },
+          "nutrition_flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nutrition Flags",
+            "type": "array"
+          },
           "directions": {
             "title": "Directions",
             "type": "string"
@@ -1116,6 +1140,8 @@
           "source_year",
           "collection",
           "license",
+          "nutrition_tier",
+          "nutrition_flags",
           "directions",
           "attribution",
           "ingredients"

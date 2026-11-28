@@ -39,6 +39,11 @@ export type RecipeQuery = {
   pageSize?: number
 }
 
+export type NutritionLimits = Pick<
+  RecipeQuery,
+  'kcalMin' | 'kcalMax' | 'proteinMin' | 'proteinMax'
+>
+
 export async function getRecipes({
   q,
   category,

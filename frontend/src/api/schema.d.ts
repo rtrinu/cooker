@@ -290,6 +290,10 @@ export interface components {
             /** License */
             license: string;
             nutrition?: components["schemas"]["NutritionOut"] | null;
+            /** Nutrition Tier */
+            nutrition_tier: string;
+            /** Nutrition Flags */
+            nutrition_flags: string[];
         };
         /** FinderOut */
         FinderOut: {
@@ -366,6 +370,10 @@ export interface components {
             /** License */
             license: string;
             nutrition?: components["schemas"]["NutritionOut"] | null;
+            /** Nutrition Tier */
+            nutrition_tier: string;
+            /** Nutrition Flags */
+            nutrition_flags: string[];
             /** Directions */
             directions: string;
             /** Attribution */

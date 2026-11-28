@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getRecipes, getStats } from '../api/client'
+import { getRecipes, getStats, type NutritionLimits } from '../api/client'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
 import Pagination from '../components/Pagination'
 import RangeSlider, { type RangeValue } from '../components/RangeSlider'
@@ -106,6 +106,14 @@ export default function RecipesPage() {
     PROTEIN,
   )
 
+  // Only limits the user moved off the slider ends count as filters.
+  const limits: NutritionLimits = {
+    kcalMin: kcalMin > KCAL.min ? kcalMin : undefined,
+    kcalMax: kcalMax < KCAL.max ? kcalMax : undefined,
+    proteinMin: proteinMin > PROTEIN.min ? proteinMin : undefined,
+    proteinMax: proteinMax < PROTEIN.max ? proteinMax : undefined,
+  }
+
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const recipes = useQuery({
     queryKey: [
@@ -117,10 +125,7 @@ export default function RecipesPage() {
         q,
         category,
         cuisine,
-        kcalMin: kcalMin > KCAL.min ? kcalMin : undefined,
-        kcalMax: kcalMax < KCAL.max ? kcalMax : undefined,
-        proteinMin: proteinMin > PROTEIN.min ? proteinMin : undefined,
-        proteinMax: proteinMax < PROTEIN.max ? proteinMax : undefined,
+        ...limits,
         page,
         pageSize: PAGE_SIZE,
       }),
@@ -322,7 +327,7 @@ export default function RecipesPage() {
               <ul className="space-y-1">
                 {recipes.data.items.map((recipe) => (
                   <li key={recipe.id} className="min-w-0">
-                    <RecipeListItem recipe={recipe} />
+                    <RecipeListItem recipe={recipe} limits={limits} />
                   </li>
                 ))}
               </ul>

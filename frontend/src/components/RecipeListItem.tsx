@@ -1,11 +1,24 @@
 import { Link } from 'react-router-dom'
-import type { RecipeList } from '../api/client'
+import type { NutritionLimits, RecipeList } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
-import { isPartialNutrition } from '../lib/nutrition'
+import { isPartialNutrition, nutritionFlagLabel } from '../lib/nutrition'
 
-export default function RecipeListItem({ recipe }: { recipe: RecipeList }) {
+export default function RecipeListItem({
+  recipe,
+  limits,
+}: {
+  recipe: RecipeList
+  // The active nutrition filters; flags are worded against them and shown
+  // only when they are given.
+  limits?: NutritionLimits
+}) {
   const target = recipe.slug ? `/recipes/${recipe.slug}` : `/recipes/${recipe.id}`
   const partial = recipe.nutrition ? isPartialNutrition(recipe.nutrition) : false
+  const flags = limits
+    ? recipe.nutrition_flags
+        .map((code) => nutritionFlagLabel(code, limits))
+        .filter((label): label is string => label !== null)
+    : []
   const facets = [recipe.category, recipe.cuisine]
     .filter(Boolean)
     .map(taxonomyLabel)
@@ -25,6 +38,14 @@ export default function RecipeListItem({ recipe }: { recipe: RecipeList }) {
             {Math.round(recipe.nutrition.protein_g)} g protein
           </span>
         )}
+        {flags.map((label) => (
+          <span
+            key={label}
+            className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80"
+          >
+            {label}
+          </span>
+        ))}
         {facets.length > 0 && (
           <span className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
             {facets.join(' · ')}
