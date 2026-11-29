@@ -22,6 +22,13 @@ function closest(a: FinderRecipe, b: FinderRecipe) {
   )
 }
 
+// A recipe titled after one of its own ingredients ("Eggs") is a data
+// stub, not something to cook.
+function isJustAnIngredient(hit: FinderRecipe) {
+  const title = hit.recipe.name.trim().toLowerCase()
+  return hit.matched.some((term) => term.toLowerCase() === title)
+}
+
 // The top recipes for the pantry being typed, a beat after typing stops.
 // Fetches a wider page and re-ranks it, so the closest ones surface.
 export function useLiveMatches(pantry: string, pageSize = 3) {
@@ -45,9 +52,15 @@ export function useLiveMatches(pantry: string, pageSize = 3) {
   }
   return {
     active: Boolean(ingredients),
+    // True from the keystroke or tick until its results are in, so the
+    // counter can start turning at once instead of waiting on the network.
+    settling: ingredients !== pantry.trim() || query.isFetching,
     count: data?.count ?? lastCount,
     pending: query.isFetching,
-    items: [...(data?.items ?? [])].sort(closest).slice(0, pageSize),
+    items: (data?.items ?? [])
+      .filter((hit) => !isJustAnIngredient(hit))
+      .sort(closest)
+      .slice(0, pageSize),
     unmatched: data?.unmatched ?? [],
   }
 }
