@@ -41,17 +41,29 @@ export default function Ledger({ larder }: { larder: Larder }) {
           <div className="min-w-0">
             <PantryInput larder={larder} />
             <div className="mt-8 border-y-2 border-ink">
-              <div className="figures grid grid-cols-[1fr_4.5rem] text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase">
-                <span className="py-2">Item</span>
-                <span className={`${ruled} py-2 text-center`}>In</span>
+              <div className="grid gap-x-6 sm:grid-cols-2">
+                {[0, 1].map((column) => (
+                  <div
+                    key={column}
+                    aria-hidden={column === 1 ? 'true' : undefined}
+                    className={`grid grid-cols-[1fr_3.5rem] text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase ${column === 1 ? 'max-sm:hidden' : ''}`}
+                  >
+                    <span className="py-2">Item</span>
+                    <span className={`${ruled} py-2 text-center`}>In</span>
+                  </div>
+                ))}
               </div>
-              <ul aria-label="Staples" className="border-t border-ink/30">
+              {/* Two columns of stock, read down then across. */}
+              <ul
+                aria-label="Staples"
+                className="grid border-t border-ink/30 sm:grid-flow-col sm:grid-rows-9 sm:gap-x-6"
+              >
                 {STAPLES.map((name) => {
                   const on = larder.draft.has(name)
                   return (
                     <li
                       key={name}
-                      className="grid grid-cols-[1fr_4.5rem] border-b border-ink/12 last:border-b-0"
+                      className="grid grid-cols-[1fr_3.5rem] border-b border-ink/12"
                     >
                       <Staple
                         name={name}
@@ -124,8 +136,8 @@ export default function Ledger({ larder }: { larder: Larder }) {
                   ))}
               </ol>
               {/* The total, double ruled at the foot of the column. */}
-              <div className="grid grid-cols-[1fr_auto] items-end gap-4 pt-4 pb-3">
-                <span className="pb-3 font-display text-lead italic text-ink">
+              <div className="grid grid-cols-[1fr_auto] items-baseline gap-4 pt-4 pb-3">
+                <span className="font-display text-lead italic text-ink">
                   {live.active
                     ? `Closest ${live.items.length} of`
                     : `${recipes(total)} on the books`}

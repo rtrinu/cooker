@@ -8,7 +8,7 @@ import {
   Staple,
   Tick,
 } from '../parts'
-import { recipes, useMark, y, type Larder } from '../hooks'
+import { recipes, useMark, useNameCounts, y, type Larder } from '../hooks'
 
 // Staples grouped under their initial, as a book's index sets them.
 const GROUPS = Object.entries(
@@ -25,6 +25,7 @@ const GROUPS = Object.entries(
 // and the recipes it opens listed the same way.
 export default function Index({ larder }: { larder: Larder }) {
   const mark = useMark()
+  const counts = useNameCounts(STAPLES)
   const { live, total } = larder
 
   return (
@@ -63,17 +64,16 @@ export default function Index({ larder }: { larder: Larder }) {
                             className="flex w-full items-baseline font-display text-lead text-ink"
                           >
                             <span aria-hidden="true" className="leader" />
-                            <span
-                              aria-hidden="true"
-                              className="grid w-7 shrink-0 place-items-center"
-                            >
-                              {on && mark === 'tick' ? (
-                                <Tick className="size-5" />
-                              ) : (
-                                <span className="text-small text-ink/35">
-                                  —
-                                </span>
+                            <span className="flex w-12 shrink-0 items-baseline justify-end gap-1">
+                              {on && mark === 'tick' && (
+                                <Tick className="size-4 translate-y-0.5" />
                               )}
+                              <span
+                                className={`figures text-body ${on ? 'text-accent' : 'text-ink/60'}`}
+                              >
+                                {counts[name] ?? '·'}
+                                <span className="sr-only"> recipes</span>
+                              </span>
                             </span>
                           </Staple>
                         </li>
@@ -102,7 +102,7 @@ export default function Index({ larder }: { larder: Larder }) {
               />
             </p>
             <p className="mt-1 text-right font-display text-body italic text-accent">
-              {live.active ? 'use what you have' : 'in the index'}
+              {live.active ? 'use something you have' : 'in the index'}
             </p>
 
             <MatchEntries

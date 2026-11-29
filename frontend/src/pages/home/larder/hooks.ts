@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import type { CSSProperties } from 'react'
-import { getStats } from '../../../api/client'
+import { getFinder, getStats } from '../../../api/client'
 import { plural } from '../matches'
 import { useLiveMatches } from '../useLiveMatches'
 import { usePantryDraft } from '../usePantryDraft'
@@ -34,4 +34,19 @@ export function gap(rem: number) {
 
 export function recipes(count: number) {
   return plural(count, 'recipe', 'recipes')
+}
+
+// How many recipes use each name: an index's page numbers. One small query
+// per name, cached for the session.
+export function useNameCounts(names: readonly string[]) {
+  const results = useQueries({
+    queries: names.map((name) => ({
+      queryKey: ['finder', 'count', name],
+      queryFn: () => getFinder({ ingredients: name, mode: 'any', pageSize: 1 }),
+      staleTime: Infinity,
+    })),
+  })
+  return Object.fromEntries(
+    names.map((name, index) => [name, results[index].data?.count]),
+  ) as Record<string, number | undefined>
 }

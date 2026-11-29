@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FinderRecipe } from '../../api/client'
-import { plural } from './matches'
+import { clean, plural } from './matches'
 import RollingNumber from './RollingNumber'
 
 // True once the site header has scrolled out of view.
@@ -48,11 +48,11 @@ export default function LiveBar({
       </span>
       <span className="min-w-0 flex-1 text-small leading-tight">
         <span className="block text-field/70">
-          {plural(count, 'recipe uses', 'recipes use')} what you have
+          {plural(count, 'recipe uses', 'recipes use')} something you have
         </span>
         {first && (
           <span className="line-clamp-2 font-semibold">
-            Closest: {first.recipe.name}
+            Closest: {clean(first.recipe.name)}
           </span>
         )}
       </span>

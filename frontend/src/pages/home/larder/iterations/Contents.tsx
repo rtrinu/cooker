@@ -36,7 +36,8 @@ export default function Contents({ larder }: { larder: Larder }) {
               }}
             />
             <span className="pb-2 text-small italic text-ink/75 sm:pb-0">
-              {recipes(total)} in this edition
+              {recipes(total)}
+              {live.active ? ' use something you have' : ' in this edition'}
             </span>
           </p>
         </div>
@@ -74,10 +75,16 @@ export default function Contents({ larder }: { larder: Larder }) {
             <h2 className="mt-3 font-display text-title italic text-ink">
               {live.active ? 'What it cooks' : 'Chapters to come'}
             </h2>
+            {live.active && (
+              <p className="mt-6 text-right text-[0.6875rem] tracking-[0.18em] text-ink/60 uppercase">
+                To buy
+              </p>
+            )}
             <MatchEntries
               items={live.items}
               numbering="roman"
-              className="mt-8 text-title"
+              figure
+              className="mt-2 text-lead sm:text-title"
               rowClassName="py-3 sm:py-4"
             />
             <div className="mt-6">

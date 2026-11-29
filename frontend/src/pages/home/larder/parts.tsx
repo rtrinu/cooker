@@ -164,11 +164,14 @@ export function MatchEntries({
   numbering = 'none',
   className = '',
   rowClassName = 'py-2.5',
+  figure = false,
 }: {
   items: FinderRecipe[]
   numbering?: 'none' | 'roman' | 'arabic'
   className?: string
   rowClassName?: string
+  // What is left to buy as a page number at the entry's size.
+  figure?: boolean
 }) {
   return (
     <ol className={className}>
@@ -187,9 +190,16 @@ export function MatchEntries({
               {clean(hit.recipe.name)}
             </span>
             <span aria-hidden="true" className="leader" />
-            <span className="shrink-0 text-small italic text-accent">
-              {toBuy(hit)}
-            </span>
+            {figure ? (
+              <span className="figures shrink-0 font-display text-accent">
+                {hit.missing.length}
+                <span className="sr-only"> to buy</span>
+              </span>
+            ) : (
+              <span className="shrink-0 text-small italic text-accent">
+                {toBuy(hit)}
+              </span>
+            )}
           </Link>
         </li>
       ))}
@@ -255,7 +265,7 @@ export function LarderClose() {
       <section className="larder-y" style={y(6)}>
         <ol className="shell grid gap-14 border-t border-ink/20 pt-14 md:grid-cols-3 md:gap-10 lg:gap-16">
           {NOTES.map(([numeral, title, body, sketch, picture], index) => (
-            <li key={title} className={index === 1 ? 'md:mt-24' : ''}>
+            <li key={title} className={index === 1 ? 'md:mt-[25%]' : ''}>
               <Sketch
                 name={sketch}
                 label={picture}

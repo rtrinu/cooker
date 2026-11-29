@@ -16,7 +16,7 @@ export default function Spread({ larder }: { larder: Larder }) {
   return (
     <section className="larder-y" style={y(1.5)}>
       <div className="shell grid pb-10 lg:grid-cols-2">
-        <div className="min-w-0 lg:pr-14">
+        <div className="min-w-0 border-ink/20 lg:border-r lg:pr-14 lg:shadow-[inset_-28px_0_28px_-28px_color-mix(in_srgb,var(--color-ink)_22%,transparent)]">
           <Caption>The larder</Caption>
           <h1
             className="mt-4 font-display leading-[0.92] text-ink"
@@ -52,20 +52,14 @@ export default function Spread({ larder }: { larder: Larder }) {
               More staples
             </button>
           )}
-          <p
-            aria-hidden="true"
-            className="mt-12 hidden font-display text-small italic text-ink/55 lg:block"
-          >
-            4
-          </p>
         </div>
 
         <aside
           aria-label="Recipes for your pantry"
-          className="relative mt-14 min-w-0 border-ink/20 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:border-l lg:pl-14 lg:shadow-[inset_28px_0_28px_-28px_color-mix(in_srgb,var(--color-ink)_22%,transparent)]"
+          className="relative mt-14 min-w-0 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:pl-14"
         >
           <Caption>
-            {live.active ? 'Use what you have' : 'In the index'}
+            {live.active ? 'Use something you have' : 'In the index'}
           </Caption>
           <p className="mt-4 font-display leading-[0.85] text-ink">
             <Count
@@ -88,13 +82,15 @@ export default function Spread({ larder }: { larder: Larder }) {
               empty="Tick a few things on the left page. The recipes they open turn up here."
             />
           </div>
-          <p
-            aria-hidden="true"
-            className="mt-12 hidden text-right font-display text-small italic text-ink/55 lg:block"
-          >
-            5
-          </p>
         </aside>
+        {/* Folios: one row under both pages, so they share a baseline. */}
+        <p
+          aria-hidden="true"
+          className="hidden justify-between pt-6 font-display text-small italic text-ink/55 lg:col-span-2 lg:flex"
+        >
+          <span>4</span>
+          <span>5</span>
+        </p>
       </div>
     </section>
   )

@@ -56,7 +56,7 @@ export default function Margins({ larder }: { larder: Larder }) {
             </span>
             <em className="block font-display text-lead text-accent lg:mt-5">
               {live.active
-                ? `${recipes(total)} use what you have`
+                ? `${recipes(total)} use something you have`
                 : `${recipes(total)} in the book`}
             </em>
           </p>

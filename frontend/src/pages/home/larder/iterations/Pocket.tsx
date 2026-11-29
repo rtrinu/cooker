@@ -20,8 +20,8 @@ export default function Pocket({ larder }: { larder: Larder }) {
   return (
     <section className="larder-y" style={y(4)}>
       <div className="shell">
-        <div className="mx-auto grid max-w-[34rem] lg:max-w-[74rem] lg:grid-cols-2 lg:gap-x-20">
-          <div className="min-w-0">
+        <div className="pocket-book mx-auto grid max-w-[34rem] lg:max-w-[60rem] lg:grid-cols-2">
+          <div className="min-w-0 lg:py-14 lg:pr-12 lg:pl-14">
             <Fleuron />
             <h1 className="mt-8 font-display text-[1.375rem] leading-[1.5] text-ink sm:text-[1.5rem]">
               <span
@@ -34,7 +34,7 @@ export default function Pocket({ larder }: { larder: Larder }) {
                 <Count larder={larder} className="figures" />
               </span>
               {live.active
-                ? `${recipes(total)} use what’s in the cupboard. The closest are opposite. `
+                ? `${recipes(total)} use what’s in the cupboard. The closest come first. `
                 : `${recipes(total)} in the book. Say what’s in the cupboard and it finds the ones you can make. `}
               <em className="text-ink/70">No account, no tracking.</em>
             </h1>
@@ -62,9 +62,8 @@ export default function Pocket({ larder }: { larder: Larder }) {
 
           <aside
             aria-label="Recipes for your pantry"
-            className="mt-14 min-w-0 lg:sticky lg:top-8 lg:mt-0 lg:self-start lg:border-l lg:border-ink/15 lg:pl-20"
+            className="mt-14 min-w-0 lg:mt-0 lg:py-14 lg:pr-14 lg:pl-12"
           >
-            <Fleuron />
             <MatchEntries
               items={live.items}
               numbering="arabic"

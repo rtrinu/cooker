@@ -45,7 +45,7 @@ export default function Box({ larder }: { larder: Larder }) {
                 <Link
                   key={hit.recipe.id}
                   to={recipeHref(hit)}
-                  className="ruled-card ruled-tab card-rise absolute inset-x-2 flex h-32 items-start justify-between gap-4 pt-2 pr-4 pl-[3.25rem] sm:inset-x-6 sm:pr-8 sm:pl-[4.5rem]"
+                  className="ruled-card ruled-tab card-rise absolute inset-x-2 flex h-32 items-baseline justify-between gap-4 pt-2 pr-4 pl-[3.25rem] sm:inset-x-6 sm:pr-8 sm:pl-[4.5rem]"
                   style={
                     {
                       top: `${depth * 2.25}rem`,
@@ -60,7 +60,7 @@ export default function Box({ larder }: { larder: Larder }) {
                     </span>
                     {clean(hit.recipe.name)}
                   </span>
-                  <span className="shrink-0 pt-0.5 text-small italic text-accent">
+                  <span className="shrink-0 text-small italic text-accent">
                     {toBuy(hit)}
                   </span>
                 </Link>
@@ -76,20 +76,20 @@ export default function Box({ larder }: { larder: Larder }) {
                   From the cupboard
                 </h1>
                 <span className="shrink-0 font-display text-small italic text-accent">
-                  No. {larder.indexTotal || '—'}
+                  No. {total || '—'}
                 </span>
               </div>
               <div className="box-input">
                 <PantryInput larder={larder} />
               </div>
-              <p className="font-display text-[1.375rem] leading-[2.5rem] text-ink/80">
+              <p className="font-display text-[1.375rem] leading-[2.5rem] text-ink/80 lg:text-[1.625rem]">
                 {STAPLES.map((name, index) => (
                   <Fragment key={name}>
                     <Staple
                       name={name}
                       larder={larder}
                       inline
-                      className="font-display text-[1.375rem] leading-[2.5rem]"
+                      className="font-display text-[1.375rem] leading-[2.5rem] lg:text-[1.625rem]"
                     >
                       {index < STAPLES.length - 1 ? ',' : '.'}
                     </Staple>{' '}

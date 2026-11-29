@@ -41,9 +41,9 @@ export default function Almanac({ larder }: { larder: Larder }) {
         </div>
 
         <h1
-          className="mt-8 max-w-[22ch] font-display leading-[0.95] text-ink"
+          className="mt-8 font-display text-balance leading-[0.95] text-ink"
           style={{
-            fontSize: 'calc(clamp(2.5rem, 6vw, 5.5rem) * var(--type-scale, 1))',
+            fontSize: 'calc(clamp(2.5rem, 6.6vw, 7rem) * var(--type-scale, 1))',
           }}
           aria-live="polite"
         >
@@ -65,7 +65,7 @@ export default function Almanac({ larder }: { larder: Larder }) {
                   <Staple
                     name={name}
                     larder={larder}
-                    className="w-full font-display text-body text-ink"
+                    className="w-full font-display text-lead text-ink"
                   />
                 </li>
               ))}
