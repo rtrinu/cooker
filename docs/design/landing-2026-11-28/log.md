@@ -202,3 +202,68 @@ clean. Not re-scored after the fixes.
 - Image slots still empty: no image-model key in this environment.
 - Shared footer: "Open the finder" button off-style; footer column
   alignment.
+
+## Round 4 (2026-11-29): a physical object per iteration
+
+Shared: the three image slots became pencil sketches (torn list and
+pencil, open book with ribbon, pot with steam) that draw stroke by stroke
+when first seen; ticks larger; the footer took the book's voice (italic
+serif link, colophon columns aligned left). Box fans the top three matches
+as clickable cards rising from behind the front card (follow-through);
+Shelf stands staples in jars and stamps "In" (anticipation, squash, settle;
+the jar knocks down as secondary action); Stock book redraws its double
+rule per total and rules empty rows; Almanac became its own nameplate
+("Cooker", the site wordmark steps aside); Spread got folios and a gutter.
+
+Critique round 4: Box 7.15 · Margins 7.05 · Ledger 6.95 · Almanac 6.75 ·
+Index 6.65 · Contents 6.60 · Spread 6.40 · Shelf 6.30 · Pocket 6.15.
+
+## Round 5: honest counts and real objects
+
+Index leaders end in live per-staple recipe counts (one cached finder
+query per staple). Contents sets "to buy" as page numbers. Stock book
+splits stock in two columns. Shelf jars vary height, lid and shoulder.
+Pocket became an open book with page edges and a gutter. Captions say
+"use something you have" (what the count counts). Sketch strokes hidden
+until drawn (round caps left dots); counter padded so a right-aligned
+figure meets the grid edge; note titles share a baseline (middle note
+offset 25% of its column); phone bar cleans names and uses the serif.
+
+Critique round 5: Almanac 7.70 · Contents 7.50 · Box 7.40 · Index 7.30 ·
+Margins 7.15 · Ledger 7.00 · Pocket 7.00 · Spread 6.80 · Shelf 6.55.
+
+## Round 6: empty states, honesty, folds
+
+Empty results show a dimmed, labelled example (onion, garlic, tomato).
+Almanac: "start in your cupboard", a deck with how far the closest recipe
+is, and a most-used-staple story when empty. Phones fold staples after
+nine; Stock book keeps two columns. Sketches keep a faint underdrawing.
+"To buy", footer links and the phone bar in Fraunces. Inline ticks over
+their word. Shelf jars hold tinted contents. Pocket fits the viewport and
+is a page on phones.
+
+Critique round 6: Almanac 7.63 · Ledger 7.45 · Index 7.31 · Contents 7.28 ·
+Margins 7.24 · Spread 6.97 · Pocket 6.87 · Box 6.73 · Shelf 6.63.
+
+Scores have plateaued (round 5: 6.55–7.70; round 6: 6.63–7.63). Different
+fresh critics move a version by ±0.7, so a single round's ranking is noisy;
+the stable signal is Almanac and Stock book at Honorable Mention level and
+none at SOTD.
+
+### What stands between the best and 8.5+ (round 6 critic)
+
+- The count drops on the first tick (all 30 → the ones that use something):
+  lead with how close the nearest recipe is instead.
+- The page jumps when a staple is ticked; the phone bar should appear only
+  once the hero count leaves the screen.
+- The typed list fades out instead of wrapping; zero-match staples should
+  be dimmed up front; the example label should read as a sentence.
+- Fold discipline at 1440 (index, contents, almanac, ledger).
+- Almanac needs live typography (deck rewriting as you tick, columns
+  re-setting), a first screen holding masthead, headline, cupboard and lead
+  story, and one memorable moment.
+- Everything below the hero (three sketches, manifesto, footer) is not yet
+  as ambitious as the heroes. The cropped footer wordmark reads as dated.
+- Per version: Margins' ticks mis-anchor on wrapped words; Shelf's jars
+  still read as cards and the stamp covers labels; Box's back cards clip;
+  Pocket's right page wraps titles in a narrow column.
