@@ -85,7 +85,7 @@ export default function Index({ larder }: { larder: Larder }) {
                                 <Tick className="size-4 translate-y-0.5" />
                               )}
                               <span
-                                className={`figures text-body ${on ? 'text-accent' : 'text-ink/60'}`}
+                                className={`figures text-body ${on ? 'text-accent' : 'text-ink/80'}`}
                               >
                                 {counts[name] ?? '·'}
                                 <span className="sr-only"> recipes</span>

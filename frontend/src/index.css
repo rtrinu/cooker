@@ -562,7 +562,7 @@ html[data-home="larder"] #home-pantry {
 }
 
 html[data-home="larder"] #home-pantry-hint {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -1060,4 +1060,9 @@ html[data-home="larder"][data-scrolled] header > div {
   html[data-home="larder"] header > div {
     transition: none;
   }
+}
+
+/* Larder footer: the colophon line at reading contrast (80% ink on paper). */
+html[data-home="larder"] footer .mt-16.flex {
+  color: color-mix(in srgb, var(--larder-ink, #173a28) 80%, transparent);
 }

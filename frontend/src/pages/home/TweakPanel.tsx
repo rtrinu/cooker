@@ -260,7 +260,7 @@ export default function TweakPanel({
                     }}
                     className="flex min-h-12 flex-col items-start justify-center rounded-md px-2 text-left transition-colors hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-neutral-950"
                   >
-                    <span className="text-[10px] tabular-nums opacity-60">
+                    <span className="text-[11px] tabular-nums opacity-70">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <span className="text-[12px] leading-tight font-medium">

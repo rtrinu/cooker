@@ -46,7 +46,7 @@ export default function Ledger({ larder }: { larder: Larder }) {
                   <div
                     key={column}
                     aria-hidden={column === 1 ? 'true' : undefined}
-                    className="grid grid-cols-[1fr_2.75rem] text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase sm:grid-cols-[1fr_3.5rem]"
+                    className="grid grid-cols-[1fr_2.75rem] text-[0.75rem] tracking-[0.18em] text-ink/80 uppercase sm:grid-cols-[1fr_3.5rem]"
                   >
                     <span className="py-2">Item</span>
                     <span className={`${ruled} py-2 text-center`}>In</span>
@@ -79,7 +79,7 @@ export default function Ledger({ larder }: { larder: Larder }) {
                         {mark === 'tick' ? (
                           <TickBox on={on} />
                         ) : (
-                          <span className="figures text-small text-ink/60">
+                          <span className="figures text-small text-ink/80">
                             {on ? '1' : '–'}
                           </span>
                         )}
@@ -99,7 +99,7 @@ export default function Ledger({ larder }: { larder: Larder }) {
               Folio 2 · {live.active ? 'Uses it' : 'On the books'}
             </Caption>
             <div className="mt-4 border-y-2 border-ink">
-              <div className="grid grid-cols-[1fr_5.5rem] text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase">
+              <div className="grid grid-cols-[1fr_5.5rem] text-[0.75rem] tracking-[0.18em] text-ink/80 uppercase">
                 <span className="py-2">Recipe</span>
                 <span className={`${ruled} py-2 text-center`}>To buy</span>
               </div>

@@ -47,7 +47,7 @@ export default function Almanac({ larder }: { larder: Larder }) {
             Cooker
           </p>
         </header>
-        <div className="grid grid-cols-2 border-b border-ink py-2 text-[0.6875rem] tracking-[0.18em] text-ink/75 uppercase sm:grid-cols-3">
+        <div className="grid grid-cols-2 border-b border-ink py-2 text-[0.75rem] tracking-[0.18em] text-ink/75 uppercase sm:grid-cols-3">
           <span>{larder.indexTotal || '—'} recipes on file</span>
           <span className="order-first col-span-2 pb-1 text-center sm:order-none sm:col-span-1 sm:pb-0">
             {today}
@@ -109,7 +109,7 @@ export default function Almanac({ larder }: { larder: Larder }) {
                   className={`home-rise border-b border-ink/15 py-5 ${index === 0 ? 'sm:col-span-2' : ''}`}
                   style={stagger(index)}
                 >
-                  <p className="text-[0.6875rem] tracking-[0.18em] text-accent uppercase">
+                  <p className="text-[0.75rem] tracking-[0.18em] text-accent uppercase">
                     {toBuy(hit)}
                   </p>
                   <Link
@@ -119,7 +119,7 @@ export default function Almanac({ larder }: { larder: Larder }) {
                     {clean(hit.recipe.name)}
                   </Link>
                   {hit.matched.length > 0 && (
-                    <p className="mt-2 text-small text-ink/70">
+                    <p className="mt-2 text-small text-ink/80">
                       Uses your {hit.matched.join(', ').toLowerCase()}.
                     </p>
                   )}
@@ -128,7 +128,7 @@ export default function Almanac({ larder }: { larder: Larder }) {
             </ol>
             {!live.active && staple && (
               <div className="border-b border-ink/15 pb-6">
-                <p className="text-[0.6875rem] tracking-[0.18em] text-accent uppercase">
+                <p className="text-[0.75rem] tracking-[0.18em] text-accent uppercase">
                   Most-used staple
                 </p>
                 <p className="mt-2 font-display text-title leading-[1.02] text-ink">

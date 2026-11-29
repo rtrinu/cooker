@@ -84,7 +84,7 @@ export default function Contents({ larder }: { larder: Larder }) {
               {live.active ? 'What it cooks' : 'Chapters to come'}
             </h2>
             {live.active && (
-              <p className="mt-6 text-right text-[0.6875rem] tracking-[0.18em] text-ink/60 uppercase">
+              <p className="mt-6 text-right text-[0.75rem] tracking-[0.18em] text-ink/80 uppercase">
                 To buy
               </p>
             )}

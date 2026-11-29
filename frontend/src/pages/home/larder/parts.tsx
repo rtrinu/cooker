@@ -246,7 +246,7 @@ export function MatchNotes({
           </p>
           {larder.example.items.length > 0 && (
             <div className="mt-8">
-              <p className="text-[0.6875rem] tracking-[0.18em] text-ink/60 uppercase">
+              <p className="text-[0.75rem] tracking-[0.18em] text-ink/80 uppercase">
                 For example, {EXAMPLE.toLowerCase()} open
               </p>
               <MatchEntries
@@ -259,7 +259,7 @@ export function MatchNotes({
         </>
       )}
       {live.unmatched.length > 0 && (
-        <p className="mt-4 font-display text-body italic text-ink/70">
+        <p className="mt-4 font-display text-body italic text-ink/80">
           No recipe in the book uses {live.unmatched.join(', ').toLowerCase()}{' '}
           yet.
         </p>
@@ -346,7 +346,7 @@ export function Caption({
 }) {
   return (
     <p
-      className={`text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase ${className}`}
+      className={`text-[0.75rem] tracking-[0.18em] text-ink/80 uppercase ${className}`}
     >
       {children}
     </p>

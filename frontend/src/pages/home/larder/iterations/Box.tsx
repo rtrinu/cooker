@@ -120,7 +120,7 @@ export default function Box({ larder }: { larder: Larder }) {
             </em>
           </p>
           {live.items.length > 3 && (
-            <p className="mt-8 font-display text-body italic text-ink/70">
+            <p className="mt-8 font-display text-body italic text-ink/80">
               And {live.items.length - 3} more
             </p>
           )}
