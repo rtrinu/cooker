@@ -1,3 +1,4 @@
+import '@fontsource-variable/fraunces'
 import type { ComponentType } from 'react'
 import LiveBar from './LiveBar'
 import Almanac from './larder/iterations/Almanac'

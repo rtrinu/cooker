@@ -68,12 +68,8 @@ export const INKS: Option[] = [
   { id: 'sepia', label: 'Sepia', value: '#4a2e1d' },
 ]
 
-export const ACCENTS: Option[] = [
-  { id: 'tomato', label: 'Tomato', value: '#c8402a' },
-  { id: 'mustard', label: 'Mustard', value: '#a8760f' },
-  { id: 'beet', label: 'Beet', value: '#8a2b52' },
-  { id: 'sage', label: 'Sage', value: '#4f7a4a' },
-]
+// The pencil is always tomato.
+export const ACCENT = '#c8402a'
 
 export const DENSITIES: Option[] = [
   { id: 'tight', label: 'Tight', value: '0.8' },
@@ -88,7 +84,6 @@ export type LarderTweaks = {
   iteration: (typeof ITERATIONS)[number]
   paper: (typeof PAPERS)[number]
   ink: Option
-  accent: Option
   weight: number
   soft: number
   density: Option
@@ -118,7 +113,6 @@ export function readLarder(params: URLSearchParams): LarderTweaks {
     iteration: pick(ITERATIONS, params.get('it')),
     paper: pick(PAPERS, params.get('paper')),
     ink: pick(INKS, params.get('ink')),
-    accent: pick(ACCENTS, params.get('accent')),
     weight: within(params.get('wght'), 300, 620, 380),
     soft: within(params.get('soft'), 0, 100, 60),
     density: pick(DENSITIES, params.get('density')),
@@ -135,7 +129,7 @@ export function larderTokens(larder: LarderTweaks): Record<string, string> {
     '--color-ink': larder.ink.value,
     '--larder-ink': larder.ink.value,
     '--larder-paper': larder.paper.value,
-    '--color-accent': larder.accent.value,
+    '--color-accent': ACCENT,
     '--larder-wght': String(larder.weight),
     '--larder-soft': String(larder.soft),
     '--density': larder.density.value,
@@ -146,7 +140,6 @@ export const LARDER_PARAMS = [
   'it',
   'paper',
   'ink',
-  'accent',
   'wght',
   'soft',
   'density',

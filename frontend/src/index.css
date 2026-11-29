@@ -239,8 +239,8 @@
   }
 }
 
-/* Landing page versions. useApplyTweaks sets data-home on <html>, so the
-   shared header and footer take the version's palette too. */
+/* The Larder landing. useApplyTweaks sets data-home on <html>, so the
+   shared header and footer take its palette too. */
 html[data-home="larder"] {
   --color-heat: #efe6d4;
   --color-ink: #173a28;
@@ -250,27 +250,11 @@ html[data-home="larder"] {
   --font-display: "Fraunces Variable", Georgia, serif;
 }
 
-html[data-home="shelf"] {
-  --color-heat: #f4b53f;
-  --color-ink: #150f1b;
-  --color-field: #f6efe5;
-  --color-muted-field: #6c6474;
-  --font-display: "Bricolage Grotesque Variable", "Work Sans Variable",
-    sans-serif;
-}
-
 html[data-home="larder"] .font-display {
   text-transform: none;
   letter-spacing: -0.03em;
   font-weight: var(--larder-wght, 380);
   font-variation-settings: "opsz" 144, "SOFT" var(--larder-soft, 60), "WONK" 1;
-}
-
-html[data-home="shelf"] .font-display {
-  text-transform: none;
-  letter-spacing: -0.045em;
-  font-weight: 760;
-  font-variation-settings: "opsz" 96, "wdth" 85;
 }
 
 /* Paper or film grain over the whole page; overlay keeps it visible on both

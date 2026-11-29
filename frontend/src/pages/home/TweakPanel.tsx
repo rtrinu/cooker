@@ -1,7 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
-  ACCENTS,
   DENSITIES,
   INKS,
   ITERATIONS,
@@ -9,7 +8,6 @@ import {
   PAPERS,
   type Option,
 } from './larder/options'
-import { VERSIONS } from './themes'
 import type { Motion, Tweaks } from './useTweaks'
 
 const MOTIONS: Motion[] = ['off', 'calm', 'lively']
@@ -156,8 +154,7 @@ export default function TweakPanel({
   const [open, setOpen] = useState(true)
   const [copied, setCopied] = useState(false)
   const panelId = useId()
-  const { version, accent, scale, motion, grain, larder } = tweaks
-  const isLarder = version.id === 'larder'
+  const { scale, motion, grain, larder } = tweaks
   const at = ITERATIONS.findIndex((item) => item.id === larder.iteration.id)
 
   function step(by: number) {
@@ -179,7 +176,7 @@ export default function TweakPanel({
       }
       if (event.key === '.') {
         setOpen((current) => !current)
-      } else if (isLarder && (event.key === '[' || event.key === ']')) {
+      } else if (event.key === '[' || event.key === ']') {
         step(event.key === ']' ? 1 : -1)
       }
     }
@@ -197,9 +194,7 @@ export default function TweakPanel({
     }
   }
 
-  const title = isLarder
-    ? `Larder · ${String(at + 1).padStart(2, '0')} ${larder.iteration.label}`
-    : version.label
+  const title = `Larder · ${String(at + 1).padStart(2, '0')} ${larder.iteration.label}`
 
   // Portalled to <body> so the page's own stacking (main animates in) never
   // lifts the guides or grain above the panel.
@@ -228,201 +223,92 @@ export default function TweakPanel({
           id={panelId}
           className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 pb-4"
         >
-          <Segmented
-            label="Version"
-            options={VERSIONS.map((item) => item.id)}
-            value={version.id}
-            onChange={(id) => set('v', id)}
-            name={(id) => VERSIONS.find((item) => item.id === id)!.label}
-          />
-
-          {isLarder ? (
-            <>
-              <div role="group" aria-label="Iteration">
-                <div className="mb-1.5 flex items-center justify-between">
-                  <p className={heading.replace('mb-1.5 ', '')}>Iteration</p>
-                  <div className="flex gap-1">
-                    <button
-                      type="button"
-                      onClick={() => step(-1)}
-                      aria-label="Previous iteration"
-                      title="Previous ( [ )"
-                      className="grid size-7 place-items-center rounded-md text-[13px] hover:bg-white/15"
-                    >
-                      ←
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => step(1)}
-                      aria-label="Next iteration"
-                      title="Next ( ] )"
-                      className="grid size-7 place-items-center rounded-md text-[13px] hover:bg-white/15"
-                    >
-                      →
-                    </button>
-                  </div>
+          <>
+            <div role="group" aria-label="Iteration">
+              <div className="mb-1.5 flex items-center justify-between">
+                <p className={heading.replace('mb-1.5 ', '')}>Iteration</p>
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    onClick={() => step(-1)}
+                    aria-label="Previous iteration"
+                    title="Previous ( [ )"
+                    className="grid size-7 place-items-center rounded-md text-[13px] hover:bg-white/15"
+                  >
+                    ←
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => step(1)}
+                    aria-label="Next iteration"
+                    title="Next ( ] )"
+                    className="grid size-7 place-items-center rounded-md text-[13px] hover:bg-white/15"
+                  >
+                    →
+                  </button>
                 </div>
-                <div className="grid grid-cols-3 gap-1 rounded-lg bg-white/10 p-1">
-                  {ITERATIONS.map((item, index) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={item.id === larder.iteration.id}
-                      onClick={() => {
-                        set('it', item.id)
-                        window.scrollTo({ top: 0 })
-                      }}
-                      className="flex min-h-12 flex-col items-start justify-center rounded-md px-2 text-left transition-colors hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-neutral-950"
-                    >
-                      <span className="text-[10px] tabular-nums opacity-60">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="text-[12px] leading-tight font-medium">
-                        {item.label}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 text-[12px] leading-snug text-white/60">
-                  {larder.iteration.note}
-                </p>
               </div>
-
-              <Group title="Colour">
-                <Swatches
-                  label="Paper"
-                  options={PAPERS}
-                  value={larder.paper}
-                  onChange={(id) => set('paper', id)}
-                />
-                <Swatches
-                  label="Ink"
-                  options={INKS}
-                  value={larder.ink}
-                  onChange={(id) => set('ink', id)}
-                />
-                <Swatches
-                  label="Pencil"
-                  options={ACCENTS}
-                  value={larder.accent}
-                  onChange={(id) => set('accent', id)}
-                />
-              </Group>
-
-              <Group title="Type">
-                <Slider
-                  label="Fraunces weight"
-                  value={larder.weight}
-                  shown={String(larder.weight)}
-                  min={300}
-                  max={620}
-                  step={10}
-                  onChange={(value) => set('wght', value)}
-                />
-                <Slider
-                  label="Softness"
-                  value={larder.soft}
-                  shown={String(larder.soft)}
-                  min={0}
-                  max={100}
-                  step={5}
-                  onChange={(value) => set('soft', value)}
-                />
-                <Slider
-                  label="Type scale"
-                  value={scale}
-                  shown={`${scale.toFixed(2)}×`}
-                  min={0.8}
-                  max={1.2}
-                  step={0.05}
-                  onChange={(value) => set('scale', value)}
-                />
-              </Group>
-
-              <Group title="Page">
-                <Segmented
-                  label="Density"
-                  options={DENSITIES.map((item) => item.id)}
-                  value={larder.density.id}
-                  onChange={(id) => set('density', id)}
-                  name={(id) => DENSITIES.find((item) => item.id === id)!.label}
-                />
-                <Segmented
-                  label="Pencil mark"
-                  options={MARKS}
-                  value={larder.mark}
-                  onChange={(value) => set('mark', value)}
-                />
-                <Segmented
-                  label="Motion"
-                  options={MOTIONS}
-                  value={motion}
-                  onChange={(value) => set('motion', value)}
-                />
-                <div className="grid grid-cols-2 gap-3">
-                  <Segmented
-                    label="Grain"
-                    options={['on', 'off'] as const}
-                    value={grain ? 'on' : 'off'}
-                    onChange={(value) =>
-                      set('grain', value === 'on' ? null : 'off')
-                    }
-                  />
-                  <Segmented
-                    label="Guides"
-                    options={['on', 'off'] as const}
-                    value={larder.guides ? 'on' : 'off'}
-                    onChange={(value) =>
-                      set('guides', value === 'on' ? '' : null)
-                    }
-                  />
-                </div>
-              </Group>
-
-              <div className="flex gap-2 border-t border-white/10 pt-4">
-                <button
-                  type="button"
-                  onClick={resetLarder}
-                  className="min-h-9 flex-1 rounded-md bg-white/10 text-[13px] font-medium hover:bg-white/20"
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="min-h-9 flex-1 rounded-md bg-white/10 text-[13px] font-medium hover:bg-white/20"
-                >
-                  <span aria-live="polite">
-                    {copied ? 'Copied' : 'Copy link'}
-                  </span>
-                </button>
+              <div className="grid grid-cols-3 gap-1 rounded-lg bg-white/10 p-1">
+                {ITERATIONS.map((item, index) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={item.id === larder.iteration.id}
+                    onClick={() => {
+                      set('it', item.id)
+                      window.scrollTo({ top: 0 })
+                    }}
+                    className="flex min-h-12 flex-col items-start justify-center rounded-md px-2 text-left transition-colors hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-neutral-950"
+                  >
+                    <span className="text-[10px] tabular-nums opacity-60">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-[12px] leading-tight font-medium">
+                      {item.label}
+                    </span>
+                  </button>
+                ))}
               </div>
-              <p className="text-[11px] text-white/45">
-                <kbd>[</kbd> <kbd>]</kbd> step iterations · <kbd>.</kbd> fold
+              <p className="mt-2 text-[12px] leading-snug text-white/60">
+                {larder.iteration.note}
               </p>
-            </>
-          ) : (
-            <>
-              <p className="-mt-2 text-[12px] leading-snug text-white/60">
-                {version.note}
-              </p>
-              <div role="radiogroup" aria-label="Accent">
-                <p className={heading}>Accent · {accent.label}</p>
-                <div className="flex gap-2">
-                  {version.accents.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={item.id === accent.id}
-                      aria-label={item.label}
-                      onClick={() => set('accent', item.id)}
-                      style={{ backgroundColor: Object.values(item.tokens)[0] }}
-                      className="size-8 rounded-full ring-2 ring-transparent ring-offset-2 ring-offset-neutral-950 transition-shadow aria-checked:ring-white"
-                    />
-                  ))}
-                </div>
-              </div>
+            </div>
+
+            <Group title="Colour">
+              <Swatches
+                label="Paper"
+                options={PAPERS}
+                value={larder.paper}
+                onChange={(id) => set('paper', id)}
+              />
+
+              <Swatches
+                label="Ink"
+                options={INKS}
+                value={larder.ink}
+                onChange={(id) => set('ink', id)}
+              />
+            </Group>
+
+            <Group title="Type">
+              <Slider
+                label="Fraunces weight"
+                value={larder.weight}
+                shown={String(larder.weight)}
+                min={300}
+                max={620}
+                step={10}
+                onChange={(value) => set('wght', value)}
+              />
+              <Slider
+                label="Softness"
+                value={larder.soft}
+                shown={String(larder.soft)}
+                min={0}
+                max={100}
+                step={5}
+                onChange={(value) => set('soft', value)}
+              />
               <Slider
                 label="Type scale"
                 value={scale}
@@ -432,22 +318,70 @@ export default function TweakPanel({
                 step={0.05}
                 onChange={(value) => set('scale', value)}
               />
+            </Group>
+
+            <Group title="Page">
+              <Segmented
+                label="Density"
+                options={DENSITIES.map((item) => item.id)}
+                value={larder.density.id}
+                onChange={(id) => set('density', id)}
+                name={(id) => DENSITIES.find((item) => item.id === id)!.label}
+              />
+              <Segmented
+                label="Pencil mark"
+                options={MARKS}
+                value={larder.mark}
+                onChange={(value) => set('mark', value)}
+              />
               <Segmented
                 label="Motion"
                 options={MOTIONS}
                 value={motion}
                 onChange={(value) => set('motion', value)}
               />
-              <Segmented
-                label="Grain"
-                options={['on', 'off'] as const}
-                value={grain ? 'on' : 'off'}
-                onChange={(value) =>
-                  set('grain', value === 'on' ? null : 'off')
-                }
-              />
-            </>
-          )}
+              <div className="grid grid-cols-2 gap-3">
+                <Segmented
+                  label="Grain"
+                  options={['on', 'off'] as const}
+                  value={grain ? 'on' : 'off'}
+                  onChange={(value) =>
+                    set('grain', value === 'on' ? null : 'off')
+                  }
+                />
+                <Segmented
+                  label="Guides"
+                  options={['on', 'off'] as const}
+                  value={larder.guides ? 'on' : 'off'}
+                  onChange={(value) =>
+                    set('guides', value === 'on' ? '' : null)
+                  }
+                />
+              </div>
+            </Group>
+
+            <div className="flex gap-2 border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={resetLarder}
+                className="min-h-9 flex-1 rounded-md bg-white/10 text-[13px] font-medium hover:bg-white/20"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={copyLink}
+                className="min-h-9 flex-1 rounded-md bg-white/10 text-[13px] font-medium hover:bg-white/20"
+              >
+                <span aria-live="polite">
+                  {copied ? 'Copied' : 'Copy link'}
+                </span>
+              </button>
+            </div>
+            <p className="text-[11px] text-white/45">
+              <kbd>[</kbd> <kbd>]</kbd> step iterations · <kbd>.</kbd> fold
+            </p>
+          </>
         </div>
       )}
     </aside>,

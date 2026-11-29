@@ -6,13 +6,10 @@ import {
   LARDER_PARAMS,
   type LarderTweaks,
 } from './larder/options'
-import { findVersion, type Accent, type Version } from './themes'
 
 export type Motion = 'off' | 'calm' | 'lively'
 
 export type Tweaks = {
-  version: Version
-  accent: Accent
   scale: number
   motion: Motion
   grain: boolean
@@ -35,15 +32,15 @@ function clampScale(raw: string | null) {
 // Tweaks live in the URL so any setup can be shared as a link.
 export function useTweaks() {
   const [params, setParams] = useSearchParams()
-  const version = findVersion(params.get('v'))
-  const accent =
-    version.accents.find((item) => item.id === params.get('accent')) ??
-    version.accents[0]
   const motionParam = params.get('motion') as Motion
-  const larder = useMemo(() => readLarder(params), [params])
+  // Keyed on the query string, so the parsed setup (and the effect that
+  // applies it) only changes when the URL does.
+  const query = params.toString()
+  const larder = useMemo(
+    () => readLarder(new URLSearchParams(query)),
+    [query],
+  )
   const tweaks: Tweaks = {
-    version,
-    accent,
     scale: clampScale(params.get('scale')),
     motion: MOTIONS.includes(motionParam) ? motionParam : 'calm',
     grain: params.get('grain') !== 'off',
@@ -56,9 +53,6 @@ export function useTweaks() {
       next.delete(key)
     } else {
       next.set(key, value)
-    }
-    if (key === 'v') {
-      next.delete('accent')
     }
     setParams(next, { replace: true })
   }
@@ -81,30 +75,19 @@ export function useTweaks() {
   return { tweaks, set, resetLarder, showPanel }
 }
 
-// Applies the version to <html> so the shared header and footer follow it,
+// Applies the Larder to <html> so the shared header and footer follow it,
 // and restores the site's own look when the landing page unmounts.
-export function useApplyTweaks({
-  version,
-  accent,
-  scale,
-  motion,
-  grain,
-  larder,
-}: Tweaks) {
+export function useApplyTweaks({ scale, motion, grain, larder }: Tweaks) {
   useEffect(() => {
     const root = document.documentElement
-    root.dataset.home = version.id
+    root.dataset.home = 'larder'
     root.dataset.motion = motion
+    root.dataset.mark = larder.mark
+    root.dataset.it = larder.iteration.id
     root.toggleAttribute('data-grain', grain)
-    const isLarder = version.id === 'larder'
-    if (isLarder) {
-      root.dataset.mark = larder.mark
-      root.dataset.it = larder.iteration.id
-    }
-    root.toggleAttribute('data-guides', isLarder && larder.guides)
+    root.toggleAttribute('data-guides', larder.guides)
     const tokens: Record<string, string> = {
-      ...accent.tokens,
-      ...(isLarder ? larderTokens(larder) : {}),
+      ...larderTokens(larder),
       '--type-scale': String(scale),
       '--motion-time': MOTION_TIME[motion],
     }
@@ -122,5 +105,5 @@ export function useApplyTweaks({
         root.style.removeProperty(name)
       }
     }
-  }, [version, accent, scale, motion, grain, larder])
+  }, [scale, motion, grain, larder])
 }
