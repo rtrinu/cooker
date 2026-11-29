@@ -791,14 +791,14 @@ html[data-home="larder"] #home-pantry ~ [aria-hidden="true"] {
 /* ── Round 4 ───────────────────────────────────────────────────────── */
 
 /* Pencil sketches draw stroke by stroke the first time they are seen. */
-.sketch path {
+.sketch .ink {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   fill-opacity: 0;
   opacity: 0;
 }
 
-.sketch[data-drawn] path {
+.sketch[data-drawn] .ink {
   animation:
     sketch-draw calc(900ms * var(--motion-time, 1)) cubic-bezier(0.45, 0.05, 0.25, 1)
       both,
@@ -816,7 +816,7 @@ html[data-home="larder"] #home-pantry ~ [aria-hidden="true"] {
   to { fill-opacity: 1; }
 }
 
-html[data-motion="off"] .sketch path {
+html[data-motion="off"] .sketch .ink {
   animation: none;
   stroke-dashoffset: 0;
   fill-opacity: 1;
@@ -824,7 +824,7 @@ html[data-motion="off"] .sketch path {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sketch path {
+  .sketch .ink {
     animation: none !important;
     stroke-dashoffset: 0;
     fill-opacity: 1;
@@ -973,7 +973,19 @@ html[data-home="larder"] footer .mt-16.flex {
 }
 
 /* Pocket: an open pocket book lying on the page. A raised paper surface,
-   a soft gutter down the fold and a few page edges at each side. */
+   a soft gutter down the fold and a few page edges at each side. On a
+   phone it is one page, edges on the right. */
+.pocket-book {
+  background: var(--color-field);
+  border-radius: 3px;
+  box-shadow:
+    3px 3px 0 -1px var(--color-field),
+    3px 3px 0 0 color-mix(in srgb, var(--color-ink) 14%, transparent),
+    6px 6px 0 -1px var(--color-field),
+    6px 6px 0 0 color-mix(in srgb, var(--color-ink) 12%, transparent),
+    0 24px 48px -32px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
 @media (min-width: 64rem) {
   .pocket-book {
     position: relative;
@@ -1005,4 +1017,20 @@ html[data-home="larder"] .home-drop .font-semibold {
   font-weight: 400;
   font-style: italic;
   font-size: 1.0625rem;
+}
+
+/* Larder: one typeface for words people read; the grotesk stays for
+   tracked captions only. */
+html[data-home="larder"] footer ul,
+html[data-home="larder"] footer .mt-16.flex {
+  font-family: var(--font-display);
+}
+
+html[data-home="larder"] .home-drop .text-small {
+  font-family: var(--font-display);
+}
+
+html[data-home="larder"] .home-drop .line-clamp-2 {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }

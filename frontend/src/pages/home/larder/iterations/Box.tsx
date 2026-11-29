@@ -54,7 +54,7 @@ export default function Box({ larder }: { larder: Larder }) {
                     } as CSSProperties
                   }
                 >
-                  <span className="min-w-0 truncate font-display text-body italic text-ink">
+                  <span className="min-w-0 truncate font-display text-body italic text-ink sm:text-lead">
                     <span className="mr-2 text-small not-italic text-ink/50">
                       {rank}
                     </span>
@@ -119,9 +119,14 @@ export default function Box({ larder }: { larder: Larder }) {
               {recipes(total)}
             </em>
           </p>
+          {live.items.length > 3 && (
+            <p className="mt-8 font-display text-body italic text-ink/70">
+              And {live.items.length - 3} more
+            </p>
+          )}
           <MatchEntries
-            items={live.items}
-            className="mt-8 border-t border-ink/20 text-lead"
+            items={live.items.slice(3)}
+            className="mt-3 border-t border-ink/20 text-lead"
             rowClassName="py-3 border-b border-ink/12"
           />
           <div className="mt-6">

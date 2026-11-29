@@ -93,7 +93,7 @@ export default function Sketch({
   return (
     <div
       ref={ref}
-      className={`sketch grid place-items-center ${ratio}`}
+      className={`sketch grid place-items-center max-sm:mx-auto max-sm:w-[15rem] ${ratio}`}
       data-drawn={seen ? '' : undefined}
     >
       <svg
@@ -102,6 +102,22 @@ export default function Sketch({
         aria-label={label}
         className="h-full w-full overflow-visible"
       >
+        {/* The pencil underdrawing: always there, so the page is never
+            blank, and the ink goes over it. */}
+        <g aria-hidden="true" className="text-ink opacity-[0.16]">
+          {strokes.map((stroke) => (
+            <path
+              key={`under-${stroke.d}`}
+              d={stroke.d}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </g>
         {strokes.map((stroke, index) => (
           <path
             key={stroke.d}
@@ -113,7 +129,7 @@ export default function Sketch({
             strokeLinecap="round"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            className={stroke.accent ? 'text-accent' : 'text-ink'}
+            className={`ink ${stroke.accent ? 'text-accent' : 'text-ink'}`}
             style={{ '--i': index } as CSSProperties}
           />
         ))}

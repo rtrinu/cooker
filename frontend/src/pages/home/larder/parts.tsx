@@ -6,7 +6,7 @@ import Sketch from './Sketches'
 import { clean, recipeHref, toBuy } from '../matches'
 import { scaled, stagger } from '../motion'
 import RollingNumber from '../RollingNumber'
-import { useMark, y, type Larder } from './hooks'
+import { EXAMPLE, useMark, y, type Larder } from './hooks'
 
 const TICK = 'M3 13.5c2.2 1.4 4 3.3 5.4 5.6C11.6 12 15.6 7.1 21.5 3.5'
 
@@ -49,11 +49,23 @@ export function TickBox({ on }: { on: boolean }) {
 }
 
 // A word that can be ringed or struck through in pencil.
-export function Marked({ on, children }: { on: boolean; children: ReactNode }) {
+export function Marked({
+  on,
+  children,
+  tickAbove = false,
+}: {
+  on: boolean
+  children: ReactNode
+  // A pencil tick set over the word's end, for words in running text.
+  tickAbove?: boolean
+}) {
   const mark = useMark()
   return (
     <span className="mark-word">
       {children}
+      {on && tickAbove && mark === 'tick' && (
+        <Tick className="absolute -top-[0.7em] -right-[0.55em] size-[0.85em]" />
+      )}
       {on && mark === 'ring' && (
         <svg
           viewBox="0 0 100 40"
@@ -127,9 +139,11 @@ export function Staple({
       className={`text-left ${inline ? 'inline' : `inline-flex min-h-11 items-center ${box ? 'gap-3' : ''}`} ${className}`}
     >
       {box && !inline && <TickBox on={on} />}
-      <Marked on={on}>{name}</Marked>
+      <Marked on={on} tickAbove={inline}>
+        {name}
+      </Marked>
       {children}
-      {(inline || !box) && !quiet && on && mark === 'tick' && (
+      {!inline && !box && !quiet && on && mark === 'tick' && (
         <Tick className="ml-0.5 inline-block size-[0.8em] -translate-y-[0.35em] align-baseline" />
       )}
     </button>
@@ -196,7 +210,7 @@ export function MatchEntries({
                 <span className="sr-only"> to buy</span>
               </span>
             ) : (
-              <span className="shrink-0 text-small italic text-accent">
+              <span className="shrink-0 font-display text-body italic text-accent">
                 {toBuy(hit)}
               </span>
             )}
@@ -220,9 +234,23 @@ export function MatchNotes({
   return (
     <>
       {!live.active && (
-        <p className="max-w-sm font-display text-lead italic text-ink/80">
-          {empty}
-        </p>
+        <>
+          <p className="max-w-sm font-display text-lead italic text-ink/80">
+            {empty}
+          </p>
+          {larder.example.items.length > 0 && (
+            <div className="mt-8">
+              <p className="text-[0.6875rem] tracking-[0.18em] text-ink/60 uppercase">
+                For example, {EXAMPLE.toLowerCase()} open
+              </p>
+              <MatchEntries
+                items={larder.example.items.slice(0, 4)}
+                className="mt-2 text-lead opacity-50"
+                rowClassName="py-2 border-b border-ink/12"
+              />
+            </div>
+          )}
+        </>
       )}
       {live.unmatched.length > 0 && (
         <p className="mt-4 font-display text-body italic text-ink/70">
@@ -332,5 +360,18 @@ export function PantryInput({ larder }: { larder: Larder }) {
       onSubmit={draft.submit}
       minimal
     />
+  )
+}
+
+// Phones fold the staples after nine, so the answer is not a screen away.
+export function MoreStaples({ onMore }: { onMore: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onMore}
+      className="mt-3 inline-flex min-h-11 items-center font-display text-lead italic text-accent underline decoration-1 underline-offset-4 sm:hidden"
+    >
+      More staples
+    </button>
   )
 }

@@ -8,13 +8,18 @@ import { useTweaks } from '../useTweaks'
 
 // Everything an iteration needs: the pantry being built, the live matches
 // and the number to show (the whole index until something is chosen).
+export const EXAMPLE = 'Onion, Garlic, Tomato'
+
 export function useLarder(pageSize = 6) {
   const draft = usePantryDraft()
   const live = useLiveMatches(draft.pantry, pageSize)
+  // Before anything is chosen, what a common start opens, shown as an
+  // example rather than an empty page.
+  const example = useLiveMatches(live.active ? '' : EXAMPLE, pageSize)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const indexTotal = stats.data?.recipes ?? 0
   const total = live.active ? (live.count ?? indexTotal) : indexTotal
-  return { draft, live, total, indexTotal }
+  return { draft, live, example, total, indexTotal }
 }
 
 export type Larder = ReturnType<typeof useLarder>

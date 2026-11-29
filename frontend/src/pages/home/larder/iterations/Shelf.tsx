@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { scaled } from '../../motion'
 import { STAPLES } from '../../staples'
 import {
@@ -8,22 +8,49 @@ import {
   MatchNotes,
   PantryInput,
   Marked,
+  MoreStaples,
 } from '../parts'
 import { recipes, useMark, y, type Larder } from '../hooks'
 
-// Jars differ like a real shelf's: height, lid and shoulder (rem / %).
+// Jars differ like a real shelf's: height, lid and shoulder (rem / %),
+// and how full they are, tinted by what's inside.
 const JARS = [
-  { height: 6.5, lid: 58, shoulder: 0.9 },
-  { height: 7.5, lid: 46, shoulder: 1.6 },
-  { height: 6.75, lid: 64, shoulder: 0.6 },
-  { height: 7.75, lid: 50, shoulder: 1.2 },
-  { height: 6.25, lid: 60, shoulder: 1.8 },
-  { height: 7.25, lid: 44, shoulder: 0.9 },
+  {
+    height: 6.5,
+    lid: 58,
+    shoulder: 0.9,
+    fill: 58,
+    tint: 'var(--color-ink) 9%',
+  },
+  { height: 7.5, lid: 46, shoulder: 1.6, fill: 72, tint: '#a8760f 16%' },
+  {
+    height: 6.75,
+    lid: 64,
+    shoulder: 0.6,
+    fill: 44,
+    tint: 'var(--color-accent) 12%',
+  },
+  { height: 7.75, lid: 50, shoulder: 1.2, fill: 66, tint: '#a8760f 11%' },
+  {
+    height: 6.25,
+    lid: 60,
+    shoulder: 1.8,
+    fill: 52,
+    tint: 'var(--color-ink) 7%',
+  },
+  {
+    height: 7.25,
+    lid: 44,
+    shoulder: 0.9,
+    fill: 78,
+    tint: 'var(--color-accent) 8%',
+  },
 ]
 
 // Jars on shelves. Ticking one stamps its label; the count hangs on a tag
 // beside the shelves, with what it makes beneath.
 export default function Shelf({ larder }: { larder: Larder }) {
+  const [all, setAll] = useState(false)
   const mark = useMark()
   const { live, total } = larder
 
@@ -51,7 +78,7 @@ export default function Shelf({ larder }: { larder: Larder }) {
               return (
                 <li
                   key={name}
-                  className="flex items-end border-b-[3px] border-ink/85 px-1.5 pt-5 pb-0 shadow-[0_6px_0_-3px_color-mix(in_srgb,var(--color-ink)_14%,transparent)] sm:px-2.5"
+                  className={`flex items-end border-b-[3px] border-ink/85 px-1.5 pt-5 pb-0 shadow-[0_6px_0_-3px_color-mix(in_srgb,var(--color-ink)_14%,transparent)] sm:px-2.5 ${!all && index >= 9 ? 'max-sm:hidden' : ''}`}
                 >
                   <button
                     type="button"
@@ -72,24 +99,33 @@ export default function Shelf({ larder }: { larder: Larder }) {
                     />
                     <span
                       key={String(on)}
-                      className={`relative flex w-full items-end justify-center rounded-b-[1.15rem] pb-3 border border-ink/50 bg-[color-mix(in_srgb,var(--color-field)_45%,transparent)] ${on ? 'jar-knock' : ''}`}
+                      className={`relative flex w-full items-end justify-center overflow-hidden rounded-b-[1.15rem] pb-3 border border-ink/50 bg-[color-mix(in_srgb,var(--color-field)_45%,transparent)] ${on ? 'jar-knock' : ''}`}
                       style={{
                         height: `${jar.height}rem`,
                         borderTopLeftRadius: `${jar.shoulder}rem`,
                         borderTopRightRadius: `${jar.shoulder}rem`,
                       }}
                     >
+                      {/* What's in the jar, settled at the bottom. */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0"
+                        style={{
+                          height: `${jar.fill}%`,
+                          background: `color-mix(in srgb, ${jar.tint}, transparent)`,
+                        }}
+                      />
                       <span className="relative w-[86%] rounded-[3px] bg-field px-1 py-2 text-center font-display text-body leading-tight text-ink shadow-[inset_0_0_0_2px_var(--color-field),inset_0_0_0_3px_color-mix(in_srgb,var(--color-ink)_32%,transparent)]">
                         <Marked on={on}>{name}</Marked>
                       </span>
                       {on && mark === 'tick' && (
                         <span
                           aria-hidden="true"
-                          className="jar-stamp grid size-[2.9rem] place-items-center rounded-full border-2 border-accent font-display text-[0.75rem] tracking-[0.14em] uppercase text-accent shadow-[inset_0_0_0_3px_var(--color-field),inset_0_0_0_4px_var(--color-accent)]"
+                          className="jar-stamp z-10 grid size-[3.5rem] place-items-center rounded-full border-[2.5px] border-accent font-display text-[0.9rem] font-semibold tracking-[0.12em] uppercase text-accent shadow-[inset_0_0_0_3px_transparent,inset_0_0_0_4.5px_var(--color-accent)]"
                           style={
                             {
-                              left: '50%',
-                              top: `${((jar.height - 3.4) / 2 / jar.height) * 100}%`,
+                              left: '70%',
+                              top: `${((jar.height - 3.9) / jar.height) * 100}%`,
                               '--tilt': `${index % 3 === 0 ? -12 : index % 3 === 1 ? 9 : -5}deg`,
                             } as CSSProperties
                           }
@@ -103,6 +139,7 @@ export default function Shelf({ larder }: { larder: Larder }) {
               )
             })}
           </ul>
+          {!all && <MoreStaples onMore={() => setAll(true)} />}
         </div>
 
         <aside
@@ -110,7 +147,7 @@ export default function Shelf({ larder }: { larder: Larder }) {
           className="min-w-0 lg:sticky lg:top-6 lg:col-span-4 lg:self-start"
         >
           {/* The tag: a label hung from a string at its punched hole. */}
-          <div className="relative mx-auto w-full max-w-[22rem] rotate-[1.5deg] rounded-[1.25rem] border border-ink/60 bg-field px-7 pt-10 pb-6 shadow-[0_16px_36px_-22px_color-mix(in_srgb,var(--color-ink)_55%,transparent)]">
+          <div className="relative mx-auto w-[calc(100%-1rem)] max-w-[22rem] rotate-[1.5deg] rounded-[1.25rem] border border-ink/60 bg-field px-7 pt-10 pb-6 shadow-[0_16px_36px_-22px_color-mix(in_srgb,var(--color-ink)_55%,transparent)]">
             <span
               aria-hidden="true"
               className="absolute top-4 left-1/2 size-3 -translate-x-1/2 rounded-full border border-ink/50 bg-heat"

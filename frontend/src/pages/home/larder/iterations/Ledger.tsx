@@ -41,12 +41,12 @@ export default function Ledger({ larder }: { larder: Larder }) {
           <div className="min-w-0">
             <PantryInput larder={larder} />
             <div className="mt-8 border-y-2 border-ink">
-              <div className="grid gap-x-6 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-x-4 sm:gap-x-6">
                 {[0, 1].map((column) => (
                   <div
                     key={column}
                     aria-hidden={column === 1 ? 'true' : undefined}
-                    className={`grid grid-cols-[1fr_3.5rem] text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase ${column === 1 ? 'max-sm:hidden' : ''}`}
+                    className="grid grid-cols-[1fr_2.75rem] text-[0.6875rem] tracking-[0.18em] text-ink/70 uppercase sm:grid-cols-[1fr_3.5rem]"
                   >
                     <span className="py-2">Item</span>
                     <span className={`${ruled} py-2 text-center`}>In</span>
@@ -56,14 +56,14 @@ export default function Ledger({ larder }: { larder: Larder }) {
               {/* Two columns of stock, read down then across. */}
               <ul
                 aria-label="Staples"
-                className="grid border-t border-ink/30 sm:grid-flow-col sm:grid-rows-9 sm:gap-x-6"
+                className="grid grid-flow-col grid-rows-9 gap-x-4 border-t border-ink/30 sm:gap-x-6"
               >
                 {STAPLES.map((name) => {
                   const on = larder.draft.has(name)
                   return (
                     <li
                       key={name}
-                      className="grid grid-cols-[1fr_3.5rem] border-b border-ink/12"
+                      className="grid grid-cols-[1fr_2.75rem] border-b border-ink/12 sm:grid-cols-[1fr_3.5rem]"
                     >
                       <Staple
                         name={name}
@@ -138,9 +138,7 @@ export default function Ledger({ larder }: { larder: Larder }) {
               {/* The total, double ruled at the foot of the column. */}
               <div className="grid grid-cols-[1fr_auto] items-baseline gap-4 pt-4 pb-3">
                 <span className="font-display text-lead italic text-ink">
-                  {live.active
-                    ? `Closest ${live.items.length} of`
-                    : `${recipes(total)} on the books`}
+                  {live.active ? 'Balance' : `${recipes(total)} on the books`}
                 </span>
                 <span className="relative pb-1.5">
                   <Count

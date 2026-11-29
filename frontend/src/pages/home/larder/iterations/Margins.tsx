@@ -41,7 +41,7 @@ export default function Margins({ larder }: { larder: Larder }) {
       <div className="shell grid gap-y-10 lg:grid-cols-12 lg:gap-x-10">
         <aside
           aria-label="Recipes for your pantry"
-          className="min-w-0 lg:col-span-3 lg:sticky lg:top-8 lg:self-start lg:pt-3"
+          className="min-w-0 lg:col-span-2 lg:sticky lg:top-8 lg:self-start lg:pt-3"
         >
           <p className="flex items-center gap-6 lg:block">
             <span className="relative inline-block px-2 font-display leading-[0.9] text-ink">
@@ -62,7 +62,7 @@ export default function Margins({ larder }: { larder: Larder }) {
           </p>
         </aside>
 
-        <div className="min-w-0 lg:col-span-7 lg:col-start-5">
+        <div className="min-w-0 lg:col-span-7 lg:col-start-4">
           <h1
             className="font-display leading-[1.02] text-ink"
             style={scaled('--text-head')}
@@ -107,7 +107,7 @@ export default function Margins({ larder }: { larder: Larder }) {
                     className="min-w-0 font-display text-lead text-ink hover:text-accent"
                   >
                     {clean(hit.recipe.name)}
-                    <span className="text-body italic text-ink/60">
+                    <span className="text-body italic text-accent">
                       {' '}
                       — {toBuy(hit)}
                     </span>

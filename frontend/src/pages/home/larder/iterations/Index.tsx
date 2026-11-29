@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { STAPLES } from '../../staples'
 import {
   Caption,
@@ -7,8 +8,14 @@ import {
   PantryInput,
   Staple,
   Tick,
+  MoreStaples,
 } from '../parts'
 import { recipes, useMark, useNameCounts, y, type Larder } from '../hooks'
+
+// The first nine entries a phone shows before More staples.
+const FIRST = new Set(
+  [...STAPLES].sort((a, b) => a.localeCompare(b)).slice(0, 9),
+)
 
 // Staples grouped under their initial, as a book's index sets them.
 const GROUPS = Object.entries(
@@ -26,6 +33,7 @@ const GROUPS = Object.entries(
 export default function Index({ larder }: { larder: Larder }) {
   const mark = useMark()
   const counts = useNameCounts(STAPLES)
+  const [all, setAll] = useState(false)
   const { live, total } = larder
 
   return (
@@ -47,21 +55,29 @@ export default function Index({ larder }: { larder: Larder }) {
 
             <div className="mt-10 columns-2 gap-6 sm:gap-10 lg:columns-3">
               {GROUPS.map(([letter, names]) => (
-                <div key={letter} className="mb-6 break-inside-avoid">
-                  <p className="font-display text-title italic leading-none text-accent">
+                <div
+                  key={letter}
+                  className={`mb-4 break-inside-avoid ${!all && !names.some((name) => FIRST.has(name)) ? 'max-sm:hidden' : ''}`}
+                >
+                  <p className="font-display text-lead italic leading-none text-accent">
                     {letter}
                   </p>
                   <ul className="mt-1">
                     {names.map((name) => {
                       const on = larder.draft.has(name)
                       return (
-                        <li key={name}>
+                        <li
+                          key={name}
+                          className={
+                            !all && !FIRST.has(name) ? 'max-sm:hidden' : ''
+                          }
+                        >
                           <Staple
                             name={name}
                             larder={larder}
                             box={false}
                             quiet
-                            className="flex w-full items-baseline font-display text-lead text-ink"
+                            className="flex min-h-10 w-full items-baseline font-display text-lead text-ink"
                           >
                             <span aria-hidden="true" className="leader" />
                             <span className="flex w-12 shrink-0 items-baseline justify-end gap-1">
@@ -83,6 +99,7 @@ export default function Index({ larder }: { larder: Larder }) {
                 </div>
               ))}
             </div>
+            {!all && <MoreStaples onMore={() => setAll(true)} />}
           </div>
 
           <aside

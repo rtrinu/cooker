@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { STAPLES } from '../../staples'
 import {
   Caption,
@@ -6,12 +7,14 @@ import {
   MatchNotes,
   PantryInput,
   Staple,
+  MoreStaples,
 } from '../parts'
 import { recipes, y, type Larder } from '../hooks'
 
 // A contents page: Part one is the cupboard, Part two is the chapters it
 // opens, and the count is the size of this edition.
 export default function Contents({ larder }: { larder: Larder }) {
+  const [all, setAll] = useState(false)
   const { live, total } = larder
 
   return (
@@ -32,7 +35,8 @@ export default function Contents({ larder }: { larder: Larder }) {
               larder={larder}
               className="figures font-display leading-[0.8] text-accent"
               style={{
-                fontSize: 'calc(clamp(4rem, 9vw, 8rem) * var(--type-scale, 1))',
+                fontSize:
+                  'calc(clamp(5.5rem, 9vw, 8rem) * var(--type-scale, 1))',
               }}
             />
             <span className="pb-2 text-small italic text-ink/75 sm:pb-0">
@@ -55,8 +59,11 @@ export default function Contents({ larder }: { larder: Larder }) {
               aria-label="Staples"
               className="mt-8 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-2"
             >
-              {STAPLES.map((name) => (
-                <li key={name} className="border-b border-ink/12">
+              {STAPLES.map((name, index) => (
+                <li
+                  key={name}
+                  className={`border-b border-ink/12 ${!all && index >= 9 ? 'max-sm:hidden' : ''}`}
+                >
                   <Staple
                     name={name}
                     larder={larder}
@@ -65,6 +72,7 @@ export default function Contents({ larder }: { larder: Larder }) {
                 </li>
               ))}
             </ul>
+            {!all && <MoreStaples onMore={() => setAll(true)} />}
           </div>
 
           <aside
@@ -84,7 +92,7 @@ export default function Contents({ larder }: { larder: Larder }) {
               items={live.items}
               numbering="roman"
               figure
-              className="mt-2 text-lead sm:text-title"
+              className="mt-2 text-lead sm:text-[clamp(1.5rem,0.9rem+1.3vw,2.25rem)]"
               rowClassName="py-3 sm:py-4"
             />
             <div className="mt-6">
