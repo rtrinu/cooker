@@ -28,7 +28,7 @@ export default function RecipePills({ items }: { items: FinderRecipe[] }) {
                 onClick={() => setOpenId(isOpen ? null : hit.recipe.id)}
                 className={`inline-flex min-h-11 items-baseline gap-2 rounded-full border px-4 py-2 text-left font-display text-lead transition-colors ${
                   isOpen
-                    ? 'border-ink bg-ink text-field'
+                    ? 'border-ink bg-field text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]'
                     : 'border-ink/30 text-ink hover:border-ink'
                 }`}
               >
@@ -50,7 +50,11 @@ export default function RecipePills({ items }: { items: FinderRecipe[] }) {
 function RecipeIngredients({ hit }: { hit: FinderRecipe }) {
   const rows = [
     ...hit.matched.map((name) => ({ name, have: true })),
-    ...hit.missing.map((name) => ({ name: pantryName(name), have: false })),
+    ...hit.missing.map((name) => ({
+      // Recipe notes in brackets are not part of the ingredient.
+      name: pantryName(name).replace(/\s*\([^)]*\)/g, ''),
+      have: false,
+    })),
   ]
   return (
     <div className="mt-6 border-t border-ink/20 pt-6">

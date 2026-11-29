@@ -36,9 +36,9 @@ export function useCountUp(target: number) {
       const t = duration > 0 ? Math.min(1, (now - began) / duration) : 1
       const eased = 1 - (1 - t) ** 4
       const value = Math.round(start + (target - start) * eased)
-      // Step about every 110 ms, not every frame, so each step is a
+      // Step about every 140 ms, not every frame, so each step is a
       // readable turn of the drum rather than a blur of numbers.
-      if (t === 1 || now - lastStep.at >= 110) {
+      if (t === 1 || now - lastStep.at >= 140) {
         lastStep.at = now
         from.current = value
         setShown(value)
