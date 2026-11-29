@@ -67,6 +67,36 @@ Site of the Day needs about 9. Fixed, biggest first:
 - Manifesto aligned to the grid and broken into three lines.
 - Dead ticker (junk ingredient names) and its CSS removed.
 
+### Owner's changes (after round 1)
+
+Find recipes and Browse ingredients removed from the landing (Enter
+searches); recipe matches as pills that open into bouncing ingredient
+chips; image placeholders above the three features; slower checkbox press
+and tick; no green grounds in Larder (input, footer, phone bar on paper);
+counter rolls with rotation and blur.
+
+### Round 2 (Larder only): 6.65
+
+Design 7.5, Usability 5.5, Creativity 7, Content 6. Broken: the count dove
+to 0 while each query loaded. Fixed:
+- Count holds the last real value while loading and fades to 55%; debounce
+  150 ms.
+- Counter rebuilt as drums: one 0–9 strip per digit sliding to its figure,
+  right-most first (60 ms stagger), tilting back 28° and blurring only while
+  it turns (WAAPI), no intermediate totals.
+- Ranking closest first (least to buy, then coverage); pills say "N to
+  buy"; label "Use what you have" instead of "Within reach".
+- Bracketed notes stripped from names; chips clamp at 22ch with a title.
+- Chips in Fraunces with drawn ticks (have) and a dashed "+" (need); open
+  pill gets a pencil ring that draws around it.
+- Input in italic Fraunces at title size on a ruled line, tomato caret;
+  hint as a tracked caption; nav in the book's italic.
+- Phones: nine staples then "More staples"; the bar appears only once the
+  header scrolls away, with a rolling count and a two-line title.
+- Below the fold stays on paper with a spine rule; notes staggered (middle
+  lower) with 4:5 / 1:1 / 4:5 image frames; footer wordmark uncropped.
+- Right page sticky on desktop; count sized clamp(6.5rem, 14vw, 13.5rem).
+
 ## Open issues
 
 - No version is at Site of the Day yet; the critic's path: commit to Larder,
