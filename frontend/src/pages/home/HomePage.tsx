@@ -17,14 +17,16 @@ const VIEWS: Record<VersionId, ComponentType> = {
 // URL with ?tweaks) switches between them and adjusts each live.
 export default function HomePage() {
   usePageTitle()
-  const { tweaks, set, showPanel } = useTweaks()
+  const { tweaks, set, resetLarder, showPanel } = useTweaks()
   useApplyTweaks(tweaks)
   const View = VIEWS[tweaks.version.id]
 
   return (
     <>
       <View key={tweaks.version.id} />
-      {showPanel && <TweakPanel tweaks={tweaks} set={set} />}
+      {showPanel && (
+        <TweakPanel tweaks={tweaks} set={set} resetLarder={resetLarder} />
+      )}
     </>
   )
 }

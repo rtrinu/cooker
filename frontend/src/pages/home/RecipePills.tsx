@@ -2,19 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../../api/client'
 import { pantryName } from '../../lib/pantry'
-import { recipeHref } from './matches'
+import { clean, recipeHref, toBuy } from './matches'
 import { stagger } from './motion'
-
-// Recipe and ingredient names as a cookbook would print them: no bracketed
-// notes ("Breton Crêpes (Breton Galettes)" reads "Breton Crêpes").
-function clean(name: string) {
-  return name.replace(/\s*\([^)]*\)/g, '').trim()
-}
-
-function toBuy(hit: FinderRecipe) {
-  const count = hit.missing.length
-  return count === 0 ? 'nothing to buy' : `${count} to buy`
-}
 
 // A pencil ring drawn around the open pill (straight-ahead action).
 function PencilRing() {
@@ -76,7 +65,7 @@ export default function RecipePills({ items }: { items: FinderRecipe[] }) {
           return (
             <li
               key={hit.recipe.id}
-              className="home-rise"
+              className="home-rise min-w-0 max-w-full"
               style={stagger(index)}
             >
               <button

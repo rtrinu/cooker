@@ -107,3 +107,98 @@ to 0 while each query loaded. Fixed:
   versions; "Find recipes" and "Browse ingredients" look alike (PantryForm).
 - Heat's 01/02/03 band is generic; a worked example would be stronger.
 - Shelf on desktop: match cards start below the fold.
+
+## Round 3: Larder only, nine iterations and a tweak system (2026-11-29)
+
+Brief from the owner: stick with Larder, make nine iterations of it, each
+aiming at Site of the Day, and a tweak UI to switch between them and adjust
+the page. Larder is now the default version; Heat and Shelf stay reachable
+from the panel.
+
+### The nine
+
+Each takes a different cookbook object as its picture of "what's in the
+cupboard → what it cooks". All share the system (paper, bottle green,
+tomato pencil, Fraunces, drawn ticks, the drum counter, the lower notes).
+
+1. Spread: two facing pages (the round 2 layout).
+2. Index: back-of-book index, letter heads, dotted leaders.
+3. Recipe box: you write on a ruled index card; the closest recipes are the
+   cards behind it.
+4. Contents: contents page; matches are chapters, the count is the edition.
+5. Stock book: ruled ledger, tabular figures, double-ruled foot.
+6. Margins: one column of prose with tappable staples; count circled in the
+   margin, matches as footnotes.
+7. Shelf: jar labels on shelf boards; a tick stamps the label; the count
+   hangs on a tag.
+8. Almanac: broadsheet front page dated today; the count is the headline.
+9. Pocket: narrow pocket book with the count as a drop cap, results on the
+   facing page.
+
+### Tweak system
+
+All state is in the URL (`?it=…&paper=…`), so a setup is a link. Panel
+(dev, or `?tweaks`): iteration picker (3×3, `[` `]` to step, `.` folds),
+paper, ink, pencil, Fraunces weight and softness, type scale, density
+(spacing × 0.8/1/1.3), pencil mark (tick, ring, strike), motion, grain,
+guides (8px baseline + 12 columns), reset, copy link. Tokens are set on
+`<html>` (`--color-*`, `--larder-wght`, `--larder-soft`, `--density`), so
+the shared header and footer follow. The pantry lives above the iterations,
+so ticks survive switching.
+
+Code: `frontend/src/pages/home/larder/` (`options.ts`, `hooks.ts`,
+`parts.tsx`, `iterations/*.tsx`).
+
+### Critique round 3 (fresh critic, before fixes)
+
+Almanac 6.80 · Margins 6.40 · Contents 6.25 · Ledger 6.20 · Box 6.05 ·
+Spread 5.90 · Index 5.75 · Pocket 5.70 · Shelf 5.65. None at SOTD.
+
+Fixed after the round:
+- Drum counter clipped the right of Fraunces' 0: drums now clip only top
+  and bottom (`clip-path`), so figures may overhang their advance width.
+- Pantry input cut text mid-letter: it fades out before the clear button,
+  the ruled line kept solid.
+- Copy claimed "you can make" while listing things to buy: now "use what
+  you have"; Stock book's foot reads "Closest 6 of 24" instead of a total
+  that wasn't a sum.
+- "Nothing here uses Butter." → serif italic, lowercase, "No recipe in the
+  book uses butter yet."
+- Match titles wrap instead of truncating, leaders and "to buy" sit on the
+  last line (`align-items: last baseline`).
+- Inline ticks land after the punctuation; inline staples are a real mode
+  (`inline`), not conflicting utility classes.
+- Index: stray "R" and the doubled label removed; entries in 2–3 columns.
+- Margins: count above the prose on phones, ring wider and closed,
+  footnote figures on the cap line.
+- Shelf: results and tag moved beside the shelves (above the fold).
+- Pocket: results on a facing page on desktop.
+- Almanac: masthead about a third shorter, wider lead column, date kept on
+  phones, headline measure widened.
+- Recipe box on phones: narrower card margin, hint on one ruled line.
+- Pills could push the page wider on phones (Spread): fixed.
+- Tweak panel portalled to `<body>`; guides and grain no longer cover it.
+
+Verified: all nine at 360/390/768/1024/1280/1440/1920 with no horizontal
+overflow and no console errors or warnings; tick draw, pill stagger and drum
+roll read frame by frame at 10× slow motion; typecheck, lint and tests
+clean. Not re-scored after the fixes.
+
+### Open issues
+
+- No iteration is at SOTD yet. Strongest: Almanac, then Margins.
+- Signature motion per object is still missing (card slides forward,
+  label stamps across the label, headline resets like type). The tick is
+  small at 16px.
+- Spread's right page needs book structure; the pills read as app UI.
+- Recipe box: the cards behind should be the top three, fanned and
+  clickable; desktop lower left is empty.
+- Shelf: labels are pills with a double rule; draw real labels.
+- Almanac: two nameplates (site "Cooker" and "The Larder"); critic saw a
+  small scroll jump on tick, not reproduced yet.
+- Index and Stock book put 18 staples before the results on phones (the
+  LiveBar carries the count once the header scrolls away).
+- Pocket's drop cap isn't fitted to exactly three lines.
+- Image slots still empty: no image-model key in this environment.
+- Shared footer: "Open the finder" button off-style; footer column
+  alignment.

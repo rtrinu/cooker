@@ -65,5 +65,8 @@ export const VERSIONS: Version[] = [
 ]
 
 export function findVersion(id: string | null) {
-  return VERSIONS.find((version) => version.id === id) ?? VERSIONS[0]
+  return (
+    VERSIONS.find((version) => version.id === id) ??
+    VERSIONS.find((version) => version.id === 'larder')!
+  )
 }

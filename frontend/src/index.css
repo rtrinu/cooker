@@ -262,8 +262,8 @@ html[data-home="shelf"] {
 html[data-home="larder"] .font-display {
   text-transform: none;
   letter-spacing: -0.03em;
-  font-weight: 380;
-  font-variation-settings: "opsz" 144, "SOFT" 60, "WONK" 1;
+  font-weight: var(--larder-wght, 380);
+  font-variation-settings: "opsz" 144, "SOFT" var(--larder-soft, 60), "WONK" 1;
 }
 
 html[data-home="shelf"] .font-display {
@@ -444,7 +444,9 @@ html[data-motion="off"] .home-drop {
      number's natural spacing. */
   margin-inline: -0.035em;
   height: 1em;
-  overflow: hidden;
+  /* Clip only above and below: the drum shows one figure, but a figure's
+     curves may reach past its advance width (Fraunces' soft 0 does). */
+  clip-path: inset(0 -0.25em);
   line-height: 1;
   transform-style: preserve-3d;
 }
@@ -555,9 +557,9 @@ html[data-home="larder"] #home-pantry ~ button {
 }
 
 html[data-home="larder"] :is(footer, .home-drop) {
-  --color-ink: #e6dcc6;
-  --color-field: #173a28;
-  --color-heat: #c8402a;
+  --color-ink: var(--larder-paper, #e6dcc6);
+  --color-field: var(--larder-ink, #173a28);
+  --color-heat: var(--color-accent);
 }
 
 /* Larder: the input is part of the page's handwriting, the hint a caption,
@@ -592,4 +594,195 @@ html[data-home="larder"] footer .wordmark {
   font-size: 22vw;
   line-height: 0.8;
   transform: none;
+}
+
+/* ── Larder iterations ─────────────────────────────────────────────────
+   Shared pieces the nine iterations draw from. Spacing multiplies by
+   --density (tight 0.8, book 1, airy 1.3) so one tweak loosens every page. */
+
+html[data-home="larder"] {
+  --larder-rule: color-mix(in srgb, var(--color-ink) 22%, transparent);
+  --larder-hair: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  font-variant-numeric: oldstyle-nums proportional-nums;
+}
+
+.larder-y {
+  padding-block: calc(var(--y, 4rem) * var(--density, 1));
+}
+
+.larder-gap {
+  row-gap: calc(var(--gap, 2.5rem) * var(--density, 1));
+}
+
+.figures {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Dotted leaders between an entry and its page number, as in an index. */
+.leader {
+  flex: 1;
+  min-width: 1.5rem;
+  margin-inline: 0.5em;
+  translate: 0 -0.28em;
+  border-bottom: 2px dotted var(--larder-rule);
+}
+
+/* Ticked staples. data-mark on <html> picks the pencil: a tick in a box, a
+   ring drawn round the word, or the word struck through like a list. */
+.mark-word {
+  position: relative;
+  transition: color calc(240ms * var(--motion-time, 1)) ease-out;
+}
+
+html[data-mark="strike"] [aria-checked="true"] .mark-word {
+  color: color-mix(in srgb, var(--color-ink) 55%, transparent);
+}
+
+.mark-ring,
+.mark-strike {
+  position: absolute;
+  pointer-events: none;
+  overflow: visible;
+  color: var(--color-accent);
+}
+
+.mark-ring {
+  inset: -0.32em -0.55em -0.28em -0.5em;
+  width: calc(100% + 1.05em);
+  height: calc(100% + 0.6em);
+}
+
+.mark-strike {
+  left: -0.15em;
+  top: 50%;
+  width: calc(100% + 0.3em);
+  height: 0.5em;
+  translate: 0 -40%;
+}
+
+/* Baseline and column guides for checking alignment (?guides). */
+html[data-guides] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-accent) 28%, transparent) 0 1px,
+      transparent 1px 8px
+    ),
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, #2f7bf6 10%, transparent) 0 calc((min(100vw, 1440px) - 2.5rem - 11 * 1.5rem) / 12),
+      transparent 0 calc((min(100vw, 1440px) - 2.5rem - 11 * 1.5rem) / 12 + 1.5rem)
+    );
+  background-size: 100% 8px, min(100vw, 1440px) 100%;
+  background-position: 0 0, max(1.25rem, calc((100vw - 1440px) / 2 + 1.25rem)) 0;
+  background-repeat: repeat, no-repeat;
+}
+
+/* The ruled index card of the Recipe box. */
+.ruled-card {
+  --margin: 2.25rem;
+  background-color: var(--color-field);
+  background-image:
+    linear-gradient(
+      to right,
+      transparent 0 var(--margin),
+      color-mix(in srgb, var(--color-accent) 55%, transparent) var(--margin) calc(var(--margin) + 1px),
+      transparent calc(var(--margin) + 1px)
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(2.5rem - 1px),
+      color-mix(in srgb, #3a6ea5 22%, transparent) calc(2.5rem - 1px) 2.5rem
+    );
+  background-position: 0 0, 0 4.5rem;
+  background-repeat: no-repeat, repeat;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent),
+    0 18px 40px -24px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+/* A label stamped when its staple is ticked: lands slightly crooked
+   (squash, then settle). */
+@keyframes larder-stamp {
+  0% { opacity: 0; transform: scale(1.35) rotate(var(--tilt, -6deg)); }
+  55% { opacity: 1; transform: scale(0.94) rotate(var(--tilt, -6deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--tilt, -6deg)); }
+}
+
+.larder-stamp {
+  animation: larder-stamp calc(380ms * var(--motion-time, 1))
+    cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+html[data-motion="off"] .larder-stamp {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .larder-stamp {
+    animation: none;
+  }
+}
+
+/* Recipe box: the input is written on the card's ruled lines, not on a
+   rule of its own. */
+.box-input form {
+  margin-top: 0;
+}
+
+html[data-home="larder"] .box-input #home-pantry,
+html[data-home="larder"] .box-input #home-pantry ~ [aria-hidden="true"] {
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+  min-height: 2.5rem;
+  padding-block: 0;
+}
+
+html[data-home="larder"] .box-input #home-pantry {
+  box-shadow: none;
+}
+
+html[data-home="larder"] .box-input #home-pantry-hint {
+  margin-top: 0;
+  line-height: 2.5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 40rem) {
+  .ruled-card {
+    --margin: 3.25rem;
+  }
+}
+
+/* Narrow columns set the pantry at lead size so a list fits before it
+   scrolls. */
+html[data-home="larder"] .input-lead #home-pantry,
+html[data-home="larder"] .input-lead #home-pantry ~ [aria-hidden="true"] {
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+
+/* A long pantry fades out before the clear button instead of being cut
+   mid-letter; the bottom 2px (the ruled line) stays solid. */
+html[data-home="larder"] #home-pantry,
+html[data-home="larder"] #home-pantry ~ [aria-hidden="true"] {
+  -webkit-mask-image:
+    linear-gradient(#000, #000),
+    linear-gradient(to right, #000 calc(100% - 6rem), transparent calc(100% - 3.5rem));
+  -webkit-mask-size: 100% 2px, 100% 100%;
+  -webkit-mask-position: bottom, 0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-image:
+    linear-gradient(#000, #000),
+    linear-gradient(to right, #000 calc(100% - 6rem), transparent calc(100% - 3.5rem));
+  mask-size: 100% 2px, 100% 100%;
+  mask-position: bottom, 0 0;
+  mask-repeat: no-repeat;
 }

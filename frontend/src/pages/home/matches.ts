@@ -12,3 +12,14 @@ export function coverage(hit: FinderRecipe) {
 export function plural(count: number, one: string, many: string) {
   return count === 1 ? one : many
 }
+
+// Recipe and ingredient names as a cookbook would print them: no bracketed
+// notes ("Breton Crêpes (Breton Galettes)" reads "Breton Crêpes").
+export function clean(name: string) {
+  return name.replace(/\s*\([^)]*\)/g, '').trim()
+}
+
+export function toBuy(hit: FinderRecipe) {
+  const count = hit.missing.length
+  return count === 0 ? 'nothing to buy' : `${count} to buy`
+}
