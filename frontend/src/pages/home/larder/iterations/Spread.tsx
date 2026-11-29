@@ -56,7 +56,7 @@ export default function Spread({ larder }: { larder: Larder }) {
 
         <aside
           aria-label="Recipes for your pantry"
-          className="relative mt-14 min-w-0 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:pl-14"
+          className="relative mt-14 min-w-0 lg:sticky lg:top-[calc(var(--header-h,5rem)+1.5rem)] lg:mt-0 lg:self-start lg:pl-14"
         >
           <Caption>
             {live.active ? 'Use something you have' : 'In the index'}

@@ -102,7 +102,7 @@ export default function Box({ larder }: { larder: Larder }) {
 
         <aside
           aria-label="Recipes for your pantry"
-          className="min-w-0 lg:sticky lg:top-6 lg:col-span-4 lg:self-start lg:pt-12"
+          className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,5rem)+1.5rem)] lg:col-span-4 lg:self-start lg:pt-12"
         >
           <Caption>
             {live.active ? 'Cards that fit' : 'Cards in the box'}

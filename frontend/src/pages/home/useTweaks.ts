@@ -36,10 +36,7 @@ export function useTweaks() {
   // Keyed on the query string, so the parsed setup (and the effect that
   // applies it) only changes when the URL does.
   const query = params.toString()
-  const larder = useMemo(
-    () => readLarder(new URLSearchParams(query)),
-    [query],
-  )
+  const larder = useMemo(() => readLarder(new URLSearchParams(query)), [query])
   const tweaks: Tweaks = {
     scale: clampScale(params.get('scale')),
     motion: MOTIONS.includes(motionParam) ? motionParam : 'calm',

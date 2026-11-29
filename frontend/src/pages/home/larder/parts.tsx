@@ -6,7 +6,7 @@ import Sketch from './Sketches'
 import { clean, recipeHref, toBuy } from '../matches'
 import { scaled, stagger } from '../motion'
 import RollingNumber from '../RollingNumber'
-import { EXAMPLE, useMark, y, type Larder } from './hooks'
+import { EXAMPLE, useCountUp, useMark, y, type Larder } from './hooks'
 
 const TICK = 'M3 13.5c2.2 1.4 4 3.3 5.4 5.6C11.6 12 15.6 7.1 21.5 3.5'
 
@@ -160,12 +160,18 @@ export function Count({
   className?: string
   style?: CSSProperties
 }) {
+  const counting = useCountUp(larder.total)
   return (
     <span
+      data-hero-count=""
       className={`inline-block transition-opacity ${larder.live.pending ? 'opacity-55' : ''} ${className}`}
       style={style}
     >
-      <RollingNumber value={larder.total} />
+      {counting === null ? (
+        <RollingNumber value={larder.total} />
+      ) : (
+        <span className="figures">{counting}</span>
+      )}
     </span>
   )
 }

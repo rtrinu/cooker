@@ -12,7 +12,7 @@ import Shelf from './larder/iterations/Shelf'
 import Spread from './larder/iterations/Spread'
 import type { IterationId } from './larder/options'
 import { LarderClose } from './larder/parts'
-import { useLarder, type Larder } from './larder/hooks'
+import { useLarder, useStickyHeader, type Larder } from './larder/hooks'
 import { useTweaks } from './useTweaks'
 
 const ITERATION_VIEWS: Record<
@@ -35,11 +35,14 @@ const ITERATION_VIEWS: Record<
 export default function LarderVersion() {
   const { tweaks } = useTweaks()
   const larder = useLarder(6)
+  useStickyHeader()
   const View = ITERATION_VIEWS[tweaks.larder.iteration.id]
 
   return (
     <>
+      {/* Keyed so it watches the count of the iteration on screen. */}
       <LiveBar
+        key={`bar-${tweaks.larder.iteration.id}`}
         active={larder.live.active}
         count={larder.total}
         first={larder.live.items[0]}

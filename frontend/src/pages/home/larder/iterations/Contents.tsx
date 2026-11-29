@@ -77,7 +77,7 @@ export default function Contents({ larder }: { larder: Larder }) {
 
           <aside
             aria-label="Recipes for your pantry"
-            className="min-w-0 lg:sticky lg:top-6 lg:col-span-7 lg:self-start"
+            className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,5rem)+1.5rem)] lg:col-span-7 lg:self-start"
           >
             <Caption>Part two</Caption>
             <h2 className="mt-3 font-display text-title italic text-ink">

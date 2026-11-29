@@ -93,7 +93,7 @@ export default function Ledger({ larder }: { larder: Larder }) {
 
           <aside
             aria-label="Recipes for your pantry"
-            className="min-w-0 lg:sticky lg:top-6 lg:self-start"
+            className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,5rem)+1.5rem)] lg:self-start"
           >
             <Caption>
               Folio 2 · {live.active ? 'Uses it' : 'On the books'}

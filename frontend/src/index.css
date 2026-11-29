@@ -863,6 +863,17 @@ html[data-home="larder"] footer .lg\:justify-end {
 /* The almanac is its own nameplate, so the site's wordmark steps aside. */
 html[data-it="almanac"] header a[href="/"] {
   visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity calc(240ms * var(--motion-time, 1)) ease-out,
+    visibility 0s calc(240ms * var(--motion-time, 1));
+}
+
+/* Once the masthead has scrolled away, the nameplate returns to the bar. */
+html[data-it="almanac"][data-deep] header a[href="/"] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity calc(240ms * var(--motion-time, 1)) ease-out;
 }
 
 /* Recipe box: a back card rises from behind the front one and settles
@@ -1017,4 +1028,36 @@ html[data-home="larder"] .home-drop .text-small {
 html[data-home="larder"] .home-drop .line-clamp-2 {
   -webkit-line-clamp: 1;
   line-clamp: 1;
+}
+
+/* The header follows the page on the landing: solid paper, so nothing
+   reads through it; a hairline and a tighter bar once the page moves. */
+html[data-home="larder"] header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--color-heat);
+  transition: box-shadow calc(240ms * var(--motion-time, 1)) ease-out;
+}
+
+html[data-home="larder"] header > div {
+  transition: padding-block calc(280ms * var(--motion-time, 1))
+    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-home="larder"][data-scrolled] header {
+  box-shadow:
+    0 1px 0 var(--larder-rule),
+    0 16px 28px -26px color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+html[data-home="larder"][data-scrolled] header > div {
+  padding-block: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-home="larder"] header,
+  html[data-home="larder"] header > div {
+    transition: none;
+  }
 }

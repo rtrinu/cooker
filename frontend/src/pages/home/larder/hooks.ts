@@ -1,7 +1,8 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { getFinder, getStats } from '../../../api/client'
 import { plural } from '../matches'
+import { motionTime } from '../motion'
 import { useLiveMatches } from '../useLiveMatches'
 import { usePantryDraft } from '../usePantryDraft'
 import { useTweaks } from '../useTweaks'
@@ -54,4 +55,74 @@ export function useNameCounts(names: readonly string[]) {
   return Object.fromEntries(
     names.map((name, index) => [name, results[index].data?.count]),
   ) as Record<string, number | undefined>
+}
+
+// Counts up from 0 to the first total the page gets, then hands over (null)
+// to the rolling drums for every later change. Exponential ease-out: it
+// races off the mark and settles into the number (slow out). A change
+// mid-count, or reduced motion, skips straight to the drums.
+export function useCountUp(target: number) {
+  const [shown, setShown] = useState<number | null>(() =>
+    motionTime() > 0 ? 0 : null,
+  )
+  const done = useRef(shown === null)
+  const frame = useRef(0)
+  useEffect(() => {
+    if (done.current || target <= 0) {
+      return
+    }
+    const duration = 1600 * motionTime()
+    const start = performance.now()
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration)
+      const eased = progress === 1 ? 1 : 1 - 2 ** (-10 * progress)
+      setShown(Math.round(eased * target))
+      if (progress < 1) {
+        frame.current = requestAnimationFrame(step)
+      } else {
+        done.current = true
+        setShown(null)
+      }
+    }
+    frame.current = requestAnimationFrame(step)
+    return () => {
+      cancelAnimationFrame(frame.current)
+      if (!done.current) {
+        done.current = true
+        setShown(null)
+      }
+    }
+  }, [target])
+  return shown
+}
+
+// The site header follows the page on the landing. Its height goes on
+// <html> as --header-h so sticky columns sit below it, and data-scrolled /
+// data-deep mark when the page has moved (a hairline appears) and when the
+// hero has gone (Almanac's nameplate returns to the header).
+export function useStickyHeader() {
+  useEffect(() => {
+    const root = document.documentElement
+    const header = document.querySelector('header')
+    if (!header) {
+      return
+    }
+    const resize = new ResizeObserver(() => {
+      root.style.setProperty('--header-h', `${header.offsetHeight}px`)
+    })
+    resize.observe(header)
+    const onScroll = () => {
+      root.toggleAttribute('data-scrolled', window.scrollY > 8)
+      root.toggleAttribute('data-deep', window.scrollY > 320)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      resize.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      root.removeAttribute('data-scrolled')
+      root.removeAttribute('data-deep')
+      root.style.removeProperty('--header-h')
+    }
+  }, [])
 }

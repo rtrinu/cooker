@@ -144,7 +144,7 @@ export default function Shelf({ larder }: { larder: Larder }) {
 
         <aside
           aria-label="Recipes for your pantry"
-          className="min-w-0 lg:sticky lg:top-6 lg:col-span-4 lg:self-start"
+          className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,5rem)+1.5rem)] lg:col-span-4 lg:self-start"
         >
           {/* The tag: a label hung from a string at its punched hole. */}
           <div className="relative mx-auto w-[calc(100%-1rem)] max-w-[22rem] rotate-[1.5deg] rounded-[1.25rem] border border-ink/60 bg-field px-7 pt-10 pb-6 shadow-[0_16px_36px_-22px_color-mix(in_srgb,var(--color-ink)_55%,transparent)]">

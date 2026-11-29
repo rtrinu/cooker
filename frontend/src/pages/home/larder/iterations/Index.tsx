@@ -104,7 +104,7 @@ export default function Index({ larder }: { larder: Larder }) {
 
           <aside
             aria-label="Recipes for your pantry"
-            className="min-w-0 lg:sticky lg:top-6 lg:col-span-5 lg:self-start lg:border-l lg:border-ink/20 lg:pl-10"
+            className="min-w-0 lg:sticky lg:top-[calc(var(--header-h,5rem)+1.5rem)] lg:col-span-5 lg:self-start lg:border-l lg:border-ink/20 lg:pl-10"
           >
             <p className="flex items-baseline gap-4 font-display text-ink">
               <span className="text-lead capitalize">{recipes(total)}</span>
