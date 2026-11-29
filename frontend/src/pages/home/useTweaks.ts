@@ -99,6 +99,7 @@ export function useApplyTweaks({
     const isLarder = version.id === 'larder'
     if (isLarder) {
       root.dataset.mark = larder.mark
+      root.dataset.it = larder.iteration.id
     }
     root.toggleAttribute('data-guides', isLarder && larder.guides)
     const tokens: Record<string, string> = {
@@ -116,6 +117,7 @@ export function useApplyTweaks({
       root.removeAttribute('data-grain')
       root.removeAttribute('data-guides')
       delete root.dataset.mark
+      delete root.dataset.it
       for (const name of Object.keys(tokens)) {
         root.style.removeProperty(name)
       }

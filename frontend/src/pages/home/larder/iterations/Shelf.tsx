@@ -7,14 +7,9 @@ import {
   MatchEntries,
   MatchNotes,
   PantryInput,
-  Staple,
-  Tick,
+  Marked,
 } from '../parts'
 import { recipes, useMark, y, type Larder } from '../hooks'
-
-// A gummed jar label with a double rule, the way a larder is labelled.
-const label =
-  'relative w-full justify-center rounded-[999px] border border-ink/60 bg-field px-3 py-2 font-display text-lead text-ink shadow-[inset_0_0_0_3px_var(--color-field),inset_0_0_0_4px_color-mix(in_srgb,var(--color-ink)_35%,transparent)]'
 
 // Jars on shelves. Ticking one stamps its label; the count hangs on a tag
 // beside the shelves, with what it makes beneath.
@@ -38,36 +33,54 @@ export default function Shelf({ larder }: { larder: Larder }) {
           {/* Shelves: one continuous board per row of jars. */}
           <ul
             aria-label="Staples"
-            className="mt-10 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4"
+            className="mt-10 grid grid-cols-3 sm:grid-cols-4 xl:grid-cols-6"
           >
             {STAPLES.map((name, index) => {
               const on = larder.draft.has(name)
               return (
                 <li
                   key={name}
-                  className="border-b-[3px] border-ink/85 px-1.5 pt-6 pb-2 shadow-[0_6px_0_-3px_color-mix(in_srgb,var(--color-ink)_14%,transparent)] sm:px-2.5"
+                  className="flex items-end border-b-[3px] border-ink/85 px-1.5 pt-5 pb-0 shadow-[0_6px_0_-3px_color-mix(in_srgb,var(--color-ink)_14%,transparent)] sm:px-2.5"
                 >
-                  <Staple
-                    name={name}
-                    larder={larder}
-                    box={false}
-                    quiet
-                    className={label}
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={on}
+                    onClick={() => larder.draft.toggle(name)}
+                    className="group flex w-full flex-col items-center"
                   >
-                    {on && mark === 'tick' && (
-                      <span
-                        aria-hidden="true"
-                        className="larder-stamp absolute -top-3 -right-1 grid size-9 place-items-center rounded-full border-[1.5px] border-accent bg-field"
-                        style={
-                          {
-                            '--tilt': `${index % 2 ? 8 : -7}deg`,
-                          } as CSSProperties
-                        }
-                      >
-                        <Tick className="size-5" />
+                    <span
+                      aria-hidden="true"
+                      className="h-2.5 w-[58%] rounded-[3px] bg-ink/85 transition-transform group-hover:-translate-y-0.5"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-[50%] border-x border-ink/45"
+                    />
+                    <span
+                      key={String(on)}
+                      className={`relative flex h-[5.75rem] w-full items-center justify-center rounded-t-[0.9rem] rounded-b-[1.15rem] border border-ink/50 bg-[color-mix(in_srgb,var(--color-field)_45%,transparent)] ${on ? 'jar-knock' : ''}`}
+                    >
+                      <span className="relative w-[86%] rounded-[3px] bg-field px-1 py-2 text-center font-display text-body leading-tight text-ink shadow-[inset_0_0_0_2px_var(--color-field),inset_0_0_0_3px_color-mix(in_srgb,var(--color-ink)_32%,transparent)]">
+                        <Marked on={on}>{name}</Marked>
                       </span>
-                    )}
-                  </Staple>
+                      {on && mark === 'tick' && (
+                        <span
+                          aria-hidden="true"
+                          className="jar-stamp grid size-[2.9rem] place-items-center rounded-full border-2 border-accent font-display text-[0.75rem] tracking-[0.14em] uppercase text-accent shadow-[inset_0_0_0_3px_var(--color-field),inset_0_0_0_4px_var(--color-accent)]"
+                          style={
+                            {
+                              left: '76%',
+                              top: '80%',
+                              '--tilt': `${index % 3 === 0 ? -12 : index % 3 === 1 ? 9 : -5}deg`,
+                            } as CSSProperties
+                          }
+                        >
+                          In
+                        </span>
+                      )}
+                    </span>
+                  </button>
                 </li>
               )
             })}

@@ -111,6 +111,17 @@ export default function Ledger({ larder }: { larder: Larder }) {
                     </span>
                   </li>
                 ))}
+                {!live.active &&
+                  Array.from({ length: 6 }, (_, index) => (
+                    <li
+                      key={`ruled-${index}`}
+                      aria-hidden="true"
+                      className="grid h-[3.35rem] grid-cols-[1fr_5.5rem] border-b border-ink/12"
+                    >
+                      <span />
+                      <span className={ruled} />
+                    </li>
+                  ))}
               </ol>
               {/* The total, double ruled at the foot of the column. */}
               <div className="grid grid-cols-[1fr_auto] items-end gap-4 pt-4 pb-3">
@@ -119,7 +130,7 @@ export default function Ledger({ larder }: { larder: Larder }) {
                     ? `Closest ${live.items.length} of`
                     : `${recipes(total)} on the books`}
                 </span>
-                <span className="border-b-[5px] border-double border-ink">
+                <span className="relative pb-1.5">
                   <Count
                     larder={larder}
                     className="figures font-display leading-[0.85] text-ink"
@@ -127,6 +138,12 @@ export default function Ledger({ larder }: { larder: Larder }) {
                       fontSize:
                         'calc(clamp(4.5rem, 9vw, 8rem) * var(--type-scale, 1))',
                     }}
+                  />
+                  {/* A double rule, redrawn left to right on each new total. */}
+                  <span
+                    key={total}
+                    aria-hidden="true"
+                    className="rule-draw absolute inset-x-0 bottom-0 h-[5px] border-y border-ink"
                   />
                 </span>
               </div>

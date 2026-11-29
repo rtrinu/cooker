@@ -1,6 +1,7 @@
-import { Fragment } from 'react'
+import { Fragment, type CSSProperties } from 'react'
+import { Link } from 'react-router-dom'
 import { STAPLES } from '../../staples'
-import { clean } from '../../matches'
+import { clean, recipeHref, toBuy } from '../../matches'
 import {
   Caption,
   Count,
@@ -15,30 +16,56 @@ import { recipes, y, type Larder } from '../hooks'
 // recipes are the cards standing behind it.
 export default function Box({ larder }: { larder: Larder }) {
   const { live, total } = larder
-  const behind = live.items.slice(0, 2)
+  // Nearest the front card is the closest recipe, so the fan is read from
+  // the front back: the furthest card is drawn first.
+  const behind = live.items.slice(0, 3).reverse()
+  const blanks = Math.max(0, 2 - behind.length)
 
   return (
     <section className="larder-y overflow-x-clip" style={y(3)}>
       <div className="shell grid items-start gap-y-16 lg:grid-cols-12 lg:gap-x-10">
         <div className="min-w-0 lg:col-span-8">
-          <div className="relative pt-10 sm:pt-12">
-            {/* The cards behind: tabs with the two closest recipes. */}
-            {behind.map((hit, index) => (
+          <div className="relative pt-[7.25rem] sm:pt-[7.75rem]">
+            {/* Empty cards stand in the box until something fits. */}
+            {Array.from({ length: blanks }, (_, index) => (
               <div
-                key={hit.recipe.id}
+                key={`blank-${index}`}
                 aria-hidden="true"
-                className="ruled-card home-rise absolute inset-x-3 top-0 h-24 sm:inset-x-6"
+                className="ruled-card ruled-tab absolute inset-x-4 h-32 sm:inset-x-8"
                 style={{
-                  rotate: index === 0 ? '1.4deg' : '-1.8deg',
-                  translate: `0 ${index === 0 ? 1.6 : 0}rem`,
-                  zIndex: 0,
+                  top: `${(index + (3 - blanks - behind.length)) * 2.25}rem`,
+                  rotate: index ? '1.2deg' : '-1.4deg',
                 }}
-              >
-                <p className="truncate pr-4 pl-[3.25rem] sm:px-[4.5rem] pt-2.5 font-display text-body italic text-ink/70">
-                  {clean(hit.recipe.name)}
-                </p>
-              </div>
+              />
             ))}
+            {behind.map((hit, position) => {
+              const rank = behind.length - position
+              const depth = 3 - behind.length + position
+              return (
+                <Link
+                  key={hit.recipe.id}
+                  to={recipeHref(hit)}
+                  className="ruled-card ruled-tab card-rise absolute inset-x-2 flex h-32 items-start justify-between gap-4 pt-2 pr-4 pl-[3.25rem] sm:inset-x-6 sm:pr-8 sm:pl-[4.5rem]"
+                  style={
+                    {
+                      top: `${depth * 2.25}rem`,
+                      '--tilt': `${[-0.8, 0.6, -0.25][depth]}deg`,
+                      '--i': position,
+                    } as CSSProperties
+                  }
+                >
+                  <span className="min-w-0 truncate font-display text-body italic text-ink">
+                    <span className="mr-2 text-small not-italic text-ink/50">
+                      {rank}
+                    </span>
+                    {clean(hit.recipe.name)}
+                  </span>
+                  <span className="shrink-0 pt-0.5 text-small italic text-accent">
+                    {toBuy(hit)}
+                  </span>
+                </Link>
+              )
+            })}
 
             <div
               className="ruled-card relative z-10 pb-10 pl-[3.25rem] sm:pl-[4.5rem] pr-5 sm:pr-10"

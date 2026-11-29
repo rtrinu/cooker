@@ -52,11 +52,17 @@ export default function Spread({ larder }: { larder: Larder }) {
               More staples
             </button>
           )}
+          <p
+            aria-hidden="true"
+            className="mt-12 hidden font-display text-small italic text-ink/55 lg:block"
+          >
+            4
+          </p>
         </div>
 
         <aside
           aria-label="Recipes for your pantry"
-          className="mt-14 min-w-0 border-ink/20 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:border-l lg:pl-14"
+          className="relative mt-14 min-w-0 border-ink/20 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:border-l lg:pl-14 lg:shadow-[inset_28px_0_28px_-28px_color-mix(in_srgb,var(--color-ink)_22%,transparent)]"
         >
           <Caption>
             {live.active ? 'Use what you have' : 'In the index'}
@@ -82,6 +88,12 @@ export default function Spread({ larder }: { larder: Larder }) {
               empty="Tick a few things on the left page. The recipes they open turn up here."
             />
           </div>
+          <p
+            aria-hidden="true"
+            className="mt-12 hidden text-right font-display text-small italic text-ink/55 lg:block"
+          >
+            5
+          </p>
         </aside>
       </div>
     </section>

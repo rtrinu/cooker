@@ -29,7 +29,7 @@ export default function Almanac({ larder }: { larder: Larder }) {
                 'calc(clamp(3rem, 8vw, 6.75rem) * var(--type-scale, 1))',
             }}
           >
-            The Larder
+            Cooker
           </p>
         </header>
         <div className="grid grid-cols-2 border-b border-ink py-2 text-[0.6875rem] tracking-[0.18em] text-ink/75 uppercase sm:grid-cols-3">

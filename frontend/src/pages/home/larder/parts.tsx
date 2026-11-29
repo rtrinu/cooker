@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../../../api/client'
 import PantryForm from '../../../components/PantryForm'
-import ImageSlot from '../ImageSlot'
+import Sketch from './Sketches'
 import { clean, recipeHref, toBuy } from '../matches'
 import { scaled, stagger } from '../motion'
 import RollingNumber from '../RollingNumber'
@@ -41,9 +41,9 @@ export function TickBox({ on }: { on: boolean }) {
     <span
       key={String(on)}
       aria-hidden="true"
-      className={`relative size-[1.1rem] shrink-0 border border-ink/50 ${on ? 'home-box' : ''}`}
+      className={`relative size-[1.25rem] shrink-0 border border-ink/55 ${on ? 'home-box' : ''}`}
     >
-      {on && <Tick className="absolute -left-0.5 -top-1.5 size-7" />}
+      {on && <Tick className="absolute -top-2.5 -left-1 size-8" />}
     </span>
   )
 }
@@ -225,14 +225,28 @@ export function MatchNotes({
 }
 
 const NOTES = [
-  ['i.', 'Write it down.', 'What’s in the cupboard, in any order.'],
-  ['ii.', 'It reads the list.', 'Plurals, spellings and aliases all count.'],
+  [
+    'i.',
+    'Write it down.',
+    'What’s in the cupboard, in any order.',
+    'list',
+    'A list on a torn scrap, a pencil across it',
+  ],
+  [
+    'ii.',
+    'It reads the list.',
+    'Plurals, spellings and aliases all count.',
+    'book',
+    'An open book with a ribbon marking the page',
+  ],
   [
     'iii.',
     'It turns to the page.',
     'Closest recipe first, missing items named.',
+    'pot',
+    'A pot on the hob, steam rising',
   ],
-]
+] as const
 
 // The three notes and the promise every iteration closes on.
 export function LarderClose() {
@@ -240,14 +254,13 @@ export function LarderClose() {
     <>
       <section className="larder-y" style={y(6)}>
         <ol className="shell grid gap-14 border-t border-ink/20 pt-14 md:grid-cols-3 md:gap-10 lg:gap-16">
-          {NOTES.map(([numeral, title, body], index) => (
+          {NOTES.map(([numeral, title, body, sketch, picture], index) => (
             <li key={title} className={index === 1 ? 'md:mt-24' : ''}>
-              <div className="text-ink">
-                <ImageSlot
-                  name={title}
-                  ratio={index === 1 ? 'aspect-square' : 'aspect-[4/5]'}
-                />
-              </div>
+              <Sketch
+                name={sketch}
+                label={picture}
+                ratio={index === 1 ? 'aspect-square' : 'aspect-[4/5]'}
+              />
               <p className="mt-6 font-display text-title italic text-accent">
                 {numeral}
               </p>
