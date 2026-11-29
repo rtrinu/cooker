@@ -26,7 +26,8 @@ export default function HeatVersion() {
   // "what you have" sets the smallest line the poster ever needs to fit.
   const fitChars = Math.max(13, draft.pantry.length)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
-  const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
+  const indexTotal = stats.data?.recipes ?? 0
+  const total = live.active ? (live.count ?? indexTotal) : indexTotal
 
   return (
     <>
@@ -87,14 +88,22 @@ export default function HeatVersion() {
           >
             <p className="text-lead text-field/80" aria-live="polite">
               {live.active
-                ? `${plural(total, 'Recipe', 'Recipes')} you can start`
+                ? `${plural(total, 'Recipe uses', 'Recipes use')} what you have`
                 : 'Recipes in the index'}
             </p>
             <p
               className="mt-4 font-display tabular-nums leading-[0.82] text-heat"
               style={scaled('--text-mega')}
             >
-              <RollingNumber value={total} />
+              <span
+                className={
+                  live.pending
+                    ? 'opacity-55 transition-opacity'
+                    : 'transition-opacity'
+                }
+              >
+                <RollingNumber value={total} />
+              </span>
             </p>
 
             <ol className="mt-8 space-y-1">

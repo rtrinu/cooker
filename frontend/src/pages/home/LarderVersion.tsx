@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { getStats } from '../../api/client'
 import PantryForm from '../../components/PantryForm'
 import ImageSlot from './ImageSlot'
@@ -46,9 +47,13 @@ function Tick() {
 // page is what it lets you cook.
 export default function LarderVersion() {
   const draft = usePantryDraft()
+  // Phones show the first nine staples until asked for the rest, so the
+  // answer is not a thousand pixels below the question.
+  const [allStaples, setAllStaples] = useState(false)
   const live = useLiveMatches(draft.pantry, 6)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
-  const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
+  const indexTotal = stats.data?.recipes ?? 0
+  const total = live.active ? (live.count ?? indexTotal) : indexTotal
 
   return (
     <>
@@ -84,10 +89,14 @@ export default function LarderVersion() {
               aria-label="Staples"
               className="mt-10 grid grid-cols-2 gap-x-8 border-t border-ink/20 sm:grid-cols-3"
             >
-              {STAPLES.map((name) => {
+              {STAPLES.map((name, index) => {
                 const on = draft.has(name)
+                const folded = !allStaples && index >= 9
                 return (
-                  <li key={name} className="border-b border-ink/12">
+                  <li
+                    key={name}
+                    className={`border-b border-ink/12 ${folded ? 'max-sm:hidden' : ''}`}
+                  >
                     <button
                       type="button"
                       role="checkbox"
@@ -110,22 +119,34 @@ export default function LarderVersion() {
                 )
               })}
             </ul>
+            {!allStaples && (
+              <button
+                type="button"
+                onClick={() => setAllStaples(true)}
+                className="mt-3 inline-flex min-h-11 items-center font-display text-lead italic text-accent underline decoration-1 underline-offset-4 sm:hidden"
+              >
+                More staples
+              </button>
+            )}
           </div>
 
           <aside
             aria-label="Recipes for your pantry"
-            className="mt-14 min-w-0 border-ink/20 lg:mt-0 lg:border-l lg:pl-14"
+            className="mt-14 min-w-0 border-ink/20 lg:sticky lg:top-6 lg:mt-0 lg:self-start lg:border-l lg:pl-14"
           >
             <p
               className="text-small tracking-[0.18em] text-ink/70 uppercase"
               aria-live="polite"
             >
-              {live.active ? 'Within reach' : 'In the index'}
+              {live.active ? 'Use what you have' : 'In the index'}
             </p>
             <p className="mt-4 font-display leading-[0.85] text-ink">
               <span
-                className="inline-block tabular-nums"
-                style={scaled('--text-mega')}
+                className={`inline-block transition-opacity ${live.pending ? 'opacity-55' : ''}`}
+                style={{
+                  fontSize:
+                    'calc(clamp(6.5rem, 14vw, 13.5rem) * var(--type-scale, 1))',
+                }}
               >
                 <RollingNumber value={total} />
               </span>
@@ -152,14 +173,18 @@ export default function LarderVersion() {
         </div>
       </section>
 
-      <section className="bg-field section">
-        <ol className="shell grid gap-10 md:grid-cols-3 md:gap-14">
-          {NOTES.map(([numeral, title, body]) => (
-            <li key={title}>
+      <section className="bg-heat section">
+        <ol className="shell grid gap-14 border-t border-ink/20 pt-14 md:grid-cols-3 md:gap-10 lg:gap-16">
+          {NOTES.map(([numeral, title, body], index) => (
+            // Staggered like facing pages: the middle note sits lower.
+            <li key={title} className={index === 1 ? 'md:mt-24' : ''}>
               <div className="text-ink">
-                <ImageSlot name={title} />
+                <ImageSlot
+                  name={title}
+                  ratio={index === 1 ? 'aspect-square' : 'aspect-[4/5]'}
+                />
               </div>
-              <p className="mt-6 border-t border-ink/20 pt-6 font-display text-title italic text-accent">
+              <p className="mt-6 font-display text-title italic text-accent">
                 {numeral}
               </p>
               <h2 className="mt-3 font-display text-title text-ink">{title}</h2>

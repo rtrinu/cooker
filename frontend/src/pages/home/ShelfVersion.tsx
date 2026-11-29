@@ -54,7 +54,8 @@ export default function ShelfVersion() {
   const draft = usePantryDraft()
   const live = useLiveMatches(draft.pantry, 4)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
-  const total = live.active ? (live.count ?? 0) : (stats.data?.recipes ?? 0)
+  const indexTotal = stats.data?.recipes ?? 0
+  const total = live.active ? (live.count ?? indexTotal) : indexTotal
 
   return (
     <>
@@ -81,11 +82,19 @@ export default function ShelfVersion() {
                 className="font-display tabular-nums leading-[0.86] text-heat"
                 style={scaled('--text-poster')}
               >
-                <RollingNumber value={total} />
+                <span
+                  className={
+                    live.pending
+                      ? 'opacity-55 transition-opacity'
+                      : 'transition-opacity'
+                  }
+                >
+                  <RollingNumber value={total} />
+                </span>
               </p>
               <p className="mt-2 text-small text-field/60">
                 {live.active
-                  ? `${plural(total, 'recipe', 'recipes')} you can start`
+                  ? `${plural(total, 'recipe uses', 'recipes use')} what you have`
                   : 'recipes on the shelf'}
               </p>
             </div>

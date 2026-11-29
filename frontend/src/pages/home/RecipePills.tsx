@@ -5,15 +5,72 @@ import { pantryName } from '../../lib/pantry'
 import { recipeHref } from './matches'
 import { stagger } from './motion'
 
-// Matches as pills. Opening one lays out its ingredients, ticked where the
-// pantry has them, each bouncing in a beat after the last.
+// Recipe and ingredient names as a cookbook would print them: no bracketed
+// notes ("Breton Crêpes (Breton Galettes)" reads "Breton Crêpes").
+function clean(name: string) {
+  return name.replace(/\s*\([^)]*\)/g, '').trim()
+}
+
+function toBuy(hit: FinderRecipe) {
+  const count = hit.missing.length
+  return count === 0 ? 'nothing to buy' : `${count} to buy`
+}
+
+// A pencil ring drawn around the open pill (straight-ahead action).
+function PencilRing() {
+  return (
+    <svg
+      viewBox="0 0 100 40"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className="pointer-events-none absolute -left-2.5 -top-1.5 h-[calc(100%+0.75rem)] w-[calc(100%+1.25rem)] overflow-visible text-accent"
+    >
+      <path
+        d="M52 3C24 2 3 9 3 21s22 17 48 16c27-1 46-8 46-18S78 3 47 5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        pathLength={1}
+        className="home-draw"
+      />
+    </svg>
+  )
+}
+
+// A small tick in the same pencil as the larder checklist.
+function SmallTick({ index }: { index: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4 shrink-0 overflow-visible"
+    >
+      <path
+        d="M3 13.5c2.2 1.4 4 3.3 5.4 5.6C11.6 12 15.6 7.1 21.5 3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        pathLength={1}
+        className="home-draw"
+        style={{
+          animationDelay: `calc((${index} * 55ms + 300ms) * var(--motion-time, 1))`,
+        }}
+      />
+    </svg>
+  )
+}
+
+// Matches as pills, closest first. Opening one lays out its ingredients,
+// ticked where the pantry has them, each bouncing in a beat after the last.
 export default function RecipePills({ items }: { items: FinderRecipe[] }) {
   const [openId, setOpenId] = useState<number | null>(null)
   const open = items.find((hit) => hit.recipe.id === openId)
 
   return (
     <div>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap gap-x-3 gap-y-3">
         {items.map((hit, index) => {
           const isOpen = hit.recipe.id === openId
           return (
@@ -26,15 +83,16 @@ export default function RecipePills({ items }: { items: FinderRecipe[] }) {
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : hit.recipe.id)}
-                className={`inline-flex min-h-11 items-baseline gap-2 rounded-full border px-4 py-2 text-left font-display text-lead transition-colors ${
+                className={`relative inline-flex min-h-11 max-w-full items-baseline gap-2.5 rounded-full border px-4 py-2 text-left font-display text-lead text-ink transition-colors ${
                   isOpen
-                    ? 'border-ink bg-field text-ink shadow-[inset_0_0_0_1px_var(--color-ink)]'
-                    : 'border-ink/30 text-ink hover:border-ink'
+                    ? 'border-transparent'
+                    : 'border-ink/25 hover:border-ink/60'
                 }`}
               >
-                {hit.recipe.name}
-                <span className="font-sans text-small tabular-nums opacity-70">
-                  {hit.matched_ingredients}/{hit.total_ingredients}
+                {isOpen && <PencilRing />}
+                <span className="truncate">{clean(hit.recipe.name)}</span>
+                <span className="shrink-0 text-body italic text-accent">
+                  {toBuy(hit)}
                 </span>
               </button>
             </li>
@@ -51,38 +109,48 @@ function RecipeIngredients({ hit }: { hit: FinderRecipe }) {
   const rows = [
     ...hit.matched.map((name) => ({ name, have: true })),
     ...hit.missing.map((name) => ({
-      // Recipe notes in brackets are not part of the ingredient.
-      name: pantryName(name).replace(/\s*\([^)]*\)/g, ''),
+      name: clean(pantryName(name)),
       have: false,
     })),
   ]
   return (
-    <div className="mt-6 border-t border-ink/20 pt-6">
+    <div className="mt-7 border-t border-ink/20 pt-6">
       <ul
-        aria-label={`${hit.recipe.name} ingredients`}
-        className="flex flex-wrap gap-2"
+        aria-label={`${clean(hit.recipe.name)} ingredients`}
+        className="flex flex-wrap gap-x-5 gap-y-3"
       >
         {rows.map((row, index) => (
           <li
             key={`${row.name}-${index}`}
-            className={`home-bounce inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 text-body ${
-              row.have
-                ? 'bg-accent text-field'
-                : 'border border-dashed border-ink/40 text-ink/80'
+            title={row.name}
+            className={`home-bounce inline-flex max-w-[22ch] items-center gap-2 font-display text-[1.125rem] ${
+              row.have ? 'text-accent' : 'text-ink'
             }`}
             style={stagger(index)}
           >
-            <span aria-hidden="true">{row.have ? '✓' : '+'}</span>
-            <span className="capitalize-first">{row.name}</span>
+            {row.have ? (
+              <SmallTick index={index} />
+            ) : (
+              <span aria-hidden="true" className="text-accent">
+                +
+              </span>
+            )}
+            <span
+              className={`capitalize-first truncate ${
+                row.have ? '' : 'border-b border-dashed border-ink/40'
+              }`}
+            >
+              {row.name}
+            </span>
             <span className="sr-only">{row.have ? '(have)' : '(need)'}</span>
           </li>
         ))}
       </ul>
       <Link
         to={recipeHref(hit)}
-        className="mt-5 inline-flex min-h-11 items-center font-display text-lead italic text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
+        className="mt-6 inline-flex min-h-11 items-center font-display text-lead italic text-accent underline decoration-1 underline-offset-4 hover:decoration-2"
       >
-        Open {hit.recipe.name} →
+        Open {clean(hit.recipe.name)} →
       </Link>
     </div>
   )

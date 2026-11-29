@@ -430,42 +430,45 @@ html[data-motion="off"] .home-drop {
   }
 }
 
-/* Odometer digits: each changed digit turns in from above on the X axis,
-   blurred while it moves and sharp when it lands. */
+/* Odometer: each digit is a 1em window onto a 0–9 strip that slides to the
+   digit, right-most drum first. RollingNumber adds the tilt and blur. */
 .home-odometer {
-  perspective: 600px;
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  perspective: 700px;
 }
 
-@keyframes home-roll {
-  from {
-    opacity: 0.55;
-    filter: blur(4px);
-    transform: translateY(-0.22em) rotateX(62deg);
-  }
-  60% {
-    filter: blur(1.5px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
+.home-drum {
+  display: inline-block;
+  /* Each drum is as wide as its widest figure; pull them back to the
+     number's natural spacing. */
+  margin-inline: -0.035em;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  transform-style: preserve-3d;
 }
 
-.home-roll {
-  transform-origin: 50% 50% -0.3em;
-  animation: home-roll calc(260ms * var(--motion-time, 1))
-    cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
-  animation-delay: calc(var(--i, 0) * 22ms * var(--motion-time, 1));
+.home-drum-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform calc(720ms * var(--motion-time, 1))
+    cubic-bezier(0.2, 0.9, 0.25, 1.06);
+  transition-delay: calc(var(--i, 0) * 60ms * var(--motion-time, 1));
 }
 
-html[data-motion="off"] .home-roll {
-  animation: none;
+.home-drum-strip > span {
+  height: 1em;
+  line-height: 1;
+}
+
+html[data-motion="off"] .home-drum-strip {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-roll {
-    animation: none;
+  .home-drum-strip {
+    transition: none;
   }
 }
 
@@ -555,4 +558,38 @@ html[data-home="larder"] :is(footer, .home-drop) {
   --color-ink: #e6dcc6;
   --color-field: #173a28;
   --color-heat: #c8402a;
+}
+
+/* Larder: the input is part of the page's handwriting, the hint a caption,
+   the nav set in the book's italic, and the wordmark sits on the page edge. */
+html[data-home="larder"] #home-pantry,
+html[data-home="larder"] #home-pantry ~ [aria-hidden="true"] {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+html[data-home="larder"] #home-pantry {
+  caret-color: var(--color-accent);
+}
+
+html[data-home="larder"] #home-pantry-hint {
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+html[data-home="larder"] header nav a {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.125rem;
+  text-decoration-color: var(--color-accent);
+}
+
+html[data-home="larder"] footer .wordmark {
+  font-size: 22vw;
+  line-height: 0.8;
+  transform: none;
 }
