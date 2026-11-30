@@ -19,7 +19,7 @@
   <div class="inner">
     <header class="top">
       <a class="mark" href="#top" aria-label="Cooker, back to top">Cooker</a>
-      <nav class="nav" aria-label="Sections"><a href="#ranking">How it ranks</a><a href="#nutrition">Nutrition</a><a href="#sources">Sources</a></nav>
+      <nav class="nav" aria-label="Sections"><a href="#ranking">How it ranks</a><a href="#sources">Sources</a><a href="#nutrition">Nutrition</a></nav>
       <button class="tw-btn" type="button" id="tw-btn" aria-expanded="false" aria-controls="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Tweak</span></button>
     </header>
     <div class="stage">
@@ -50,13 +50,36 @@
   <div class="inner">
     <div class="sec-head stack"><h2 id="rk-h">Closest first.</h2><p>Every recipe that uses something in your kitchen goes on the rail. The one with the fewest things to buy comes first.</p></div>
     <p class="now" id="now" aria-live="off"></p>
-    <div class="tally" id="tally"></div>
+    <div class="stubs" id="tally"></div>
     <div class="legend" aria-hidden="true"><span><i class="h"></i>in your kitchen</span><span><i class="n"></i>to buy</span><span>One square for each ingredient on the card</span></div>
     <ol class="rules">
       <li><b>Fewest to buy</b>The recipe you can finish with the shortest shopping list goes first.</li>
       <li><b>Then most of yours</b>On a tie, the one that uses more of what you already have.</li>
       <li><b>Then A to Z</b>Still tied, it's alphabetical. There's no other scoring.</li>
     </ol>
+  </div>
+</section>
+
+<section class="sources band wrap" id="sources" aria-labelledby="so-h">
+  <div class="inner">
+    <div class="sec-head stack"><h2 id="so-h">Recipes with a paper trail.</h2><p>Cooker uses public-domain and openly licensed collections, and every recipe says where it came from.</p></div>
+    <div class="docket">
+      <div class="paper-wrap"><div class="mini-rail" aria-hidden="true"></div><div class="paper">
+        <h3>Delivery docket</h3>
+        <dl>
+          <dt>From</dt><dd>USDA Team Nutrition</dd>
+          <dt>Book</dt><dd>Recipes for Healthy Kids: Cookbook for Homes</dd>
+          <dt>Licence</dt><dd>Public domain, U.S. Government work</dd>
+          <dt>Here</dt><dd><span id="n-recipes">30</span> recipes, each with its printed nutrition panel</dd>
+        </dl>
+        <span class="stamp">Public domain</span>
+      </div></div>
+      <div class="why">
+        <p class="hand">Nothing scraped, nothing borrowed without asking.</p>
+        <p>If a collection's licence doesn't let Cooker share it, it isn't on the rail.</p>
+        <a href="https://www.fna.usda.gov/tn/recipes-healthy-kids-cookbook-homes" rel="noopener">The original cookbook at USDA ↗</a>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -79,37 +102,14 @@
   </div>
 </section>
 
-<section class="sources band wrap" id="sources" aria-labelledby="so-h">
-  <div class="inner">
-    <div class="sec-head stack"><h2 id="so-h">Recipes with a paper trail.</h2><p>Cooker uses public-domain and openly licensed collections, and every recipe says where it came from.</p></div>
-    <div class="docket">
-      <div class="paper">
-        <span class="bulldog" aria-hidden="true"></span>
-        <h3>Delivery docket</h3>
-        <dl>
-          <dt>From</dt><dd>USDA Team Nutrition</dd>
-          <dt>Book</dt><dd>Recipes for Healthy Kids: Cookbook for Homes</dd>
-          <dt>Licence</dt><dd>Public domain, U.S. Government work</dd>
-          <dt>Here</dt><dd><span id="n-recipes">30</span> recipes, each with its printed nutrition panel</dd>
-        </dl>
-        <span class="stamp">Public domain</span>
-      </div>
-      <div class="why">
-        <p>Nothing scraped, nothing borrowed without asking. If a collection's licence doesn't let Cooker share it, it isn't on the rail.</p>
-        <a href="https://www.fna.usda.gov/tn/recipes-healthy-kids-cookbook-homes" rel="noopener">The original cookbook at USDA ↗</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="close wrap" aria-labelledby="cl-h">
-  <div class="close-rail" aria-hidden="true"></div>
+  <div class="inner close-hang" aria-hidden="true"><div class="close-rail"></div><div class="close-tix" id="close-tix"></div></div>
   <div class="inner close-in">
     <h2 id="cl-h">What's in your kitchen?</h2>
     <form class="close-form" id="close-form" autocomplete="off">
       <label class="vh" for="close-add">Something you have</label>
       <span class="close-tape"><input id="close-add" type="text" placeholder="Lentils" autocapitalize="none" spellcheck="false" enterkeyhint="go"></span>
-      <button class="btn heat" type="submit">Put it up</button>
+      <button class="tape-btn" type="submit">Put it up</button>
     </form>
     <p class="promise"><span>No account</span><span>No tracking</span><span>No invented numbers</span></p>
   </div>
@@ -119,7 +119,7 @@
 <footer class="wrap on-ink">
   <div class="inner foot-grid">
     <div><div class="fmark">Cooker</div><p>Cook from what you have.</p></div>
-    <div><h3>No catch</h3><ul><li>No account to make.</li><li>No tracking.</li><li>No invented numbers.</li></ul></div>
+    <div><h3>On this page</h3><ul><li><a href="#ranking">How it ranks</a></li><li><a href="#sources">Sources</a></li><li><a href="#nutrition">Nutrition</a></li></ul></div>
     <div><h3>Credits</h3><p>Recipes and nutrition panels: USDA Team Nutrition, public domain. This preview holds <span id="n-recipes-2">30</span> of them.</p></div>
   </div>
 </footer>

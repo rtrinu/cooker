@@ -147,3 +147,28 @@ Fixed for v3:
 - Highlighter redder than the wall and multiplied, so it reads as ink; the
   sheet uses the same highlighter, hugging the words. Tweak panel shows
   version names only, no scores, no fade.
+
+### Round 3 — v3: 7.75
+
+Design 7.5 · Usability 8 · Creativity 8 · Content 7.5. Most wrong note: the
+cold grey standings band right after the hero, where the concept stopped
+being the page. Verdict: "a strong hero on a 7 page".
+
+Fixed for v4:
+- **One wall through a service.** Sections lost their own fills; the page is
+  one wall that runs from day (heat orange) at the top to night at the
+  close. Order: hero, standings, sources (day), nutrition (dusk), close (night).
+- **Standings are the same rail, zoomed out:** every recipe a stub on a hook,
+  ingredients printed as squares, four to a rail (three, then two, narrower).
+- **The docket hangs from the rail**; the "why" is a marker note.
+- **The close is the rail at night** with your own top three still hanging,
+  No. 01 under the one lamp still on; footer carries credits and links only
+  (the promises are stamped once).
+- **Light:** the lamp switches on with a flicker right after the last ticket
+  lands; ticket No. 01 is warmed; after READY the lamp stays brighter.
+- **Calmer tickets:** only the closest ticket's "to buy" lines carry the
+  marker (hugging the words); other tickets mark them with a red box.
+- **Fixes:** ticket No. 01 sat 18 px low because its class `top` also matched
+  the header's `.top` rule (renamed `lead1`); kcal printed as "a serving"
+  with the card's own size beside it; label strip no longer clipped at 768;
+  both "to buy" lines of ticket 1 in the phone's first screen.

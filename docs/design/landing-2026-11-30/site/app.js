@@ -159,7 +159,7 @@ function ticketHTML(hit, i, no) {
   const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
   return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No. ${no2(no)}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
 <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal</span><span>${esc(serving(r))}</span></div><button type="button" class="open" data-open="${r.slug}">Open the recipe <span aria-hidden="true">→</span></button></div></div>`
+<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal a serving</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open" data-open="${r.slug}">Open the recipe <span aria-hidden="true">→</span></button></div></div>`
 }
 function emptyTicketHTML(kind) {
   const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
@@ -223,7 +223,7 @@ function renderRail(first) {
     const shownNo = moving ? t.no : i
     el.style.setProperty('--tw', tw + 'px')
     el.classList.toggle('empty', !hit)
-    el.classList.toggle('top', i === 0 && !!hit)
+    el.classList.toggle('lead1', i === 0 && !!hit)
     const prevNeed = new Set([...el.querySelectorAll('li.need span')].map((s) => s.textContent))
     const prevBuy = el.dataset.buy
     el.innerHTML = hit ? ticketHTML(hit, i, shownNo) : emptyTicketHTML(unmatched.length ? 'miss' : 'none')
@@ -299,6 +299,7 @@ function renderLabels() {
   const st = $('#staples')
   const have = new Set(pantry.map((p) => p.toLowerCase()))
   st.innerHTML = STAPLES.filter((s) => !have.has(s)).slice(0, 6).map((s) => `<button type="button" class="tape" data-add="${esc(s)}" style="--r:${((hash(s) - 0.5) * 4).toFixed(2)}deg" aria-label="Put up ${esc(s)}">+ ${esc(s)}</button>`).join('')
+  $('#hint').classList.toggle('example', isExample && !unmatched.length)
   const h = hintText()
   if (typeof h === 'string') $('#hint').textContent = h; else $('#hint').innerHTML = h.html
 }
@@ -312,14 +313,40 @@ function hintText() {
   return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : 'Tap a label to take it down. Tab finishes a word. Tap a □ line on a ticket if you have it.'
 }
 
+// The standings: the same rail, zoomed out. Every recipe is a stub on a hook,
+// its ingredients printed as squares (filled: in your kitchen).
+function stubHTML(h, i, small) {
+  const cells = h.have.map(() => '<i class="h"></i>').join('') + h.need.map(() => '<i class="n"></i>').join('')
+  const tb = h.toBuy === 0 ? 'ready' : `${h.toBuy} to buy`
+  return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ''}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
+<span class="sno">No. ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
+}
 function renderTally() {
   const rows = hits.slice(0, 8)
-  if (!rows.length) { $('#tally').innerHTML = '<p class="trow" style="cursor:default">Put up a label and the rail fills in here.</p>'; return }
-  $('#tally').innerHTML = rows.map((h, i) => {
-    const cells = h.have.map(() => '<i class="h"></i>').join('') + h.need.map(() => '<i class="n"></i>').join('')
-    const tb = h.toBuy === 0 ? 'nothing to buy' : `${h.toBuy} to buy`
-    return `<button type="button" class="trow${i === 0 ? ' lead-row' : ''}" data-open="${h.r.slug}"><span class="tno">${String(i + 1).padStart(2, '0')}</span><span class="tname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="tb"><span>${tb}</span></span></button>`
-  }).join('')
+  if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
+  const per = window.innerWidth < 640 ? 2 : window.innerWidth < 1000 ? 3 : 4
+  let html = ''
+  for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
+  $('#tally').innerHTML = html
+  renderClose()
+}
+// The close: your top three, still on the rail after service.
+function renderClose() {
+  const box = $('#close-tix')
+  if (!box) return
+  box.innerHTML = hits.slice(0, 3).map((h, i) => stubHTML(h, i, true)).join('')
+  // one lamp still on over your No. 01 after service
+  const hang = box.parentElement
+  let lamp = hang.querySelector('.close-lamp')
+  if (!lamp) { lamp = document.createElement('div'); lamp.className = 'close-lamp'; lamp.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="c-$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#c-$1)'); hang.prepend(lamp) }
+  const first = box.querySelector('.stub')
+  lamp.hidden = !first
+  if (first) {
+    const x = first.offsetLeft + first.offsetWidth / 2
+    lamp.style.left = x + 'px'
+    lamp.style.top = 138 - 194 * 0.8 - 14 + 'px'
+    hang.closest('.close').style.setProperty('--cl-x', x + hang.offsetLeft + 'px')
+  }
 }
 
 function renderNow() {
@@ -508,6 +535,7 @@ $('#track').addEventListener('click', (e) => {
   if (el && BY_SLUG[el.dataset.slug]) openSheet(el.dataset.slug)
 })
 $('#tally').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
+$('#close-tix').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 
 // One heat lamp hangs over the closest ticket, as it would over a plate at
 // the pass: enamel shade, chrome rim, a warm bulb, and a cone of light that
@@ -692,10 +720,10 @@ function start(saved) {
   $('#n-recipes-2').textContent = RECIPES.length
   update(true)
   const lightUp = () => $('#top').classList.add('lit')
-  if (reduced()) lightUp(); else setTimeout(lightUp, 700 + Math.min(hits.length, 7) * 110)
+  if (reduced()) lightUp(); else setTimeout(lightUp, 380 + Math.min(hits.length, 7) * 110)
   routeHash()
   let rw = window.innerWidth
-  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false) } placeLamps() })
+  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps() })
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderRail(false); placeLamps() })
   window.claude?.hot?.snapshot?.(() => ({ pantry, isExample }))
 }
