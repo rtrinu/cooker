@@ -60,3 +60,6 @@ blob-report/
 *.swo
 .DS_Store
 Thumbs.db
+
+# Serena MCP server project config
+.serena/
