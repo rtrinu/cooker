@@ -32,10 +32,18 @@ function pantryTerms(list) {
   }
   return out
 }
-function touch(a, b) {
-  if (!a.size || !b.size) return false
-  const sub = (x, y) => { for (const t of x) if (!y.has(t)) return false; return true }
-  return sub(a, b) || sub(b, a)
+// One direction only: every word of the label must be in the ingredient, so
+// "oil" finds "olive oil" but "soy sauce" no longer finds "sweet and sour
+// sauce" (whose only kept word is "sauce"). The app's finder also allows
+// the reverse; see the design log.
+// A product made from the food is not the food: "garlic" doesn't give you
+// garlic powder, "chicken" doesn't give you chicken broth.
+const PRODUCTS = new Set('broth stock soup base powder juice concentrate seasoning sauce vinegar paste chip zest granulated salsa dressing'.split(' '))
+function touch(term, line) {
+  if (!term.size || !line.size) return false
+  for (const t of term) if (!line.has(t)) return false
+  for (const t of line) if (PRODUCTS.has(t) && !term.has(t)) return false
+  return true
 }
 function findRecipes(recipes, pantry) {
   const terms = pantryTerms(pantry)
@@ -48,15 +56,15 @@ function findRecipes(recipes, pantry) {
     const matched = []
     for (const line of r.lines) {
       const lt = line.ts || (line.ts = new Set(line.t))
-      let hit = false
+      let by = null
       for (const term of terms) {
         if (touch(term.toks, lt)) {
-          hit = true
+          by = by || term.display
           used.add(term.display)
           if (!matched.includes(term.display)) matched.push(term.display)
         }
       }
-      ;(hit ? have : need).push(line)
+      if (by) have.push({ ...line, by }); else need.push(line)
     }
     if (have.length) hits.push({ r, have, need, matched, toBuy: need.length, cover: have.length / r.lines.length })
   }

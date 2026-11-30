@@ -87,3 +87,63 @@ in localStorage.
 ## Rounds
 
 (Scores and fixes are logged below as each round finishes.)
+
+### Round 1 — v1: 6.75
+
+Fresh critic, Awwwards weights. Design 6.5 · Usability 6.5 · Creativity 7.5 ·
+Content 7. Most wrong note: "Open the recipe" opened no recipe. Close second:
+ticket #2 ticked "sweet and sour sauce" for a kitchen with soy sauce, on a page
+promising nothing invented. Wow candidate: the re-rank lift-and-swing.
+
+Fixed for v2, biggest first:
+- **Honest matching.** The page's finder now needs every word of a label in
+  the ingredient (one direction only), and a product of a food isn't the food
+  (garlic ≠ garlic powder, chicken ≠ chicken broth). Lines the PDF parser
+  merged are split back into the card's own ingredients. Every ticked line
+  says which label matched it ("onions ← onion"). The app's finder still
+  matches both directions; that is a product bug to fix in `finder.py`.
+- **The sheet is the recipe:** amounts, method, nutrition, a highlighted
+  shopping list. Amounts the PDF lost to stray letters ("V tsp") print as "?"
+  with a note, never a guess.
+- **Phone hero:** two-line headline, labels as one swipeable strip above the
+  rail, a small lamp over ticket 1, the ticket inside the first 844 px; the
+  Tweak button moved into the header, off the content.
+- **Copy:** headline "You already have dinner." The example kitchen now leads
+  with Spanish Chickpea Stew (2 to buy) instead of a kids' recipe.
+- **The payoff:** tapping a "□ to buy" line puts that label up; at 0 to buy
+  the ticket is stamped READY and the lamp brightens.
+- **Physics:** paper tucked under its clip, 80 px of swing room so the first
+  ticket never clips, entrance slides in opaque from beyond the edge,
+  numbers stamp when a ticket lands, not before.
+- **Light:** one round pool centred on the bulb (no box edge); night is the
+  orange wall burnt dark, not blue-black.
+- **Below the hero:** standings as paper strips on the steel pass; marker
+  notes on the nutrition label; the docket on a bulldog clip; the closing
+  call to action is a strip of tape you write on.
+- Tweak panel restyled as a printed ticket and fitted to the screen; ticket
+  headers in a dot-matrix printer face; headline leading opened to .9.
+
+### Round 2 — v2: 7.70
+
+Design 7.5 · Usability 7.5 · Creativity 8 · Content 8.5. Most wrong note: the
+heat lamp (flat clip-art next to a rendered rail, barely lighting anything,
+cord crossing text at 360–1024). Wow candidate: the lift-and-swing re-rank.
+
+Fixed for v3:
+- **The lamp:** enamel shade with a chrome rim and a warm bulb, a cone of
+  light on the wall behind ticket No. 01, the closest ticket warmed. The
+  cord is masked so it only shows below the header (below the labels on a
+  phone): it never crosses text.
+- **Staging:** tickets drop onto their hooks from behind the rail, staggered,
+  and swing to rest; the lamp switches on last. READY has its own space in
+  the count row, thunks down, kicks the ticket, and the lamp flares.
+- **Phone:** labels in two swipeable rows with Add first, the rail count in
+  the kitchen header, smaller poster; ticket 1 and its first "to buy" line
+  are inside the first 844 px.
+- **Stations:** the standings are even paper strips on the steel pass; the
+  nutrition label is the back of ticket No. 01, hanging from its own clip
+  (margin notes move inline on phones); the page ends on the rail at night,
+  with the three promises stamped.
+- Highlighter redder than the wall and multiplied, so it reads as ink; the
+  sheet uses the same highlighter, hugging the words. Tweak panel shows
+  version names only, no scores, no fade.

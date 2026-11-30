@@ -1,3 +1,20 @@
 [
-  {"id": "v1", "href": "v1.html", "note": "First build of the Pass", "score": null}
+ {
+  "id": "v1",
+  "href": "v1.html",
+  "note": "First build",
+  "score": 6.75
+ },
+ {
+  "id": "v2",
+  "href": "v2.html",
+  "note": "Second pass",
+  "score": 7.7
+ },
+ {
+  "id": "v3",
+  "href": "v3.html",
+  "note": "Current",
+  "score": null
+ }
 ]

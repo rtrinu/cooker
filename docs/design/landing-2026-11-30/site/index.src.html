@@ -20,11 +20,12 @@
     <header class="top">
       <a class="mark" href="#top" aria-label="Cooker, back to top">Cooker</a>
       <nav class="nav" aria-label="Sections"><a href="#ranking">How it ranks</a><a href="#nutrition">Nutrition</a><a href="#sources">Sources</a></nav>
+      <button class="tw-btn" type="button" id="tw-btn" aria-expanded="false" aria-controls="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Tweak</span></button>
     </header>
     <div class="stage">
       <div class="left">
-        <h1 class="poster" id="title"><span>Cook from</span> <span>what you</span> <span>have.</span></h1>
-        <p class="lead">Tell Cooker what's in your kitchen. Recipes come up closest first, and anything you'd still need to buy is marked.</p>
+        <h1 class="poster" id="title"><span>You already</span> <span>have dinner.</span></h1>
+        <p class="lead">Put up what's in your kitchen. Every recipe goes on the rail, closest first, with what you'd still need marked.</p>
         <div class="kitchen" id="kitchen">
           <div class="kitchen-h"><span id="k-title">In your kitchen</span><output id="k-count" aria-live="off"></output></div>
           <div class="labels" id="labels">
@@ -47,7 +48,7 @@
 
 <section class="ranking band wrap" id="ranking" aria-labelledby="rk-h">
   <div class="inner">
-    <div class="sec-head"><h2 id="rk-h">Closest first.</h2><p>Every recipe that uses something in your kitchen goes on the rail. The one with the fewest things to buy comes first.</p></div>
+    <div class="sec-head stack"><h2 id="rk-h">Closest first.</h2><p>Every recipe that uses something in your kitchen goes on the rail. The one with the fewest things to buy comes first.</p></div>
     <p class="now" id="now" aria-live="off"></p>
     <div class="tally" id="tally"></div>
     <div class="legend" aria-hidden="true"><span><i class="h"></i>in your kitchen</span><span><i class="n"></i>to buy</span><span>One square for each ingredient on the card</span></div>
@@ -64,6 +65,7 @@
     <div class="sec-head"><h2 id="nu-h">Only numbers someone measured.</h2><p>Nutrition comes from the recipe card or from sourced ingredient data. Cooker never fills a gap with a guess.</p></div>
     <div class="panel-wrap">
       <div class="label-wrap">
+        <div class="mini-rail" aria-hidden="true"></div>
         <div class="label" id="panel"></div>
         <p class="scrawl s1" aria-hidden="true">straight off the card<svg viewBox="0 0 120 60"><path d="M112 6 C 80 6, 40 14, 10 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 30 L 9 48 L 26 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
         <p class="scrawl s2" aria-hidden="true">nobody measured these, so no number<svg viewBox="0 0 120 60"><path d="M114 40 C 80 50, 40 40, 10 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 30 L 9 10 L 28 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
@@ -79,7 +81,7 @@
 
 <section class="sources band wrap" id="sources" aria-labelledby="so-h">
   <div class="inner">
-    <div class="sec-head"><h2 id="so-h">Recipes with a paper trail.</h2><p>Cooker uses public-domain and openly licensed collections, and every recipe says where it came from.</p></div>
+    <div class="sec-head stack"><h2 id="so-h">Recipes with a paper trail.</h2><p>Cooker uses public-domain and openly licensed collections, and every recipe says where it came from.</p></div>
     <div class="docket">
       <div class="paper">
         <span class="bulldog" aria-hidden="true"></span>
@@ -101,13 +103,15 @@
 </section>
 
 <section class="close wrap" aria-labelledby="cl-h">
+  <div class="close-rail" aria-hidden="true"></div>
   <div class="inner close-in">
     <h2 id="cl-h">What's in your kitchen?</h2>
     <form class="close-form" id="close-form" autocomplete="off">
       <label class="vh" for="close-add">Something you have</label>
       <span class="close-tape"><input id="close-add" type="text" placeholder="Lentils" autocapitalize="none" spellcheck="false" enterkeyhint="go"></span>
-      <button class="btn" type="submit">Put it up</button>
+      <button class="btn heat" type="submit">Put it up</button>
     </form>
+    <p class="promise"><span>No account</span><span>No tracking</span><span>No invented numbers</span></p>
   </div>
 </section>
 </main>
@@ -121,12 +125,11 @@
 </footer>
 
 <div class="scrim" id="scrim"></div>
-<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" inert>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" tabindex="-1" inert>
   <button class="x" type="button" id="sh-close" aria-label="Close recipe">×</button>
   <div id="sh-body"></div>
 </aside>
 
-<button class="tw-btn" type="button" id="tw-btn" aria-expanded="false" aria-controls="tw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Tweak</span></button>
 <div class="tw" id="tw" role="dialog" aria-labelledby="tw-h" inert>
   <div class="tw-top"><h2 id="tw-h">Tweaks</h2><button type="button" id="tw-close" aria-label="Close tweaks">×</button></div>
   <fieldset><legend>Versions</legend><div class="vers" id="vers"></div></fieldset>

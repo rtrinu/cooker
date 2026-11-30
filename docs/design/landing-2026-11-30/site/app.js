@@ -16,8 +16,8 @@ const serving = (r) => (sizeOf(r) ? 'per ' + sizeOf(r) : 'per serving')
 
 const RECIPES = DATA.recipes
 const BY_SLUG = Object.fromEntries(RECIPES.map((r) => [r.slug, r]))
-const EXAMPLE = ['eggs', 'rice', 'spinach', 'onion', 'garlic', 'oil', 'soy sauce', 'salt']
-const STAPLES = ['chicken', 'beans', 'tomato', 'carrot', 'pasta', 'cheese', 'potato', 'corn', 'lime', 'quinoa', 'bell pepper', 'tortillas', 'cumin', 'chili powder', 'celery', 'flour']
+const EXAMPLE = ['olive oil', 'garlic', 'onion', 'paprika', 'cumin', 'spinach', 'chickpeas', 'tomatoes', 'chicken stock', 'salt', 'black pepper']
+const STAPLES = ['golden raisins', 'red wine vinegar', 'eggs', 'rice', 'chicken', 'black beans', 'pasta', 'carrots', 'sweet potatoes', 'cheese', 'lentils', 'quinoa', 'corn', 'lime', 'tortillas', 'celery']
 
 // Words the label writer can complete to: every ingredient on every card,
 // most-used first, plus the staples.
@@ -86,7 +86,7 @@ const G = 20000, KY = 240, CY = 26, DAMP = 4
 const tickets = new Map()
 let running = false, last = 0
 let railV = 0, railPrev = null, railA = 0
-function swingGain() { return (tweaks.motion === 'calm' ? 0.14 : 0.42) * (tweaks.swing / 100) }
+function swingGain() { return (tweaks.motion === 'calm' ? 0.12 : 0.36) * (tweaks.swing / 100) }
 function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick) } }
 const nowS = () => performance.now() / 1000
 function motionAt(t, time) {
@@ -131,40 +131,45 @@ function tick(now) {
       const st = motionAt(t, t1 - dt + (i + 1) * h)
       t.x = st.p
       if (st.done) t.m = null
-      const ay = KY * (t.ty - t.y) - CY * t.vy
-      t.vy += ay * h; t.y += t.vy * h
+      if (!t.hold || t1 - dt + (i + 1) * h >= t.hold) {
+        const ay = KY * (t.ty - t.y) - CY * t.vy
+        t.vy += ay * h; t.y += t.vy * h
+      }
       const L = Math.max(160, t.h) * 0.66
       const al = -(G / L) * Math.sin(t.th) - DAMP * t.w + gain * ((st.a + ext * 0.5) / L) * Math.cos(t.th)
       t.w += al * h; t.th = Math.max(-0.5, Math.min(0.5, t.th + t.w * h))
     }
     t.el.style.transform = `translate3d(${t.x.toFixed(2)}px,${t.y.toFixed(2)}px,0) rotate(${t.th.toFixed(4)}rad)`
-    if (t.m || Math.abs(t.ty - t.y) > 0.3 || Math.abs(t.vy) > 0.5 || Math.abs(t.th) > 0.0006 || Math.abs(t.w) > 0.002) busy = true
+    if (t.m || (t.hold && t1 < t.hold) || Math.abs(t.ty - t.y) > 0.3 || Math.abs(t.vy) > 0.5 || Math.abs(t.th) > 0.0006 || Math.abs(t.w) > 0.002) busy = true
   }
   if (busy) requestAnimationFrame(tick)
   else { running = false; railPrev = null; railV = 0 }
 }
 
 // ---------- rendering ----------
-function ticketHTML(hit, i) {
+const no2 = (i) => String(i + 1).padStart(2, '0')
+function ticketHTML(hit, i, no) {
   const r = hit.r
-  const need = hit.need.map((l) => `<li class="need"><i>□</i><span>${esc(l.n)}</span></li>`)
-  const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}</span></li>`)
+  const need = hit.need.map((l) => `<li class="need"><button type="button" class="got" data-got="${esc(l.n)}" aria-label="I have ${esc(l.n)}"><i>□</i><span>${esc(l.n)}</span></button></li>`)
+  const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}${l.by.toLowerCase() !== l.n.toLowerCase() ? ` <em>← ${esc(l.by)}</em>` : ''}</span></li>`)
   const max = 10
   let lines = [...need, ...have]
   let more = ''
   if (lines.length > max) { more = `<li class="more-lines"><i></i><span>+ ${lines.length - (max - 1)} more you have</span></li>`; lines = lines.slice(0, max - 1) }
-  const buy = hit.toBuy === 0 ? '<div class="buy"><b>0</b><span>to buy. Cook it.</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
-  return `<div class="clip"></div><div class="tp"><div class="row"><span>No. ${String(i + 1).padStart(2, '0')}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
+  const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
+  return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No. ${no2(no)}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
 <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal</span><span>${esc(serving(r))}</span></div><div class="open">Open the recipe <span aria-hidden="true">→</span></div></div></div>`
+<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal</span><span>${esc(serving(r))}</span></div><button type="button" class="open" data-open="${r.slug}">Open the recipe <span aria-hidden="true">→</span></button></div></div>`
 }
 function emptyTicketHTML(kind) {
   const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
-  const body = kind === 'none' ? 'Put up a label for something in your kitchen: eggs, rice, an onion.' : 'Try a staple from the labels below, or check the spelling.'
+  const body = kind === 'none' ? 'Put up a label for something in your kitchen: eggs, rice, an onion.' : 'Try a staple from the labels, or check the spelling.'
   return `<div class="clip"></div><div class="tp"><div class="row"><span>No. --</span><span>Waiting</span></div><div class="rule"></div><h3>${head}</h3><p>${body}</p></div>`
 }
-function slotX(i) { return 18 + i * (ticketW() + gapW()) }
-function ticketW() { return Math.min(300, Math.max(232, window.innerWidth * 0.76)) }
+// Room on the left of the rail so the first ticket can swing without being cut.
+const PAD = () => (window.innerWidth < 520 ? 28 : 80)
+function slotX(i) { return PAD() + i * (ticketW() + gapW()) }
+function ticketW() { return Math.min(300, Math.max(232, window.innerWidth * 0.74)) }
 function gapW() { return window.innerWidth < 520 ? 16 : 26 }
 
 function renderRail(first) {
@@ -178,82 +183,99 @@ function renderRail(first) {
   for (const [k, t] of leaving) {
     tickets.delete(k)
     if (rm) { t.el.remove(); continue }
-    t.el.style.transition = 'opacity .22s ease'
-    t.ty = -150; t.vy = -500; t.el.style.opacity = '0'
+    t.el.style.transition = 'opacity .2s ease .12s'
+    t.ty = -170; t.vy = -600; t.el.style.opacity = '0'
     t.el.style.pointerEvents = 'none'
     const gone = k + ':gone' + Math.random()
     tickets.set(gone, t)
-    setTimeout(() => { t.el.remove(); tickets.delete(gone) }, 340)
+    setTimeout(() => { t.el.remove(); tickets.delete(gone) }, 380)
   }
   let maxH = 0
+  const edge = wrap.scrollLeft + wrap.clientWidth
   want.forEach((hit, i) => {
     const k = keys[i]
     let t = tickets.get(k)
     const fresh = !t
+    const nx = slotX(i)
     if (fresh) {
-      // a new ticket comes in along the rail from the right and swings as it stops
+      // a new ticket comes in along the rail from beyond the right edge, fully
+      // opaque paper, and swings as it stops
       const el = document.createElement('article')
       el.className = 'ticket'
-      el.tabIndex = 0
       el.dataset.slug = k
       track.appendChild(el)
-      const from = rm ? slotX(i) : slotX(i) + 460
-      t = { el, x: from, tx: from, m: null, y: 0, vy: 0, ty: 0, th: 0, w: 0, h: 400 }
-      el.style.transform = `translate3d(${from}px,0,0)`
-      tickets.set(k, t)
-      if (!rm) {
-        const delay = first ? Math.min(i, 6) * 0.085 : 0.04
-        el.style.opacity = '0'
-        setTimeout(() => { el.style.transition = 'opacity .28s ease'; el.style.opacity = '1' }, delay * 1000)
-        moveTo(t, slotX(i), 0.62, delay)
+      let t0
+      if (first && !rm) {
+        // on load each ticket drops onto its hook from behind the rail and swings to rest
+        t0 = { x: nx, y: -(560 + i * 40), th: (hash(k) - 0.5) * 0.5 }
+      } else {
+        const from = rm ? nx : Math.max(nx + 320, edge + 40 + i * 24)
+        t0 = { x: from, y: 0, th: 0 }
       }
+      t = { el, x: t0.x, tx: t0.x, m: null, y: t0.y, vy: 0, ty: 0, th: t0.th, w: 0, h: 400, no: i, hold: 0 }
+      el.style.transform = `translate3d(${t0.x}px,${t0.y}px,0) rotate(${t0.th}rad)`
+      tickets.set(k, t)
+      if (first && !rm) { t.hold = nowS() + Math.min(i, 7) * 0.11; t.ty = 0 }
+      else if (!rm) moveTo(t, nx, Math.min(1.1, 0.5 + (t0.x - nx) / 2600), 0.05)
     }
     const el = t.el
+    const moving = !rm && !fresh && t.tx !== nx
+    const shownNo = moving ? t.no : i
     el.style.setProperty('--tw', tw + 'px')
     el.classList.toggle('empty', !hit)
     el.classList.toggle('top', i === 0 && !!hit)
     const prevNeed = new Set([...el.querySelectorAll('li.need span')].map((s) => s.textContent))
     const prevBuy = el.dataset.buy
-    el.innerHTML = hit ? ticketHTML(hit, i) : emptyTicketHTML(unmatched.length ? 'miss' : 'none')
+    el.innerHTML = hit ? ticketHTML(hit, i, shownNo) : emptyTicketHTML(unmatched.length ? 'miss' : 'none')
     el.dataset.buy = hit ? hit.toBuy : ''
     if (!rm && !fresh && hit && prevBuy !== '' && prevBuy !== undefined && Number(prevBuy) !== hit.toBuy) {
       // the count changed: the figure rolls over and the ticket is re-pinned with a flick
       const b = el.querySelector('.buy b')
       if (b) b.classList.add(Number(prevBuy) > hit.toBuy ? 'down' : 'up')
       t.w += (Number(prevBuy) > hit.toBuy ? -1 : 1) * 1.1 * (tweaks.swing / 100)
+      if (hit.toBuy === 0) {
+        // the payoff: the stamp thunks down, the ticket kicks on its hook, the lamp flares
+        el.querySelector('.stamp-ready')?.classList.add('hit')
+        setTimeout(() => { t.w += 2.4 * (tweaks.swing / 100); wake() }, 170)
+        const pass = $('#top')
+        pass.classList.remove('flare'); void pass.offsetWidth; pass.classList.add('flare')
+      }
     }
-    el.setAttribute('aria-label', hit ? `${title(hit.r.name)}. ${hit.toBuy === 0 ? 'Nothing' : hit.toBuy} to buy. Open the recipe.` : 'No recipes yet')
-    el.setAttribute('role', hit ? 'button' : 'note')
+    el.setAttribute('aria-label', hit ? `No. ${no2(i)}: ${title(hit.r.name)}, ${hit.toBuy === 0 ? 'nothing' : hit.toBuy} to buy` : 'No recipes yet')
+    el.setAttribute('role', hit ? 'group' : 'note')
     if (!rm && !fresh) for (const li of el.querySelectorAll('li.need')) {
       if (!prevNeed.has(li.querySelector('span').textContent)) { li.style.setProperty('--hl', 0); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--hl', 1))) }
     }
     t.h = el.offsetHeight
     maxH = Math.max(maxH, t.h)
-    const nx = slotX(i)
-    if (rm) { t.x = t.tx = nx; t.m = null; t.y = t.ty = 0; t.th = t.w = 0; el.style.transform = `translate3d(${nx}px,0,0)` }
-    else if (!fresh && t.tx !== nx) {
+    if (rm) { t.x = t.tx = nx; t.m = null; t.y = t.ty = 0; t.th = t.w = 0; t.no = i; el.style.transform = `translate3d(${nx}px,0,0)` }
+    else if (moving) {
       // A ticket moving up the ranks is lifted and carried over the others;
-      // one moving down stays on the rail and slides behind it.
+      // one moving down stays on the rail and slides behind it. Its number is
+      // stamped when it lands.
       const T = 0.42 + Math.min(0.4, Math.abs(nx - t.x) / 3000)
       const up = nx < t.x
       moveTo(t, nx, T, up ? 0 : Math.min(i, 8) * 0.03)
       el.style.zIndex = up ? 3 : 1
-      if (up) {
-        t.ty = -20
-        clearTimeout(t.drop)
-        t.drop = setTimeout(() => { t.ty = 0; el.style.zIndex = '' ; wake() }, T * 820)
-      }
-    }
+      clearTimeout(t.land)
+      if (up) t.ty = -22
+      t.land = setTimeout(() => {
+        t.ty = 0; el.style.zIndex = ''; t.no = i
+        const n = el.querySelector('.no')
+        if (n) { n.textContent = 'No. ' + no2(i); n.classList.remove('stamp'); void n.offsetWidth; n.classList.add('stamp') }
+        wake()
+      }, T * 1000)
+    } else if (!fresh) t.no = i
   })
   const track_w = slotX(want.length) + 40
   track.style.width = track_w + 'px'
-  track.style.setProperty('--rail-h', maxH + 70 + 'px')
-  track.style.height = maxH + 70 + 'px'
+  track.style.height = maxH + 44 + 'px'
   // snap points, one per ticket, so a swipe lands on a ticket
   track.querySelectorAll('.snap').forEach((s) => s.remove())
-  want.forEach((_, i) => { const s = document.createElement('i'); s.className = 'snap'; s.style.left = slotX(i) - 18 + 'px'; track.appendChild(s) })
+  want.forEach((_, i) => { const s = document.createElement('i'); s.className = 'snap'; s.style.left = slotX(i) - PAD() + 'px'; track.appendChild(s) })
+  $('#top').classList.toggle('ready', !!hits[0] && hits[0].toBuy === 0)
   if (!rm) wake()
-  railButtons()
+  requestAnimationFrame(railButtons)
 }
 
 function renderLabels() {
@@ -272,7 +294,8 @@ function renderLabels() {
     if (idle.has(item.toLowerCase())) b.dataset.note = 'no recipe uses this yet'
     box.insertBefore(b, writer)
   }
-  $('#k-count').textContent = `${pantry.length} ${plural(pantry.length, 'label', 'labels')}`
+  const used = pantry.length - idle.size
+  $('#k-count').textContent = `${used} ${plural(used, 'label', 'labels')}${idle.size ? ` · ${idle.size} not in any recipe` : ''}`
   const st = $('#staples')
   const have = new Set(pantry.map((p) => p.toLowerCase()))
   st.innerHTML = STAPLES.filter((s) => !have.has(s)).slice(0, 6).map((s) => `<button type="button" class="tape" data-add="${esc(s)}" style="--r:${((hash(s) - 0.5) * 4).toFixed(2)}deg" aria-label="Put up ${esc(s)}">+ ${esc(s)}</button>`).join('')
@@ -286,7 +309,7 @@ function hintText() {
     const c = closeWord(w.toLowerCase())
     return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in this preview uses “${w}” yet.`
   }
-  return isExample ? 'Example kitchen. Tap a label to take it down, or write your own.' : 'Tap a label to take it down. Tab finishes a word.'
+  return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : 'Tap a label to take it down. Tab finishes a word. Tap a □ line on a ticket if you have it.'
 }
 
 function renderTally() {
@@ -311,11 +334,11 @@ function renderNow() {
 
 function renderPanel() {
   const r = hits[0] ? hits[0].r : BY_SLUG['stir-fried-green-rice-eggs-and-ham-turkey-ham'] || RECIPES[0]
-  $('#panel').innerHTML = `<h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
-<div class="fact big"><span>Calories</span><span>${Math.round(r.kcal)}</span></div>
+  $('#panel').innerHTML = `<div class="back">Back of ticket No. 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
+<div class="fact big"><span>Calories</span><span>${Math.round(r.kcal)}</span></div><div class="note-row">↑ straight off the card</div>
 <div class="fact"><span>Protein</span><b>${r.protein} g</b></div><div class="fact"><span>Carbohydrate</span><b>${r.carbs} g</b></div>
 <div class="fact"><span>Fat</span><b>${r.fat} g</b></div><div class="fact"><span>Fiber</span><b>${r.fiber} g</b></div>
-<div class="fact gap"><span>Sodium</span><span>not on the card</span></div><div class="fact gap"><span>Sugars</span><span>not on the card</span></div>
+<div class="fact gap"><span>Sodium</span><span>not on the card</span></div><div class="fact gap"><span>Sugars</span><span>not on the card</span></div><div class="note-row">↑ nobody measured these, so no number</div>
 <p class="src">Printed on the USDA Team Nutrition card for this recipe. Public domain.</p>`
 }
 
@@ -340,6 +363,7 @@ function update(first) {
   hits = res.hits
   unmatched = res.unmatched
   $('#r-count').textContent = hits.length ? `· ${hits.length} ${plural(hits.length, 'recipe', 'recipes')}` : ''
+  $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
   renderTally()
@@ -420,7 +444,7 @@ function railButtons() {
   $('#prev').disabled = wrap.scrollLeft <= 2
   $('#next').disabled = wrap.scrollLeft >= max
 }
-wrap.addEventListener('scroll', () => { railButtons(); if (!reduced()) wake() }, { passive: true })
+wrap.addEventListener('scroll', () => { railButtons(); placeLamps(); if (!reduced()) wake() }, { passive: true })
 $('#prev').addEventListener('click', () => wrap.scrollBy({ left: -(ticketW() + gapW()), behavior: reduced() ? 'auto' : 'smooth' }))
 $('#next').addEventListener('click', () => wrap.scrollBy({ left: ticketW() + gapW(), behavior: reduced() ? 'auto' : 'smooth' }))
 wrap.addEventListener('keydown', (e) => {
@@ -477,38 +501,60 @@ window.addEventListener('pointerup', () => {
 })
 $('#track').addEventListener('click', (e) => {
   if (dragged) { dragged = false; return }
+  // tapping a "to buy" line says you have it after all: it goes up as a label
+  const got = e.target.closest('[data-got]')
+  if (got) { addItems(got.dataset.got); return }
   const el = e.target.closest('.ticket')
   if (el && BY_SLUG[el.dataset.slug]) openSheet(el.dataset.slug)
 })
-$('#track').addEventListener('keydown', (e) => {
-  const el = e.target.closest('.ticket')
-  if (el && (e.key === 'Enter' || e.key === ' ') && BY_SLUG[el.dataset.slug]) { e.preventDefault(); openSheet(el.dataset.slug) }
-})
 $('#tally').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 
-// One heat lamp hangs over the closest ticket, as it would over a plate at the pass.
+// One heat lamp hangs over the closest ticket, as it would over a plate at
+// the pass: enamel shade, chrome rim, a warm bulb, and a cone of light that
+// falls on the wall behind ticket No. 01.
 function lampSVG() {
-  return `<svg viewBox="0 0 150 230" aria-hidden="true"><line x1="75" y1="-900" x2="75" y2="112" stroke="#050f16" stroke-width="2"/><rect x="66" y="104" width="18" height="16" rx="3" fill="#050f16"/>
-<path d="M58 118 h34 l40 76 q-57 14 -114 0z" fill="#050f16"/><path d="M62 122 h10 l-30 68 q-8 -1 -16 -3z" fill="#fff" opacity=".12"/>
-<ellipse cx="75" cy="193" rx="57" ry="9" fill="#2a1a10"/><ellipse cx="75" cy="194" rx="46" ry="6.5" fill="#ffe2b8"/><ellipse cx="75" cy="194" rx="28" ry="4" fill="#fff"/></svg>`
+  return `<svg viewBox="0 0 150 230" aria-hidden="true"><defs>
+<linearGradient id="enamel" x1="0" x2="1"><stop offset="0" stop-color="#3b4852"/><stop offset=".22" stop-color="#16212a"/><stop offset=".62" stop-color="#060c10"/><stop offset="1" stop-color="#202b33"/></linearGradient>
+<linearGradient id="chrome" x1="0" x2="1"><stop offset="0" stop-color="#8b949b"/><stop offset=".3" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#9aa3aa"/><stop offset=".8" stop-color="#e3e7ea"/><stop offset="1" stop-color="#6f787f"/></linearGradient>
+<radialGradient id="bulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff1d6"/><stop offset="1" stop-color="#ffb56b"/></radialGradient></defs>
+<line x1="75" y1="-900" x2="75" y2="98" stroke="#0b1217" stroke-width="2"/>
+<rect x="68" y="92" width="14" height="10" rx="2" fill="url(#chrome)"/><rect x="63" y="100" width="24" height="12" rx="3" fill="url(#enamel)"/>
+<path d="M58 110 h34 l41 80 q-58 13 -116 0z" fill="url(#enamel)"/>
+<path d="M63 114 h6 l-34 70 q-6 -1 -11 -2z" fill="#fff" opacity=".16"/>
+<ellipse cx="75" cy="191" rx="58.5" ry="9" fill="none" stroke="url(#chrome)" stroke-width="3"/>
+<ellipse cx="75" cy="192" rx="55" ry="7.5" fill="#4a250d"/>
+<ellipse cx="75" cy="193" rx="44" ry="5.6" fill="url(#bulb)"/></svg>`
 }
 function placeLamps() {
   const box = $('#lamps')
-  if (!box.children.length) box.innerHTML = `<div class="beam"></div><div class="lamp">${lampSVG()}</div>`
+  if (!box.children.length) box.innerHTML = `<div class="cone"></div><div class="lamp">${lampSVG()}</div>`
   const pass = $('#top').getBoundingClientRect()
   const w = wrap.getBoundingClientRect()
-  const cx = w.left - pass.left + slotX(0) + ticketW() / 2
+  const tw = ticketW()
+  const cx = w.left - pass.left + slotX(0) + tw / 2 - wrap.scrollLeft
   const railTop = w.top - pass.top
   const lamp = box.querySelector('.lamp')
-  const scale = 210 / 150
-  lamp.style.left = cx - 105 + 'px'
-  lamp.style.top = railTop - 194 * scale - 58 + 'px'
-  const beam = box.querySelector('.beam')
-  beam.style.left = cx + 'px'
-  beam.style.top = railTop - 64 + 'px'
+  const lw = lamp.offsetWidth || 210
+  const sc = lw / 150
+  const narrow = window.innerWidth < 860
+  const top = railTop - 194 * sc - (narrow ? 22 : 58)
+  lamp.style.left = cx - lw / 2 + 'px'
+  lamp.style.top = top + 'px'
+  lamp.style.visibility = cx < -lw || cx > pass.width + lw ? 'hidden' : ''
+  // the cord only shows below whatever sits above it (the header, or the
+  // labels on a phone), so it never crosses text
+  const above = narrow ? $('#kitchen').getBoundingClientRect().bottom : $('.top').getBoundingClientRect().bottom
+  const from = Math.max(0, above - pass.top + 10 - top)
+  lamp.style.webkitMaskImage = lamp.style.maskImage = `linear-gradient(transparent ${from}px, #000 ${from + 28}px)`
+  const cone = box.querySelector('.cone')
+  const bulbY = top + 193 * sc
+  cone.style.left = cx + 'px'
+  cone.style.top = bulbY + 'px'
+  cone.style.width = tw + 140 + 'px'
+  cone.style.height = Math.max(320, (tickets.get(hits[0]?.r.slug)?.h || 500) + 80) + 'px'
   $('#top').style.setProperty('--lamp-x', cx + 'px')
+  $('#top').style.setProperty('--lamp-y', bulbY + 'px')
 }
-
 // phone bar: the top ticket, while the rail is off screen and the kitchen isn't
 let railSeen = true, kitchenSeen = true
 new IntersectionObserver((es) => { for (const e of es) { if (e.target.id === 'rail-wrap') railSeen = e.isIntersecting; else kitchenSeen = e.isIntersecting } $('#peek').classList.toggle('on', !railSeen && kitchenSeen && hits.length > 0) }, { threshold: 0.05 }).observe(wrap)
@@ -517,32 +563,46 @@ $('#peek').addEventListener('click', () => { wrap.scrollIntoView({ behavior: red
 
 // ---------- recipe sheet ----------
 let lastFocus = null
+// Amounts and method as the card prints them. The card's PDF lost some
+// fractions to stray letters ("V tsp"); those show as "?" with a note, never a guess.
+const GLYPH = /(^|\s)([A-Z])(?=\s(?:tsp|Tbsp|cups?|oz|lb|inch|in\.?)\b)/g
+const unclear = (t) => GLYPH.test(t)
+const mendAmount = (t) => esc(t).replace(GLYPH, '$1<abbr title="amount unclear on the card">?</abbr>')
 function openSheet(slug) {
   const r = BY_SLUG[slug]
   if (!r) return
   const hit = hits.find((h) => h.r.slug === slug)
+  const haveSet = new Set(hit ? hit.have.map((l) => l.n) : [])
   const need = hit ? hit.need : r.lines
-  const have = hit ? hit.have : []
   const buyText = need.map((l) => l.n).join('\n')
-  $('#sh-body').innerHTML = `<p style="margin-top:8px">${hit ? `No. ${String(hits.indexOf(hit) + 1).padStart(2, '0')} on your rail` : 'Not on your rail yet'} · serves ${r.serves}</p>
+  let lost = false
+  const lines = r.lines.map((l) => {
+    const has = haveSet.has(l.n)
+    GLYPH.lastIndex = 0
+    if (l.q && unclear(l.q)) lost = true
+    GLYPH.lastIndex = 0
+    return `<li class="${has ? 'have' : 'need'}"><i>${has ? '✓' : '□'}</i><span class="q">${l.q ? mendAmount(l.q) : ''}</span><span>${has ? esc(l.n) : `<mark>${esc(l.n)}</mark>`}</span></li>`
+  }).join('')
+  const steps = r.steps.map((st) => { GLYPH.lastIndex = 0; if (unclear(st)) lost = true; GLYPH.lastIndex = 0; return `<li>${mendAmount(st)}</li>` }).join('')
+  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No. ${no2(hits.indexOf(hit))} on your rail` : 'Not on your rail yet'}</span><span>Serves ${r.serves}</span></div>
 <h2 id="sh-title">${esc(title(r.name))}</h2>
-<h3>${need.length ? `To buy (${need.length})` : 'To buy'}</h3>
-<ul>${need.length ? need.map((l) => `<li class="need"><i>□</i><span>${esc(l.n)}</span></li>`).join('') : '<li><i>✓</i><span>Nothing. You have everything on the card.</span></li>'}</ul>
-${need.length ? '<button type="button" class="copy" id="copy">Copy the list</button>' : ''}
-${have.length ? `<h3>In your kitchen (${have.length})</h3><ul>${have.map((l) => `<li><i>✓</i><span>${esc(l.n)}</span></li>`).join('')}</ul>` : ''}
+<div class="sh-buy">${need.length ? `<b>${need.length}</b> to buy: ${esc(need.map((l) => l.n).join(', '))}` : '<b>0</b> to buy. You have everything on the card.'}</div>
+${need.length ? '<button type="button" class="copy" id="copy">Copy the shopping list</button>' : ''}
+<h3>Ingredients</h3><ul class="ing">${lines}</ul>
+<h3>Method</h3><ol class="steps">${steps}</ol>
 <h3>Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</h3>
-<div class="facts"><div><b>${Math.round(r.kcal)}</b><span>kcal</span></div><div><b>${r.protein}</b><span>g protein</span></div><div><b>${r.carbs}</b><span>g carbs</span></div><div><b>${r.fat}</b><span>g fat</span></div><div><b>${r.fiber}</b><span>g fiber</span></div></div>
-<p class="src">Recipe and nutrition panel: ${esc(DATA.meta.attribution)} Method and amounts are on <a href="${esc(r.url)}" rel="noopener">the original card ↗</a></p>`
+<div class="facts"><div><b>${Math.round(r.kcal)}</b><span>kcal</span></div><div><b>${r.protein}<small>g</small></b><span>protein</span></div><div><b>${r.carbs}<small>g</small></b><span>carbs</span></div><div><b>${r.fat}<small>g</small></b><span>fat</span></div><div><b>${r.fiber}<small>g</small></b><span>fiber</span></div></div>
+<p class="src">${lost ? '“?” marks an amount the source PDF lost; check it on the original card. ' : ''}Recipe and nutrition panel: ${esc(DATA.meta.attribution)} <a href="${esc(r.url)}" rel="noopener">The original card ↗</a></p>`
   const copy = $('#copy')
   if (copy) copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(buyText); copy.textContent = 'Copied' } catch { copy.textContent = 'Select the list to copy it' }
+    try { await navigator.clipboard.writeText(buyText); copy.textContent = 'Copied' } catch { copy.textContent = 'Copying is blocked here' }
   })
   lastFocus = document.activeElement
   $('#sheet').inert = false
   $('#sheet').classList.add('on')
   $('#scrim').classList.add('on')
   $('#sheet').scrollTop = 0
-  setTimeout(() => $('#sh-close').focus(), 30)
+  setTimeout(() => $('#sheet').focus({ preventScroll: true }), 30)
   try { history.replaceState(null, '', '#r-' + slug) } catch {}
 }
 function closeSheet() {
@@ -577,8 +637,8 @@ function buildTweaks() {
   }
   $('#ranges').innerHTML = RANGES.map(([k, label, min, max, step, unit]) => `<div class="range"><label for="tw-${k}">${label}</label><input type="range" id="tw-${k}" min="${min}" max="${max}" step="${step}" value="${tweaks[k]}"><output for="tw-${k}">${tweaks[k]}${unit}</output></div>`).join('')
   const latest = VERSION.list[VERSION.list.length - 1].id
-  $('#vers').innerHTML = VERSION.list.map((v) => `<a href="${v.id === latest ? 'index.html' : v.href}"${v.id === VERSION.current ? ' aria-current="page"' : ''}><b>${v.id}</b><small>${esc(v.note)}</small><em>${v.score == null ? 'not scored' : v.score.toFixed(2)}</em></a>`).join('') +
-    '<a class="dirs" href="directions.html"><b>A·B·C</b><small>The three directions drawn before v1</small><em></em></a>'
+  $('#vers').innerHTML = VERSION.list.map((v) => `<a href="${v.id === latest ? 'index.html' : v.href}"${v.id === VERSION.current ? ' aria-current="page"' : ''}><b>${v.id}</b><small>${esc(v.note)}</small></a>`).join('') +
+    '<a class="dirs" href="directions.html"><b>A·B·C</b><small>Sketches</small></a>'
 }
 $('#tw').addEventListener('change', (e) => {
   const i = e.target
@@ -631,6 +691,8 @@ function start(saved) {
   $('#n-recipes').textContent = RECIPES.length
   $('#n-recipes-2').textContent = RECIPES.length
   update(true)
+  const lightUp = () => $('#top').classList.add('lit')
+  if (reduced()) lightUp(); else setTimeout(lightUp, 700 + Math.min(hits.length, 7) * 110)
   routeHash()
   let rw = window.innerWidth
   window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false) } placeLamps() })
