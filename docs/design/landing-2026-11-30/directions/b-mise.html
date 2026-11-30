@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction B · Mise en place</title>
+<!--FONTS:schibsted,worksans-->
+<style>
+:root{--marble:#f3f1ec;--ink:#14110f;--tomato:#e2412a;--line:#d9d4ca}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--marble);color:var(--ink);font:17px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+.counter{position:relative;min-height:100svh;overflow:hidden}
+.counter>svg.veins{position:absolute;inset:0;width:100%;height:100%}
+header{position:relative;display:flex;justify-content:space-between;padding:24px max(5vw,16px);font-weight:600}
+.mark{font-weight:900;font-size:26px;letter-spacing:-.04em}
+nav{display:flex;gap:26px;font-size:15px}
+.copy{position:relative;padding:3vh max(5vw,16px) 0;max-width:620px}
+h1{font-weight:900;font-size:clamp(54px,6.6vw,112px);line-height:.9;letter-spacing:-.05em;margin:0 0 20px}
+.copy p{font-size:20px;max-width:32ch;margin:0}
+.input{margin-top:28px;display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--ink);padding:10px 0;font-size:22px;font-weight:600;max-width:420px}
+.input span{opacity:.4}
+.board{position:absolute;right:-4vw;top:10vh;width:min(62vw,980px);aspect-ratio:1}
+.card{position:absolute;left:max(5vw,16px);bottom:7vh;width:340px;background:#fff;padding:22px 24px;box-shadow:0 30px 60px -30px rgba(20,17,15,.45);border-radius:4px}
+.card small{font-weight:700;color:var(--tomato);font-size:14px}
+.card h2{font-size:30px;line-height:1;letter-spacing:-.03em;margin:6px 0 10px;font-weight:800}
+.card p{margin:0;font-size:15px}
+@media (max-width:760px){nav{display:none}.board{position:relative;right:auto;top:auto;width:120vw;margin:10px -10vw 0}.card{position:relative;left:auto;bottom:auto;margin:-40px 16px 30px;width:auto}h1{font-size:15vw}}
+</style>
+</head>
+<body>
+<div class="counter">
+<svg class="veins" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100"><path d="M-5 30 C 20 25, 30 45, 55 40 S 90 20, 110 35" stroke="#e2ddd2" stroke-width=".4" fill="none"/><path d="M-5 80 C 25 70, 40 90, 70 75 S 95 85, 110 70" stroke="#e7e2d8" stroke-width=".3" fill="none"/></svg>
+<header><span class="mark">cooker</span><nav><span>How it ranks</span><span>Nutrition</span><span>Sources</span></nav></header>
+<div class="copy">
+  <h1>Set out what you have.</h1>
+  <p>Cooker lays out the recipe closest to your counter, and leaves an empty bowl for each thing to buy.</p>
+  <div class="input">eggs, rice, spinach, onion, garlic, oil, soy sauce, salt <span>|</span></div>
+</div>
+<svg class="board" viewBox="0 0 1000 1000" aria-hidden="true">
+  <defs>
+    <radialGradient id="bowl" cx=".45" cy=".4"><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#e9e5dd"/></radialGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="10" dy="16" stdDeviation="12" flood-color="#14110f" flood-opacity=".18"/></filter>
+    <g id="egg"><ellipse rx="34" ry="44" fill="#f7efe3"/><ellipse rx="34" ry="44" fill="none" stroke="#e8dccb" stroke-width="3"/></g>
+    <g id="grain"><ellipse rx="3.4" ry="8" fill="#fffdf8" stroke="#ece6da" stroke-width="1"/></g>
+    <g id="leaf"><path d="M0 -38 C 26 -20, 26 20, 0 40 C -26 20, -26 -20, 0 -38Z" fill="#3f7d3a"/><path d="M0 -34 L0 36" stroke="#6aa25e" stroke-width="3"/></g>
+  </defs>
+  <!-- rice -->
+  <g transform="translate(330 300)" filter="url(#sh)"><circle r="150" fill="url(#bowl)"/></g>
+  <g transform="translate(330 300)"><circle r="118" fill="#fbf8f1"/><g id="rice"></g></g>
+  <!-- eggs -->
+  <g transform="translate(640 250)" filter="url(#sh)"><circle r="120" fill="url(#bowl)"/></g>
+  <g transform="translate(640 250)"><use href="#egg" x="-38" y="-20" transform="rotate(-20)"/><use href="#egg" x="40" y="10" transform="rotate(15)"/><use href="#egg" x="-10" y="50"/></g>
+  <!-- spinach -->
+  <g transform="translate(820 520)" filter="url(#sh)"><circle r="130" fill="url(#bowl)"/></g>
+  <g transform="translate(820 520)"><use href="#leaf" transform="rotate(20) translate(-30 -10)"/><use href="#leaf" transform="rotate(-40) translate(40 10)"/><use href="#leaf" transform="rotate(100) translate(10 -40)"/><use href="#leaf" transform="rotate(160) translate(-20 30)"/><use href="#leaf" transform="rotate(60) translate(50 40)"/></g>
+  <!-- onion -->
+  <g transform="translate(560 560)" filter="url(#sh)"><circle r="95" fill="url(#bowl)"/></g>
+  <g transform="translate(560 560)"><circle r="62" fill="#b2527a"/><circle r="50" fill="none" stroke="#e8c3d4" stroke-width="5"/><circle r="36" fill="none" stroke="#e8c3d4" stroke-width="5"/><circle r="22" fill="none" stroke="#e8c3d4" stroke-width="5"/></g>
+  <!-- soy -->
+  <g transform="translate(380 620)" filter="url(#sh)"><circle r="62" fill="url(#bowl)"/></g>
+  <g transform="translate(380 620)"><circle r="44" fill="#3b1d10"/><ellipse cx="-12" cy="-14" rx="14" ry="6" fill="#7b4a33" opacity=".7"/></g>
+  <!-- oil -->
+  <g transform="translate(720 760)" filter="url(#sh)"><circle r="58" fill="url(#bowl)"/></g>
+  <g transform="translate(720 760)"><circle r="42" fill="#e4b23a"/><circle cx="-10" cy="-12" r="10" fill="#f6d77c"/></g>
+  <!-- garlic + salt -->
+  <g transform="translate(250 520)" filter="url(#sh)"><circle r="56" fill="url(#bowl)"/></g>
+  <g transform="translate(250 520)"><path d="M-22 10 C -30 -20, -5 -36, 0 -38 C 5 -36, 30 -20, 22 10 C 14 30, -14 30, -22 10Z" fill="#f4ecdc" stroke="#ddd0b8" stroke-width="3"/></g>
+  <!-- missing: turkey ham -->
+  <g transform="translate(520 840)"><circle r="96" fill="none" stroke="#e2412a" stroke-width="4" stroke-dasharray="10 12"/><text text-anchor="middle" y="-4" font-family="Schibsted Grotesk" font-weight="800" font-size="30" fill="#e2412a">turkey ham</text><text text-anchor="middle" y="32" font-family="Schibsted Grotesk" font-weight="600" font-size="22" fill="#e2412a">to buy</text></g>
+</svg>
+<div class="card"><small>Closest · 1 to buy</small><h2>Stir-fried green rice, eggs and ham</h2><p>Serves 6 · 238 kcal a serving, as printed on the USDA card.</p></div>
+</div>
+<script>
+{let s=7,g='';const rnd=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<170;i++){const a=rnd()*Math.PI*2,r=Math.sqrt(rnd())*104;g+=`<use href="#grain" x="${(Math.cos(a)*r).toFixed(1)}" y="${(Math.sin(a)*r).toFixed(1)}" transform="rotate(${(rnd()*180).toFixed(0)} ${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)})"/>`}document.getElementById('rice').innerHTML=g}
+</script>
+</body>
+</html>

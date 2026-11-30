@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction A · The Pass</title>
+<!--FONTS:anton,worksans,spacemono,spacemonob,marker-->
+<style>
+:root{--heat:#ff7a1f;--ink:#050f16;--paper:#fbfaf6;--tape:#efe3c2;--steel:#c9ced3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--heat);color:var(--ink);font:17px/1.5 'Work Sans',system-ui,sans-serif;overflow-x:clip}
+.wall{position:relative;min-height:100svh;background:
+  linear-gradient(90deg,rgba(5,15,22,.09) 1px,transparent 1px) 0 0/72px 72px,
+  linear-gradient(rgba(5,15,22,.09) 1px,transparent 1px) 0 0/72px 72px,
+  radial-gradient(ellipse 60% 55% at 72% 12%,#ffb070 0%,transparent 70%),var(--heat)}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:22px max(5vw,16px)}
+.mark{font:400 30px/1 Anton,sans-serif;letter-spacing:.01em}
+nav{display:flex;gap:28px;font-size:15px}
+nav a{color:var(--ink);text-decoration:none}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4vw;padding:2vh max(5vw,16px) 6vh}
+h1{font:400 clamp(64px,8.6vw,150px)/.86 Anton,sans-serif;margin:2vh 0 24px;letter-spacing:-.005em;text-transform:uppercase}
+.lead{font-size:20px;max-width:30ch;margin:0 0 36px}
+.tapes{display:flex;flex-wrap:wrap;gap:14px 10px;max-width:520px}
+.tape{font:400 21px/1 'Permanent Marker',cursive;padding:11px 18px 9px;background:var(--tape);color:#1b1b1b;opacity:.95;
+  clip-path:polygon(0 8%,3% 0,6% 9%,9% 1%,91% 0,94% 8%,97% 0,100% 9%,100% 92%,97% 100%,94% 91%,91% 99%,9% 100%,6% 92%,3% 100%,0 91%);
+  box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.tape:nth-child(3n){transform:rotate(-2deg)}.tape:nth-child(3n+1){transform:rotate(1.5deg)}.tape:nth-child(4n){transform:rotate(-.6deg)}
+.tape.new{background:transparent;outline:2px dashed rgba(5,15,22,.45);clip-path:none;color:rgba(5,15,22,.6)}
+.rail{position:relative;height:30px;margin-top:3vh;border-radius:6px;background:linear-gradient(#f4f6f8,#a9b0b7 45%,#e7eaed 55%,#8d949b);box-shadow:0 6px 10px rgba(80,30,0,.25)}
+.tickets{display:flex;gap:18px;align-items:flex-start;margin-top:-14px;padding-left:20px}
+.t{position:relative;flex:none;width:300px;background:var(--paper);padding:26px 22px 30px;font:400 14px/1.55 'Space Mono',monospace;
+  box-shadow:0 18px 30px -12px rgba(80,30,0,.45);transform-origin:50% -10px;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))}
+.t::before{content:'';position:absolute;left:50%;top:-4px;width:34px;height:20px;margin-left:-17px;border-radius:0 0 8px 8px;background:linear-gradient(#e8ecef,#8d949b)}
+.t .no{display:flex;justify-content:space-between;font-weight:700;border-bottom:2px dashed #050f16;padding-bottom:8px;margin-bottom:12px}
+.t h2{font:400 32px/.95 Anton,sans-serif;text-transform:uppercase;margin:0 0 14px}
+.t ul{list-style:none;margin:0;padding:0}
+.t li{display:flex;gap:10px}
+.t li.need{font-weight:700;background:var(--heat);margin:4px -8px;padding:2px 8px}
+.t .foot{margin-top:14px;padding-top:10px;border-top:2px dashed #050f16;display:flex;justify-content:space-between;font-weight:700}
+.t:nth-child(2){transform:rotate(1.2deg);width:250px;opacity:.97}
+.t:nth-child(3){transform:rotate(-.8deg);width:230px}
+.t:nth-child(4){transform:rotate(.6deg);width:210px}
+.small h2{font-size:24px}
+.note{margin-top:26px;font-size:14px;opacity:.8}
+@media (max-width:760px){
+  nav{display:none}
+  .grid{grid-template-columns:1fr;padding-top:0}
+  h1{font-size:clamp(56px,17vw,84px);margin-top:8px}
+  .lead{font-size:18px;margin-bottom:22px}
+  .right{order:-1;overflow:hidden;margin:0 calc(-1*max(5vw,16px));padding:0 max(5vw,16px)}
+  .left{order:0}
+  .grid>.right{order:2}.grid>.left{order:1}
+  .t{width:270px}
+}
+</style>
+</head>
+<body>
+<div class="wall">
+<header><span class="mark">COOKER</span><nav><a href="#">How it ranks</a><a href="#">Nutrition</a><a href="#">Sources</a></nav></header>
+<div class="grid">
+  <div class="left">
+    <h1>Cook from what you have.</h1>
+    <p class="lead">Stick up what's in your kitchen. Tickets come in closest first: fewest things to buy.</p>
+    <div class="tapes">
+      <span class="tape">EGGS</span><span class="tape">RICE</span><span class="tape">SPINACH</span><span class="tape">ONION</span>
+      <span class="tape">GARLIC</span><span class="tape">OIL</span><span class="tape">SOY SAUCE</span><span class="tape">SALT</span>
+      <span class="tape new">+ WRITE ONE</span>
+    </div>
+    <p class="note">Example cupboard. Change anything.</p>
+  </div>
+  <div class="right">
+    <div class="rail"></div>
+    <div class="tickets">
+      <article class="t"><div class="no"><span>#01</span><span>1 TO BUY</span></div><h2>Stir-fried green rice, eggs and ham</h2>
+        <ul><li>✓ brown rice</li><li>✓ spinach and eggs</li><li>✓ green onions</li><li>✓ soy sauce</li><li>✓ sesame oil</li><li>✓ vegetable oil</li><li>✓ salt</li><li class="need">□ turkey ham</li></ul>
+        <div class="foot"><span>SERVES 6</span><span>238 KCAL</span></div></article>
+      <article class="t small"><div class="no"><span>#02</span><span>3 TO BUY</span></div><h2>Bok choy wrappers</h2>
+        <ul><li>✓ brown rice</li><li>✓ soy sauce</li><li class="need">□ bok choy</li><li class="need">□ pineapple</li><li class="need">□ chicken strips</li></ul></article>
+      <article class="t small"><div class="no"><span>#03</span><span>4 TO BUY</span></div><h2>Tasty tots</h2>
+        <ul><li>✓ green onions</li><li>✓ vegetable oil</li><li>✓ salt</li><li class="need">□ sweet potatoes</li><li class="need">□ chickpeas</li></ul></article>
+      <article class="t small"><div class="no"><span>#04</span><span>6 TO BUY</span></div><h2>Lentils of the southwest</h2>
+        <ul><li>✓ onions</li><li>✓ garlic</li><li class="need">□ lentils</li><li class="need">□ cumin</li></ul></article>
+    </div>
+  </div>
+</div>
+</div>
+</body>
+</html>

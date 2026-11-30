@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cooker directions</title>
+<!--FONTS:anton,worksans-->
+<style>
+:root{color-scheme:dark;--ink:#050f16;--paper:#f5efe6;--soft:#c9bfb2;--heat:#ff7a1f;--line:rgba(245,239,230,.16)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ink);color:var(--paper);font:400 17px/1.55 'Work Sans',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,72px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(48px,7vw,96px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--heat);font-weight:600;text-underline-offset:4px}
+h1{font:400 clamp(48px,7vw,104px)/.88 Anton,sans-serif;text-transform:uppercase;margin:18px 0 18px}
+.intro{font-size:clamp(18px,1.2vw + 8px,22px);max-width:52ch;color:var(--soft);margin:0 0 clamp(32px,5vw,64px)}
+.dir{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,48px);padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line);align-items:start}
+.shots{display:grid;grid-template-columns:minmax(0,1fr) 22%;gap:12px;align-items:start}
+.shots img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 20px 40px -20px rgba(0,0,0,.8)}
+.tag{display:flex;align-items:baseline;gap:14px;margin-bottom:10px}
+.tag b{font:400 44px/1 Anton,sans-serif;color:var(--heat)}
+.tag h2{font:400 34px/1 Anton,sans-serif;text-transform:uppercase;margin:0}
+.dir p{margin:0 0 14px;max-width:46ch}
+.verdict{color:var(--soft)}
+.verdict strong{color:var(--paper)}
+.chosen{display:inline-block;margin-left:6px;padding:4px 10px 3px;background:var(--heat);color:var(--ink);font:700 12px/1 'Work Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;vertical-align:4px}
+.open{display:inline-flex;align-items:center;min-height:44px;color:var(--paper);font-weight:600;text-underline-offset:4px}
+@media (max-width:820px){.dir{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="index.html">← Back to the page</a>
+  <h1>Three directions</h1>
+  <p class="intro">Before building, three different ideas were drawn as rough first screens with the same real example kitchen. The Pass went on to become the page.</p>
+
+  <section class="dir">
+    <div class="shots"><img src="img/a-pass.webp" width="960" height="600" alt="Direction A on a laptop: orange wall, the headline, masking-tape labels, and paper tickets on a chrome rail"><img src="img/a-pass-phone.webp" width="300" height="649" alt="Direction A on a phone"></div>
+    <div>
+      <div class="tag"><b>A</b><h2>The Pass <span class="chosen">Chosen</span></h2></div>
+      <p>A working kitchen's pass. Recipes are paper tickets on a rail, closest first, with what's missing marked on each one. Your kitchen is masking-tape labels. Cooker's orange is the wall.</p>
+      <p class="verdict"><strong>Why it won:</strong> the object is the product, it is Cooker's own colours and type, it works for any recipe because it's text on paper, and the tickets can swing when they move.</p>
+      <a class="open" href="a-pass.html">Open the rough first screen</a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <div class="shots"><img src="img/b-mise.webp" width="960" height="600" alt="Direction B: a marble counter seen from above with bowls of rice, eggs, onion and spinach, and a dashed empty bowl for turkey ham"><img src="img/b-mise-phone.webp" width="300" height="649" alt="Direction B on a phone"></div>
+    <div>
+      <div class="tag"><b>B</b><h2>Mise en place</h2></div>
+      <p>The counter from above: what you have sits in bowls, and each thing to buy is an empty dashed bowl next to the closest recipe.</p>
+      <p class="verdict"><strong>Why not:</strong> every ingredient needs its own drawing (the 30 recipes name 153), and a row of bowls can't be read like a list.</p>
+      <a class="open" href="b-mise.html">Open the rough first screen</a>
+    </div>
+  </section>
+
+  <section class="dir">
+    <div class="shots"><img src="img/c-book.webp" width="960" height="600" alt="Direction C: a green page with an open cookbook, the kitchen written on the left page and the closest recipe on the right"><img src="img/c-book-phone.webp" width="300" height="649" alt="Direction C on a phone"></div>
+    <div>
+      <div class="tag"><b>C</b><h2>The book falls open</h2></div>
+      <p>The earlier Larder look, pushed further: a cookbook that opens at the recipe you're closest to, with thumb tabs for the rest.</p>
+      <p class="verdict"><strong>Why not:</strong> six earlier rounds of this look stalled at 7.7, and cream paper with a serif and a green accent is the most common machine-made look right now.</p>
+      <a class="open" href="c-book.html">Open the rough first screen</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

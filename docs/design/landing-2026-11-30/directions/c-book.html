@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Direction C · The book falls open</title>
+<!--FONTS:fraunces,frauncesi,worksans-->
+<style>
+:root{--paper:#efe6d4;--page:#f8f2e6;--green:#173a28;--tomato:#c8402a;--ink:#1d1a16}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--green);color:var(--ink);font:17px/1.5 'Fraunces',Georgia,serif;overflow-x:clip}
+header{display:flex;justify-content:space-between;padding:22px max(5vw,16px);color:var(--paper);font-style:italic}
+.mark{font-style:normal;font-weight:700;font-size:26px}
+.stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:3vw;align-items:center;padding:2vh max(5vw,16px) 8vh;color:var(--paper)}
+h1{font-weight:400;font-size:clamp(52px,6vw,104px);line-height:.92;margin:0 0 20px;font-variation-settings:'SOFT' 100,'WONK' 1;letter-spacing:-.02em}
+.stage p{font-size:20px;max-width:28ch}
+.book{position:relative;perspective:1800px;height:560px}
+.spread{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;transform:rotateX(14deg);transform-style:preserve-3d;filter:drop-shadow(0 40px 40px rgba(0,0,0,.45))}
+.pg{background:var(--page);color:var(--ink);padding:46px 44px;position:relative}
+.pg.l{border-radius:6px 0 0 6px;background:linear-gradient(90deg,var(--page) 85%,#e4d8c0)}
+.pg.r{border-radius:0 6px 6px 0;background:linear-gradient(90deg,#e4d8c0,var(--page) 12%)}
+.pg h3{font-style:italic;font-weight:400;font-size:20px;margin:0 0 18px;color:var(--tomato)}
+.list{list-style:none;padding:0;margin:0;font-size:24px;line-height:1.55;font-style:italic}
+.list li::before{content:'✓';color:var(--tomato);margin-right:12px;font-style:normal}
+.pg.r h2{font-weight:500;font-size:40px;line-height:1;margin:0 0 18px;font-variation-settings:'SOFT' 50}
+.pg.r .meta{font-size:15px;font-style:italic;margin-bottom:16px}
+.need{color:var(--tomato);font-style:italic;font-size:22px;border-top:1px solid #cdbfa3;padding-top:12px;margin-top:12px}
+.tabs{position:absolute;right:-28px;top:40px;display:flex;flex-direction:column;gap:6px}
+.tabs span{display:block;width:120px;padding:8px 12px;background:#e9dcc3;border-radius:0 6px 6px 0;font-size:13px;font-style:italic;transform:translateX(70px)}
+.tabs span:first-child{background:var(--tomato);color:#fff}
+@media (max-width:760px){header span:last-child{display:none}.stage{grid-template-columns:1fr}.book{height:460px}.spread{grid-template-columns:1fr}.pg.l{display:none}.pg.r{border-radius:6px}.tabs{right:-10px}.tabs span{width:90px;transform:translateX(56px)}}
+</style>
+</head>
+<body>
+<header><span class="mark">Cooker</span><span>How it ranks · Nutrition · Sources</span></header>
+<section class="stage">
+  <div><h1>The book opens where your cupboard points.</h1><p>Write down what you have. Cooker turns to the recipe you're closest to making.</p></div>
+  <div class="book"><div class="spread">
+    <div class="pg l"><h3>In the cupboard</h3><ul class="list"><li>eggs</li><li>rice</li><li>spinach</li><li>onion</li><li>garlic</li><li>oil</li><li>soy sauce</li><li>salt</li></ul></div>
+    <div class="pg r"><h3>Page 1 of 30 · closest</h3><h2>Stir-fried green rice, eggs and ham</h2><div class="meta">Serves 6 · 238 kcal a serving</div>
+      <div>brown rice, spinach and eggs, green onions, soy sauce, sesame oil, vegetable oil, salt</div>
+      <div class="need">still to buy: turkey ham</div>
+      <div class="tabs"><span>1 to buy</span><span>3 to buy</span><span>4 to buy</span><span>6 to buy</span></div></div>
+  </div></div>
+</section>
+</body>
+</html>
