@@ -247,7 +247,7 @@ function renderRail(first) {
       if (!prevNeed.has(li.querySelector('span').textContent)) { li.style.setProperty('--hl', 0); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--hl', 1))) }
     }
     t.h = el.offsetHeight
-    maxH = Math.max(maxH, t.h)
+    if (i < 4) maxH = Math.max(maxH, t.h)
     if (rm) { t.x = t.tx = nx; t.m = null; t.y = t.ty = 0; t.th = t.w = 0; t.no = i; el.style.transform = `translate3d(${nx}px,0,0)` }
     else if (moving) {
       // A ticket moving up the ranks is lifted and carried over the others;
@@ -308,6 +308,7 @@ function hintText() {
   if (unmatched.length) {
     const w = unmatched[0]
     const c = closeWord(w.toLowerCase())
+    if (c && pantry.some((p) => p.toLowerCase() === c)) return { html: `${esc(c)} is already up, so “${esc(w)}” isn't needed. <button type="button" data-drop="${esc(w)}">Take it down</button>` }
     return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in this preview uses “${w}” yet.`
   }
   return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : 'Tap a label to take it down. Tab finishes a word. Tap a □ line on a ticket if you have it.'
@@ -318,13 +319,13 @@ function hintText() {
 function stubHTML(h, i, small) {
   const cells = h.have.map(() => '<i class="h"></i>').join('') + h.need.map(() => '<i class="n"></i>').join('')
   const tb = h.toBuy === 0 ? 'ready' : `${h.toBuy} to buy`
-  return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ''}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
+  return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ' mini'}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
 <span class="sno">No. ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
 }
 function renderTally() {
-  const rows = hits.slice(0, 8)
+  const rows = hits
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-  const per = window.innerWidth < 640 ? 2 : window.innerWidth < 1000 ? 3 : 4
+  const per = window.innerWidth < 640 ? 3 : window.innerWidth < 1000 ? 5 : 7
   let html = ''
   for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
   $('#tally').innerHTML = html
@@ -334,17 +335,18 @@ function renderTally() {
 function renderClose() {
   const box = $('#close-tix')
   if (!box) return
-  box.innerHTML = hits.slice(0, 3).map((h, i) => stubHTML(h, i, true)).join('')
+  const order = [1, 0, 2].filter((i) => hits[i])
+  box.innerHTML = order.map((i) => stubHTML(hits[i], i, true)).join('')
   // one lamp still on over your No. 01 after service
   const hang = box.parentElement
   let lamp = hang.querySelector('.close-lamp')
   if (!lamp) { lamp = document.createElement('div'); lamp.className = 'close-lamp'; lamp.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="c-$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#c-$1)'); hang.prepend(lamp) }
-  const first = box.querySelector('.stub')
+  const first = box.querySelector('.stub.lead1')
   lamp.hidden = !first
   if (first) {
     const x = first.offsetLeft + first.offsetWidth / 2
-    lamp.style.left = x + 'px'
     lamp.style.top = 138 - 194 * 0.8 - 14 + 'px'
+    lamp.style.left = box.offsetLeft + x + 'px'
     hang.closest('.close').style.setProperty('--cl-x', x + hang.offsetLeft + 'px')
   }
 }
@@ -457,6 +459,8 @@ $('#staples').addEventListener('click', (e) => {
   if (t) addItems(t.dataset.add)
 })
 $('#hint').addEventListener('click', (e) => {
+  const d = e.target.closest('[data-drop]')
+  if (d) { removeItem(d.dataset.drop, [...document.querySelectorAll('#labels .tape')].find((t) => t.dataset.item === d.dataset.drop)); return }
   const b = e.target.closest('[data-swap]')
   if (!b) return
   pantry = pantry.map((p) => (p === b.dataset.swap ? b.dataset.to : p))
@@ -612,7 +616,7 @@ function openSheet(slug) {
     return `<li class="${has ? 'have' : 'need'}"><i>${has ? '✓' : '□'}</i><span class="q">${l.q ? mendAmount(l.q) : ''}</span><span>${has ? esc(l.n) : `<mark>${esc(l.n)}</mark>`}</span></li>`
   }).join('')
   const steps = r.steps.map((st) => { GLYPH.lastIndex = 0; if (unclear(st)) lost = true; GLYPH.lastIndex = 0; return `<li>${mendAmount(st)}</li>` }).join('')
-  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No. ${no2(hits.indexOf(hit))} on your rail` : 'Not on your rail yet'}</span><span>Serves ${r.serves}</span></div>
+  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No. ${no2(hits.indexOf(hit))} · off the rail` : 'Not on your rail yet'}</span><span>Serves ${r.serves}</span></div>
 <h2 id="sh-title">${esc(title(r.name))}</h2>
 <div class="sh-buy">${need.length ? `<b>${need.length}</b> to buy: ${esc(need.map((l) => l.n).join(', '))}` : '<b>0</b> to buy. You have everything on the card.'}</div>
 ${need.length ? '<button type="button" class="copy" id="copy">Copy the shopping list</button>' : ''}

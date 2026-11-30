@@ -48,20 +48,22 @@
 
 <section class="ranking band wrap" id="ranking" aria-labelledby="rk-h">
   <div class="inner">
-    <div class="sec-head stack"><h2 id="rk-h">Closest first.</h2><p>Every recipe that uses something in your kitchen goes on the rail. The one with the fewest things to buy comes first.</p></div>
+    <span class="clock" aria-hidden="true">Service · 18:30</span>
+    <div class="sec-head stack"><h2 id="rk-h">The whole rail.</h2><p>Every recipe that uses something in your kitchen goes on the rail. The one with the fewest things to buy comes first.</p></div>
     <p class="now" id="now" aria-live="off"></p>
     <div class="stubs" id="tally"></div>
     <div class="legend" aria-hidden="true"><span><i class="h"></i>in your kitchen</span><span><i class="n"></i>to buy</span><span>One square for each ingredient on the card</span></div>
-    <ol class="rules">
-      <li><b>Fewest to buy</b>The recipe you can finish with the shortest shopping list goes first.</li>
-      <li><b>Then most of yours</b>On a tie, the one that uses more of what you already have.</li>
-      <li><b>Then A to Z</b>Still tied, it's alphabetical. There's no other scoring.</li>
+    <ol class="rules" aria-label="How the rail is ordered">
+      <li><b>1. Fewest to buy</b>The recipe you can finish with the shortest shopping list goes first.</li>
+      <li><b>2. Then most of yours</b>On a tie, the one that uses more of what you already have.</li>
+      <li><b>3. Then A to Z</b>Still tied, it's alphabetical. There's no other scoring.</li>
     </ol>
   </div>
 </section>
 
 <section class="sources band wrap" id="sources" aria-labelledby="so-h">
   <div class="inner">
+    <span class="clock" aria-hidden="true">Delivery · 19:45</span>
     <div class="sec-head stack"><h2 id="so-h">Recipes with a paper trail.</h2><p>Cooker uses public-domain and openly licensed collections, and every recipe says where it came from.</p></div>
     <div class="docket">
       <div class="paper-wrap"><div class="mini-rail" aria-hidden="true"></div><div class="paper">
@@ -85,6 +87,7 @@
 
 <section class="measured band wrap on-ink" id="nutrition" aria-labelledby="nu-h">
   <div class="inner">
+    <span class="clock" aria-hidden="true">Service · 21:10</span>
     <div class="sec-head"><h2 id="nu-h">Only numbers someone measured.</h2><p>Nutrition comes from the recipe card or from sourced ingredient data. Cooker never fills a gap with a guess.</p></div>
     <div class="panel-wrap">
       <div class="label-wrap">
@@ -105,6 +108,7 @@
 <section class="close wrap" aria-labelledby="cl-h">
   <div class="inner close-hang" aria-hidden="true"><div class="close-rail"></div><div class="close-tix" id="close-tix"></div></div>
   <div class="inner close-in">
+    <span class="clock" aria-hidden="true">Last orders · 23:40</span>
     <h2 id="cl-h">What's in your kitchen?</h2>
     <form class="close-form" id="close-form" autocomplete="off">
       <label class="vh" for="close-add">Something you have</label>
@@ -112,6 +116,7 @@
       <button class="tape-btn" type="submit">Put it up</button>
     </form>
     <p class="promise"><span>No account</span><span>No tracking</span><span>No invented numbers</span></p>
+    <p class="preview-note">Cooker is in preview. This page runs its real ranking on the 30 USDA recipes it ships with.</p>
   </div>
 </section>
 </main>

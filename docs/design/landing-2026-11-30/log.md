@@ -172,3 +172,28 @@ Fixed for v4:
   the header's `.top` rule (renamed `lead1`); kcal printed as "a serving"
   with the card's own size beside it; label strip no longer clipped at 768;
   both "to buy" lines of ticket 1 in the phone's first screen.
+
+### Round 4 — v4: 7.15
+
+Design 7 · Usability 6.5 · Creativity 8 · Content 8. A different critic and a
+lower score (critics vary by about ±0.7), but it found a real regression: the
+phone page scrolled sideways by 21 px (the short rails above the docket and
+the nutrition label overhung the viewport; `overflow-x: clip` on `body` alone
+doesn't stop the document scrolling). Most wrong note: a dead band and a hard
+colour seam under the hero, then template blocks on a gradient.
+
+Fixed for v5:
+- `html` clips horizontally; the short rails sit inside the content box on
+  phones. Document width now equals the viewport at 390.
+- Grain and wall run behind the whole page as one element; the hero no
+  longer has its own height, so no band or seam under it.
+- Section clock tags (18:30 → 23:40) make "service running late" legible.
+- "The whole rail": every recipe on the rail as a small stub, seven to a rail
+  (five, then three, narrower); the ordering rules are masking-tape notes.
+- Last orders: the close is centred, No. 01 in the middle under the one lamp,
+  footer on the same night wall, an honest line that Cooker is in preview.
+- Phone: every label visible (wrapped, smaller tape), a whole lamp with a
+  short cord, the lead below the rail.
+- After READY the lamp stays visibly hotter; the recipe sheet has a torn
+  ticket edge and a printed header; the typo hint knows when the suggestion
+  is already up and offers to take the misspelling down.
