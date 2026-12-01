@@ -160,7 +160,7 @@ function ticketHTML(hit, i, no) {
   const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
   return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
 <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal a serving</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open" data-open="${r.slug}">Open the recipe <span aria-hidden="true">→</span></button></div></div>`
+<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal a serving</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
 }
 function emptyTicketHTML(kind) {
   const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
@@ -334,11 +334,14 @@ function stubHTML(h, i, small) {
 <span class="sno">No ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
 }
 function renderTally() {
-  const rows = hits
+  const phone = window.innerWidth <= 520
+  const showAll = $('#tally').dataset.all === '1'
+  const rows = phone && !showAll ? hits.slice(0, 12) : hits
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-  const per = window.innerWidth <= 520 ? 4 : window.innerWidth < 1000 ? 5 : 7
+  const per = phone ? 2 : window.innerWidth < 1000 ? 5 : 7
   let html = ''
   for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
+  if (phone && hits.length > 12) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? 'Show the top twelve' : `${hits.length - 12} more down the rail`}</button>`
   $('#tally').innerHTML = html
   // pin each ordering rule to the stub where it actually decides the order
   const notes = []
@@ -369,7 +372,7 @@ function renderClose() {
   // one lamp still on over your No. 01 after service
   const hang = box.parentElement
   let lamp = hang.querySelector('.close-lamp')
-  if (!lamp) { lamp = document.createElement('div'); lamp.className = 'close-lamp'; lamp.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="c-$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#c-$1)'); hang.prepend(lamp) }
+  if (!lamp) { const tr = document.createElement('div'); tr.className = 'ceiling-track set close-track'; hang.prepend(tr); lamp = document.createElement('div'); lamp.className = 'close-lamp'; lamp.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="c-$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#c-$1)'); hang.prepend(lamp) }
   const first = box.querySelector('.stub.lead1')
   lamp.hidden = !first
   if (first) {
@@ -442,7 +445,8 @@ function update(first) {
   hits = res.hits
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
-  $('#r-count').textContent = hits.length ? `${hits.length} on the rail${off ? ` · ${off} use nothing you have` : ''}` : ''
+  const ready = hits.filter((h) => h.toBuy === 0).length
+  $('#r-count').textContent = hits.length ? `${ready ? `${ready} ready · ` : ''}${hits.length} on the rail${off ? ` · ${off} left off (nothing you have)` : ''}` : ''
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -590,7 +594,7 @@ $('#track').addEventListener('click', (e) => {
   const el = e.target.closest('.ticket')
   if (el && BY_SLUG[el.dataset.slug]) openSheet(el.dataset.slug)
 })
-$('#tally').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
+$('#tally').addEventListener('click', (e) => { const m = e.target.closest('.rail-more'); if (m) { $('#tally').dataset.all = m.dataset.all; renderTally(); return } const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 $('#close-tix').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 
 // One heat lamp hangs over the closest ticket, as it would over a plate at
@@ -616,6 +620,10 @@ function hangSetLamps() {
     l.className = 'set-lamp'
     l.setAttribute('aria-hidden', 'true')
     l.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="s$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#s$1)')
+    const tr = document.createElement('div')
+    tr.className = 'ceiling-track set'
+    tr.setAttribute('aria-hidden', 'true')
+    wrapEl.prepend(tr)
     wrapEl.prepend(l)
   }
 }
@@ -644,9 +652,16 @@ function placeLamps() {
   if (!canopy) { canopy = document.createElement('div'); canopy.className = 'canopy'; box.appendChild(canopy) }
   canopy.hidden = !clear
   canopy.style.left = cx - 22 + 'px'
+  let track = box.querySelector('.ceiling-track')
+  if (!track) { track = document.createElement('div'); track.className = 'ceiling-track'; box.appendChild(track) }
   const above = narrow ? $('#kitchen').getBoundingClientRect().bottom : clear ? pass.top : $('.top').getBoundingClientRect().bottom
-  const from = Math.max(0, above - pass.top + (clear ? 0 : 10) - top)
-  lamp.style.webkitMaskImage = lamp.style.maskImage = `linear-gradient(transparent ${from}px, #000 ${from + 28}px)`
+  const trackY = above - pass.top + 14
+  track.hidden = clear
+  track.style.top = trackY + 'px'
+  track.style.left = cx - Math.min(160, pass.width / 3) + 'px'
+  track.style.width = Math.min(320, pass.width * 0.66) + 'px'
+  const from = clear ? 0 : Math.max(0, trackY - top + 4)
+  lamp.style.webkitMaskImage = lamp.style.maskImage = from ? `linear-gradient(transparent ${from}px, #000 ${from + 1}px)` : 'none'
   const cone = box.querySelector('.cone')
   const bulbY = top + 193 * sc
   cone.style.left = cx + 'px'

@@ -268,3 +268,25 @@ Fixed for v8:
   beneath. READY scrolls into view on phones. "Tab finishes a word" only
   with a fine pointer. Nav shown from 768. Opaque ticket drops. Status line:
   "2 use nothing you have". Warm scrim behind the recipe sheet.
+
+### Round 8 — v8: 7.45
+
+Design 7 · Usability 7.5 · Creativity 8 · Content 8. Most wrong note: the
+lamp broke its own physics (no cord on phones and at 768; sitting on the rail
+in the lower sections). Also: the wall read as graph paper; the phone
+overview was unreadable (9 px titles cut mid-phrase); last-orders side
+tickets grey; the payoff faded once settled.
+
+Fixed for v9:
+- Every lamp hangs on a cord from a ceiling track (or a ceiling cup when the
+  cord is clear of the header), at every width and in every section, and
+  never touches its rail.
+- Tiles get per-tile tone (a 4×4 glaze pattern) over recessed grout.
+- Phone overview: two columns, full titles (two lines max), the top twelve
+  with "16 more down the rail".
+- Last orders: side tickets are cream paper falling into shadow; the button
+  is a strip of tape.
+- The payoff stays: the status line counts "1 ready", and the READY ticket's
+  action becomes "Cook it: open the recipe".
+- Status line: "28 on the rail · 2 left off (nothing you have)" on one line;
+  arrows only from 1100 up. Notes on the phone label stay handwritten.
