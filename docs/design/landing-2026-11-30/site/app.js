@@ -292,7 +292,7 @@ function renderLabels() {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'tape' + (idle.has(item.toLowerCase()) ? ' idle' : '')
-    b.style.setProperty('--r', ((hash(item) - 0.5) * 5).toFixed(2) + 'deg')
+    b.style.setProperty('--r', ((hash(item) - 0.5) * 8).toFixed(2) + 'deg'); b.style.setProperty('--j', ((hash(item + '·') - 0.5) * 10).toFixed(1) + 'px')
     b.dataset.item = item
     b.innerHTML = `<span>${esc(item)}</span><span class="x" aria-hidden="true">×</span>`
     b.setAttribute('aria-label', `${item}, in your kitchen. Take it down.`)
@@ -301,12 +301,13 @@ function renderLabels() {
   }
   const used = pantry.length - idle.size
   const tapes = [...box.querySelectorAll('.tape')]
-  const extra = tapes.length - 5
+  const keep = window.innerWidth <= 520 ? 5 : 6
+  const extra = tapes.length - keep
   tapes.forEach((t) => t.classList.remove('extra'))
   let more = box.querySelector('.more-tape')
   if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
-  const fold = window.innerWidth <= 520 && extra > 0
-  if (fold && !$('#kitchen').classList.contains('open')) tapes.slice(5).forEach((t) => t.classList.add('extra'))
+  const fold = extra > 0
+  if (fold && !$('#kitchen').classList.contains('open')) tapes.slice(keep).forEach((t) => t.classList.add('extra'))
   more.hidden = !fold
   more.textContent = $('#kitchen').classList.contains('open') ? 'Fewer' : `+${extra} more`
   $('#k-count').textContent = `${used} ${plural(used, 'label', 'labels')}${idle.size ? ` · ${idle.size} not in any recipe` : ''}`
@@ -407,6 +408,7 @@ function renderNow() {
 
 function renderPanel() {
   const r = hits[0] ? hits[0].r : BY_SLUG['stir-fried-green-rice-eggs-and-ham-turkey-ham'] || RECIPES[0]
+  if (hits[0]) $('#panel-front').innerHTML = ticketHTML(hits[0], 0, 0)
   $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
 <div class="fact big"><span>Calories</span><span>${Math.round(r.kcal)}</span><div class="note-row n1" aria-hidden="true">straight off the card</div></div>
 <div class="fact"><span>Protein</span><b>${r.protein} g</b></div><div class="fact"><span>Carbohydrate</span><b>${r.carbs} g</b></div>
@@ -422,6 +424,8 @@ function placeSideNotes() {
   if (!wrapEl || !label) return
   wrapEl.querySelectorAll('.side-note').forEach((n) => n.remove())
   if (window.innerWidth < 861) return
+  const flip = $('#flip'), was = flip && flip.style.getPropertyValue('--turn'), lw = flip && flip.style.getPropertyValue('--lift')
+  if (flip) { flip.style.setProperty('--turn', '180deg'); flip.style.setProperty('--lift', '0px') }
   const w = wrapEl.getBoundingClientRect()
   for (const [sel, text] of [['.fact.big', 'straight off the card'], ['.gaps', 'nobody measured these, so no number'], ['.src', 'every figure keeps its source and licence']]) {
     const row = label.querySelector(sel)
@@ -435,6 +439,7 @@ function placeSideNotes() {
     n.style.left = r.right - w.left + 28 + 'px'
     wrapEl.appendChild(n)
   }
+  if (flip) { flip.style.setProperty('--turn', was); flip.style.setProperty('--lift', lw) }
 }
 function renderPeek() {
   const h = hits[0]
@@ -842,6 +847,38 @@ const Camera = (() => {
     right.style.transform = e ? `translate3d(0,${(-e * 40).toFixed(1)}px,0) scale(${(1 - e * 0.16).toFixed(4)})` : ''
     if (typeof Wall !== 'undefined') Wall.draw()
   }
+  function scenes() {
+    const H = window.innerHeight
+    const flip = $('#flip')
+    if (flip) {
+      const r = flip.getBoundingClientRect()
+      const p = reduced() ? 1 : Math.min(1, Math.max(0, (H * 0.92 - r.top) / (H * 0.5)))
+      const e = p * p * (3 - 2 * p)
+      flip.style.setProperty('--turn', (e * 180).toFixed(2) + 'deg')
+      flip.style.setProperty('--lift', (Math.sin(e * Math.PI) * 18).toFixed(1) + 'px')
+      flip.parentElement.classList.toggle('turned', e > 0.92)
+    }
+    // the service clock: 18:00 at the top of the page, each section's tag on time, 23:58 at the close
+    const marks = [[0, 18 * 60]]
+    document.querySelectorAll('main .clock').forEach((c) => { const m = c.textContent.match(/(\d\d):(\d\d)/); if (m) marks.push([c.getBoundingClientRect().top + scrollY, +m[1] * 60 + +m[2]]) })
+    const end = $('.closed-big'); if (end) marks.push([end.getBoundingClientRect().top + scrollY, 23 * 60 + 58])
+    marks.sort((a, b) => a[0] - b[0])
+    const y = scrollY + H * 0.6
+    let t = marks[0][1]
+    for (let i = 0; i < marks.length - 1; i++) { const [y0, t0] = marks[i], [y1, t1] = marks[i + 1]; if (y >= y0) t = y >= y1 ? t1 : t0 + (t1 - t0) * (y - y0) / Math.max(1, y1 - y0) }
+    t = Math.max(t, 18 * 60)
+    const hh = Math.floor(t / 60), mm = Math.floor(t % 60)
+    const sc = $('#svc-clock span'); const txt = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0')
+    if (sc.textContent !== txt) sc.textContent = txt
+    $('#svc-clock').classList.toggle('late', t >= 21 * 60)
+    $('#svc-clock').classList.toggle('shut', t >= 23 * 60 + 58)
+  }
+  // on a phone the clock rides in the sticky ticket bar instead of over the copy
+  function dock() { const c = $('#svc-clock'), pk = $('#peek'); if (window.innerWidth <= 860) { if (c.parentElement !== pk) pk.insertBefore(c, $('#peek-go')) } else if (c.parentElement === pk) document.body.appendChild(c) }
+  dock(); addEventListener('resize', dock)
+  addEventListener('scroll', () => requestAnimationFrame(scenes), { passive: true })
+  addEventListener('resize', () => requestAnimationFrame(scenes))
+  requestAnimationFrame(scenes)
   addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(frame) } }, { passive: true })
   const io = new IntersectionObserver((es) => {
     for (const e of es) {

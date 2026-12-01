@@ -25,9 +25,12 @@ void main(){
   float ed=min(min(f.x,T-f.x),min(f.y,T-f.y));
   float grout=1.-smoothstep(1.4,3.2,ed);
   // glazed face: a pillowed tile (glaze pools thicker at the centre), rounded bevel
-  vec2 q=(f-T*.5)/(T*.5);
-  vec3 n=vec3(-q*.06*(1.+tone*.6),1.);
-  float bw=12.;
+  // crazing: a fine crackle in the glaze (cell edges of a jittered grid)
+  vec2 cp=pg/23.;vec2 ci=floor(cp);float d1=9.,d2=9.;
+  for(int yy=-1;yy<=1;yy++)for(int xx=-1;xx<=1;xx++){vec2 g=vec2(float(xx),float(yy));vec2 o=vec2(h(ci+g),h(ci+g+3.7));float dd=length(g+o-fract(cp));if(dd<d1){d2=d1;d1=dd;}else if(dd<d2)d2=dd;}
+  float crack=(1.-smoothstep(.0,.045,d2-d1))*smoothstep(10.,16.,ed);
+  vec3 n=vec3(0.,0.,1.);
+  float bw=9.;
   n.x+=-pow(1.-clamp(f.x/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.x)/bw,0.,1.),2.)*.9;
   n.y+=-pow(1.-clamp(f.y/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.y)/bw,0.,1.),2.)*.9;
   n=normalize(n);
@@ -39,20 +42,21 @@ void main(){
   // text sits on paper-smooth glaze: grout and glints fade under copy
   float calm=0.;
   for(int k=0;k<8;k++){ if(k>=uNT)break; vec4 R=uT[k]; vec2 dq=abs(fr-R.xy)-R.zw; calm=max(calm,1.-smoothstep(0.,26.,max(dq.x,dq.y))); }
-  float amb=mix(.56,.13,night);
+  float amb=mix(.68,.12,night);
   vec3 base=uWall*(1.+tone*.08);
   vec3 col=base*amb*(.9+.1*n.z);
   // the glaze mirrors the ceiling: a soft bright band near each tile's top
   float refl=smoothstep(.0,.25,f.y/T)*(1.-smoothstep(.25,.6,f.y/T));
   col+=vec3(1.,.93,.85)*refl*.05*(1.-night)*n.z;
+  float glow=0.;
   for(int i=0;i<6;i++){ if(i>=uNL)break;
     vec4 L=uL[i];vec2 d=L.xy-fr;float r=L.w;float dd=dot(d,d);
-    float a=L.z*(.6*exp(-dd/(r*r))+.4/(1.+dd/(r*r)*3.));
+    float a=L.z*(.6*exp(-dd/(r*r))+.4/(1.+dd/(r*r)*3.));glow+=a;
     vec3 ld=normalize(vec3(d,150.));
     float df=max(dot(n,ld),0.);
     vec3 hv=normalize(ld+vec3(0.,0.,1.));
     float nh=max(dot(n,hv),0.);
-    float sp=(pow(nh,260.)*1.3+pow(nh,40.)*.16)*L.z*exp(-dd/(r*r*1.4));
+    float sp=(pow(nh,320.)*2.2+pow(nh,40.)*.14)*L.z*exp(-dd/(r*r*1.4));
     col+=uLC*a*df*mix(.95,1.2,night)*(base*1.25+mix(.08,.15,night))+vec3(1.,.95,.86)*sp*(1.-calm*.85);
   }
   float sh=0.;
@@ -67,6 +71,8 @@ void main(){
   }
   col*=1.-sh*mix(.34,.5,night);
   col*=1.-grout*mix(.16,.32,night)*(1.-calm*.8);
+  col*=1.-crack*.07*(1.-calm);
+  col+=crack*.05*(1.-calm)*clamp(glow*1.4,0.,1.);
   vec2 gp=floor(fr*uDpr);
   col+=(h(gp*.37+vec2(13.1,7.7))-.5)*uGrain*.018;
   gl_FragColor=vec4(col,1.);
@@ -98,6 +104,25 @@ void main(){
   const rgb = (s) => { const m = s.match(/[\d.]+/g); return m ? m.slice(0, 3).map((v) => Number(v) / 255) : [1, .48, .12] }
   const seen = (r) => r.bottom > -200 && r.top < H + 200 && r.width > 0
   let queued = false
+  // each lamp belongs to a scene; once the scene has scrolled away its lamp
+  // flickers off (and back on if you return)
+  const state = new Map()
+  const FL = [1, .15, .9, .05, .6, .3, 0]
+  function power(el, wantOn) {
+    let s = state.get(el)
+    const now = performance.now()
+    if (!s) { s = { on: wantOn, t: -1e9 }; state.set(el, s) }
+    if (s.on !== wantOn) { s.on = wantOn; s.t = now; el.classList.toggle('lamp-off', !wantOn); el.classList.remove('flick'); void el.offsetWidth; el.classList.add('flick'); const until = now + 760; const loop = () => { draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
+    const k = matchMedia('(prefers-reduced-motion: reduce)').matches ? FL.length - 1 : Math.min(FL.length - 1, Math.floor((now - s.t) / 100))
+    const v = FL[k]
+    return s.on ? 1 - v : v
+  }
+  const scene = (el) => el.closest('.paper-wrap, .label-wrap, .close-hang, .pass')
+  function wanted(el) {
+        const sc = scene(el); if (!sc) return true
+    if (sc.classList.contains('close-hang')) { const end = document.querySelector('.closed-big'); return !end || end.getBoundingClientRect().top > H * 0.62 }
+    return sc.getBoundingClientRect().bottom > H * 0.28
+  }
   function frame() {
     queued = false
     if (window.innerWidth !== W || window.innerHeight !== H) size()
@@ -106,10 +131,14 @@ void main(){
     const Ls = []
     const lamp = $('#lamps .lamp'), pass = $('#top')
     const lampOn = lamp && pass.classList.contains('lit')
-    const push = (el, k, rad) => { if (!el || Ls.length >= 6 || el.hidden) return; const r = el.getBoundingClientRect(); if (!seen(r)) return; Ls.push([r.left + r.width / 2, r.bottom + rad * 0.32, k * (tweaks.lamp / 100), rad]) }
+    const push = (el, k, rad) => { if (!el || Ls.length >= 6 || el.hidden) return; const r = el.getBoundingClientRect(); const pw = power(el, wanted(el)); if (!(r.bottom > -rad && r.top < H + 200 && r.width > 0)) return; if (pw <= 0.001) return; Ls.push([r.left + r.width / 2, r.bottom + rad * 0.32, k * pw * (tweaks.lamp / 100), rad]) }
     if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.55 : 0.78, Math.min(pass.classList.contains('ready') ? 680 : 520, W * (pass.classList.contains('ready') ? 0.55 : 0.42)))
     document.querySelectorAll('.set-lamp').forEach((l) => push(l, 0.7, 380))
     push($('.close-lamp'), 0.85, 420)
+    // the lamps warm the paper they hang under
+    const litOf = (r) => { let v = 0; for (const L of Ls) { const dx = L[0] - (r.left + r.width / 2), dy = L[1] - r.top; v = Math.max(v, L[2] * Math.exp(-(dx * dx + dy * dy) / (L[3] * L[3] * 1.1))) } return Math.min(1.2, v).toFixed(3) }
+    for (const t of tickets.values()) t.el.style.setProperty('--lit', litOf(t.el.getBoundingClientRect()))
+    document.querySelectorAll('.paper, #panel, .flip .front, .close-tix .stub, .stub-rail .stub').forEach((el) => { const r = el.getBoundingClientRect(); if (seen(r)) el.style.setProperty('--lit', litOf(r)) })
     // shadow casters: paper in view
     const Bs = []
     const add = (el, ang) => { if (Bs.length >= 14) return; const r = el.getBoundingClientRect(); if (!seen(r)) return; const st = el.closest('.stub'); if (st && st.classList.contains('drop') && parseFloat(getComputedStyle(st).opacity) < 0.6) return; Bs.push([r.left + r.width / 2, r.top + r.height / 2, el.offsetWidth / 2, el.offsetHeight / 2, ang || 0]) }
