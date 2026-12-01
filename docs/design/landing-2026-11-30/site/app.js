@@ -143,6 +143,7 @@ function tick(now) {
     t.el.style.transform = `translate3d(${t.x.toFixed(2)}px,${t.y.toFixed(2)}px,0) rotate(${t.th.toFixed(4)}rad)`
     if (t.m || (t.hold && t1 < t.hold) || Math.abs(t.ty - t.y) > 0.3 || Math.abs(t.vy) > 0.5 || Math.abs(t.th) > 0.0006 || Math.abs(t.w) > 0.002) busy = true
   }
+  if (typeof Wall !== 'undefined') Wall.draw()
   if (busy) requestAnimationFrame(tick)
   else { running = false; railPrev = null; railV = 0 }
 }
@@ -153,7 +154,7 @@ function ticketHTML(hit, i, no) {
   const r = hit.r
   const need = hit.need.map((l) => `<li class="need"><button type="button" class="got" data-got="${esc(l.n)}" aria-label="I have ${esc(l.n)}"><i>□</i><span>${esc(l.n)}</span></button></li>`)
   const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}</span></li>`)
-  const max = 10
+  const max = hit.toBuy === 0 ? 5 : 10
   let lines = [...need, ...have]
   let more = ''
   if (lines.length > max) { more = `<li class="more-lines"><i></i><span>+ ${lines.length - (max - 1)} more you have</span></li>`; lines = lines.slice(0, max - 1) }
@@ -321,7 +322,7 @@ function hintText() {
     if (c && pantry.some((p) => p.toLowerCase() === c)) return { html: `${esc(c)} is already up, so “${esc(w)}” isn't needed. <button type="button" data-drop="${esc(w)}">Take it down</button>` }
     return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in this preview uses “${w}” yet.`
   }
-  return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : (matchMedia('(pointer: fine)').matches ? 'Click a label to take it down. Tab finishes a word. Click a □ line on a ticket if you have it.' : 'Tap a label to take it down. Tap a □ line on a ticket if you have it.')
+  return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : (matchMedia('(pointer: fine)').matches && window.innerWidth > 860 ? 'Click a label to take it down. Tab finishes a word. Click a □ line on a ticket if you have it.' : 'Tap a label to take it down. Tap a □ line on a ticket if you have it.')
 }
 
 // The standings: the same rail, zoomed out. Every recipe is a stub on a hook,
@@ -338,11 +339,12 @@ function renderTally() {
   const showAll = $('#tally').dataset.all === '1'
   const rows = phone && !showAll ? hits.slice(0, 12) : hits
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-  const per = phone ? 2 : window.innerWidth < 1000 ? 5 : 7
+  const per = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
   let html = ''
   for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
   if (phone && hits.length > 12) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? 'Show the top twelve' : `${hits.length - 12} more down the rail`}</button>`
   $('#tally').innerHTML = html
+  if (typeof Camera !== 'undefined') Camera.watch()
   // pin each ordering rule to the stub where it actually decides the order
   const notes = []
   if (rows[1]) notes.push([0, rows[0].toBuy < rows[1].toBuy ? `fewest to buy goes first` : `fewest to buy goes first`])
@@ -359,6 +361,10 @@ function renderTally() {
     n.setAttribute('aria-hidden', 'true')
     n.textContent = text
     st.appendChild(n)
+    const nx = stubs[i + 1]
+    const span = nx && nx.parentElement === st.parentElement ? nx.getBoundingClientRect().right - st.getBoundingClientRect().left - 8 : st.offsetWidth - 8
+    n.style.setProperty('--rw', Math.max(60, span) + 'px')
+    n.style.maxWidth = Math.max(160, span) + 'px'
     st.closest('.stub-rail').classList.add('noted')
   }
   renderClose()
@@ -648,7 +654,7 @@ function placeLamps() {
   // labels on a phone), so it never crosses text
   const nav = $('.nav').getBoundingClientRect(), mark = $('.mark').getBoundingClientRect()
   const absX = pass.left + cx
-  const clear = !narrow && !(absX > nav.left - 24 && absX < nav.right + 24) && !(absX > mark.left - 24 && absX < mark.right + 24) && !(absX > $('#tw-btn').getBoundingClientRect().left - 24)
+  const clear = false && !narrow && !(absX > nav.left - 24 && absX < nav.right + 24) && !(absX > mark.left - 24 && absX < mark.right + 24) && !(absX > $('#tw-btn').getBoundingClientRect().left - 24)
   let canopy = box.querySelector('.canopy')
   if (!canopy) { canopy = document.createElement('div'); canopy.className = 'canopy'; box.appendChild(canopy) }
   canopy.hidden = !clear
@@ -659,8 +665,9 @@ function placeLamps() {
   const trackY = above - pass.top + 14
   track.hidden = clear
   track.style.top = trackY + 'px'
-  track.style.left = cx - Math.min(160, pass.width / 3) + 'px'
-  track.style.width = Math.min(320, pass.width * 0.66) + 'px'
+  const tw2 = Math.min(240, pass.width * 0.5)
+  track.style.left = cx - tw2 / 2 + 'px'
+  track.style.width = tw2 + 'px'
   const from = clear ? 0 : Math.max(0, trackY - top + 4)
   lamp.style.webkitMaskImage = lamp.style.maskImage = from ? `linear-gradient(transparent ${from}px, #000 ${from + 1}px)` : 'none'
   const cone = box.querySelector('.cone')
@@ -705,6 +712,7 @@ function openSheet(slug) {
 <h2 id="sh-title">${esc(title(r.name))}</h2>
 <div class="sh-buy">${need.length ? `<b>${need.length}</b> <span>To buy: ${esc(need.map((l) => l.n).join(', '))}</span>` : '<b>0</b> <span>To buy. You have everything on the card.</span>'}</div>
 ${need.length ? '<button type="button" class="copy" id="copy">Copy the shopping list</button>' : ''}
+<div class="facts top">${'<div><b>' + Math.round(r.kcal) + '</b><span>kcal</span></div><div><b>' + r.protein + '<small>g</small></b><span>protein</span></div><div><b>' + r.carbs + '<small>g</small></b><span>carbs</span></div><div><b>' + r.fat + '<small>g</small></b><span>fat</span></div><div><b>' + r.fiber + '<small>g</small></b><span>fiber</span></div>'}</div>
 <h3>Ingredients</h3><ul class="ing">${lines}</ul>
 <h3>Method</h3><ol class="steps">${steps}</ol>
 <h3>Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</h3>
@@ -800,6 +808,41 @@ $('#close-form').addEventListener('submit', (e) => {
   }, reduced() ? 0 : 650)
 })
 
+<!--WALL-->
+// ---------- the camera pulls back ----------
+// Leaving the hero, the rail eases back (scale and lift), as if the camera
+// were pulling away from the pass; then the whole rail's stubs drop onto
+// their hooks in sequence and swing to rest. Resting state is always the
+// visible one, so nothing waits on scroll to be readable.
+const Camera = (() => {
+  const right = $('.right'), pass = $('#top')
+  let q = false
+  function frame() {
+    q = false
+    if (reduced() || window.innerWidth < 861) { right.style.transform = ''; return }
+    const r = pass.getBoundingClientRect()
+    const k = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height * 0.85)))
+    const e = k * k * (3 - 2 * k)
+    right.style.transformOrigin = '30% 0'
+    right.style.transform = e ? `translate3d(0,${(-e * 40).toFixed(1)}px,0) scale(${(1 - e * 0.16).toFixed(4)})` : ''
+    if (typeof Wall !== 'undefined') Wall.draw()
+  }
+  addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(frame) } }, { passive: true })
+  const io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      if (!e.isIntersecting || reduced()) continue
+      io.unobserve(e.target)
+      e.target.querySelectorAll('.stub').forEach((st, i) => {
+        st.style.setProperty('--d', (i * 55) + 'ms')
+        st.classList.remove('drop'); void st.offsetWidth; st.classList.add('drop')
+      })
+      if (typeof Wall !== 'undefined') { const until = performance.now() + 2600; const loop = () => { Wall.draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
+    }
+  }, { threshold: 0.25 })
+  function watch() { document.querySelectorAll('.stub-rail').forEach((r) => io.observe(r)) }
+  return { watch }
+})()
+
 // ---------- boot ----------
 function start(saved) {
   if (saved && Array.isArray(saved.pantry)) { pantry = saved.pantry; isExample = !!saved.isExample }
@@ -809,6 +852,8 @@ function start(saved) {
   $('#n-recipes-2').textContent = RECIPES.length
   update(true)
   hangSetLamps()
+  Wall.draw()
+  setTimeout(Wall.draw, 400)
   const lightUp = () => $('#top').classList.add('lit')
   if (reduced()) lightUp(); else setTimeout(lightUp, 380 + Math.min(hits.length, 7) * 110)
   routeHash()

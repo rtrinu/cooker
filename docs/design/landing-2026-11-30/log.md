@@ -331,3 +331,31 @@ over another into No 01) and the READY payoff (stamp, kick, lamp flare).
 - Fraction glyphs lost to letters in quantities and methods ("V tsp", "2 L
   cups"); the page shows "?" with a note.
 - Stopwords "sweet"/"sour" strip "sweet and sour sauce" to "sauce".
+
+## Second run (owner asked to continue): aiming for 8+
+
+### Round 10 — v10, the WebGL wall: 7.50
+
+The wall is a fragment shader on one fixed canvas: glazed tiles in page
+space with bevel normals and recessed grout, per-tile tone, each lamp a light
+with falloff and glaze specular, and every paper object in view casting a
+soft shadow away from its nearest lamp (tickets' shadows move as they
+swing). Falls back to the CSS wall without WebGL. Full-page captures can't
+see a fixed canvas below the first screen, so captures now scroll and stitch
+(`stitch.cjs`). Critic: Design 7.5 · Usability 7 · Creativity 8 · Content 8.
+Most wrong note: tiles switching off in random clumps that read as a render
+glitch, and at 390 dark text on dark tiles in Sources. "Fix 1–7 and this is
+8.5+."
+
+Fixed for v11: night as an ordered row-by-row sweep with a soft front,
+placed between the end of Sources and the nutrition headline; no black first
+frame (the CSS wall stays until the shader has drawn); no shadows from
+tickets still above the rail; daylight wall darker away from the lamps so the
+pools read; one lamp rig (a short ceiling track) everywhere; READY tickets
+shorter so "Cook it" stays above the fold; touch wording on phones; one
+paper-tag style for the status chip; six stubs to a rail with larger type and
+a coarser meter; rule notes larger with a bracket spanning the two stubs they
+decide between; nutrition at the top of the recipe sheet; phone labels as one
+swipeable strip; versions near the top of the tweak panel; footer as
+"kitchen closed". Plus the camera: leaving the hero, the rail eases back
+(scale and lift), and the stubs drop onto their hooks in a cascade.

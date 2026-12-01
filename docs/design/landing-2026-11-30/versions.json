@@ -52,5 +52,17 @@
   "href": "v9.html",
   "note": "Ninth pass",
   "score": 7.65
+ },
+ {
+  "id": "v10",
+  "href": "v10.html",
+  "note": "Lit wall",
+  "score": 7.5
+ },
+ {
+  "id": "v11",
+  "href": "v11.html",
+  "note": "Camera, ordered nightfall",
+  "score": null
  }
 ]

@@ -635,3 +635,44 @@ footer{background:#1d0e07;color:#e9e2d8;border-top:1px solid rgba(246,234,219,.1
   clip-path:polygon(0 6%,4% 0,8% 7%,92% 0,96% 7%,100% 6%,100% 94%,96% 100%,92% 93%,8% 100%,4% 93%,0 94%);transition:transform .2s var(--ease-out)}
 .tape-go:hover{transform:rotate(-1deg) translateY(-2px)}
 :root[data-theme=dark] main::before{opacity:.6}
+/* ---------- WebGL wall on: the canvas carries wall, tiles, light and night ---------- */
+#wall{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+html.gl,html.gl body,html.gl main{background:transparent}
+html.gl{background:#1d0e07}
+html.gl main::before,html.gl main::after,html.gl .pass::before,html.gl .pool::before,html.gl .close::before,html.gl .measured::before{display:none}
+html.gl .measured,html.gl .close{background:transparent!important}
+html.gl footer{position:relative;background:#140904}
+html.gl .rail-meta>span{background:color-mix(in srgb,var(--wall) 70%,transparent)}
+
+/* stubs dropping onto their hooks: from above the rail, swing through, settle */
+.stub.drop{animation:stub-drop .9s var(--d,0ms) both}
+@keyframes stub-drop{0%{transform:translateY(-70px) rotate(calc(var(--sr,0deg) + 14deg));opacity:0}18%{opacity:1}38%{transform:translateY(4px) rotate(calc(var(--sr,0deg) - 9deg))}58%{transform:translateY(0) rotate(calc(var(--sr,0deg) + 5deg))}78%{transform:rotate(calc(var(--sr,0deg) - 2deg))}100%{transform:rotate(var(--sr,0deg))}}
+.right{will-change:transform}
+
+/* ---------- v11 ---------- */
+.rail-meta>span,html.gl .rail-meta>span{background:var(--paper);color:var(--print);padding:5px 9px 4px;border-radius:2px;box-shadow:0 4px 6px -3px var(--shadow)}
+.rail-meta .count{color:var(--print)!important}
+.cone{height:240px!important;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent);opacity:calc(.55*var(--lamp))}
+.stub.mini .sname{font-size:calc(17px*var(--scale))}
+.stub.mini .sno,.stub.mini .stb{font-size:12px}
+.stub .meter{height:11px!important;background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--mark) 70%,transparent) 4px 8px)!important}
+.rule-note{font-size:calc(21px*var(--scale));max-width:240px;color:var(--ink);transform:rotate(-2deg)}
+.rule-note::before{content:'';display:block;width:calc(var(--rw,170px));height:10px;margin-bottom:4px;border:3px solid currentColor;border-top:0;border-radius:0 0 6px 6px}
+.close-tape input::placeholder{color:rgba(22,18,12,.62)}
+.sheet .facts.top{margin:14px 0 4px}
+.sheet .sh-meta{margin-right:0;padding-right:52px}
+html.gl footer{background:transparent;border-top-color:rgba(246,234,219,.14)}
+footer .clock{color:#f6eadb;margin-bottom:16px}
+@media (max-width:520px){
+  .stub.mini .sname{font-size:15px}
+  .rule-note{font-size:17px}
+  .labels{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*var(--gut-r)) 0 calc(-1*var(--gut-l));padding:6px var(--gut-r) 8px var(--gut-l);-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent)}
+  .labels::-webkit-scrollbar{display:none}
+  .labels>*{flex:none}
+  .kitchen:not(.open) .labels .tape.extra{display:inline-flex}
+  .more-tape{display:none!important}
+  .labels .writer{order:-1}
+  .right>.rail-wrap{margin-top:84px}
+  .paper-wrap,.label-wrap{padding-top:124px!important;margin-top:8px}
+  .paper-wrap .mini-rail,.label-wrap .mini-rail{top:98px}
+}
