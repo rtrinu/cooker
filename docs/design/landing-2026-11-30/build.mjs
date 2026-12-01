@@ -22,6 +22,9 @@ const FONTS = {
   instrument: ['Instrument Sans', '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2', '400 700', 'normal'],
   sedgwick: ['Sedgwick Ave', '@fontsource/sedgwick-ave/files/sedgwick-ave-latin-400-normal.woff2', '400', 'normal'],
   marker: ['Permanent Marker', '@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2', '400', 'normal'],
+  stencil: ['Big Shoulders Stencil', '@fontsource/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-900-normal.woff2', '900', 'normal'],
+  bricolage: ['Bricolage Grotesque', '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-standard-normal.woff2', '200 800', 'normal'],
+  caveat: ['Caveat Brush', '@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2', '400', 'normal'],
   schibsted: ['Schibsted Grotesk', '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2', '400 900', 'normal'],
 }
 

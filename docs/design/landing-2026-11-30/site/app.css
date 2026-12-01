@@ -824,3 +824,64 @@ main .clock{border:0;background:#140b06;color:#ffb26b;opacity:1;padding:7px 11px
 .peek .svc-clock span{background:none;padding:0;font-weight:900;color:inherit}
 footer .foot-grid .zreport,footer .foot-grid .zreport span,footer .foot-grid .zreport b{color:var(--print)}
 footer .foot-grid .zreport{font-size:13px;line-height:1.35}
+
+/* ---------- v20: dusk is the default wall ---------- */
+/* the orange tile in shadow, lit by its lamps; text in cream. Light (data-theme=light) keeps the bright wall. */
+@media not (prefers-color-scheme:dark){
+  :root:not([data-theme]):not([data-wall]){--wall-ink:#f6eadb;--wall-soft:#e3cfb8;--shadow:rgba(0,0,0,.55);--glow:rgba(255,140,50,.5)}
+  :root:not([data-theme]):not([data-wall]) .rail-nav button:disabled{color:rgba(11,18,23,.35)}
+}
+/* scenes, not slabs: each heading sits beside its object under the lamp */
+@media (min-width:1100px){
+  .sources .inner{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:clamp(40px,4vw,72px);grid-template-rows:auto auto 1fr;align-items:start}
+  .sources .docket{display:contents}
+  .sources .clock{grid-column:2;grid-row:1;justify-self:start;margin-top:150px}
+  .sources .sec-head{grid-column:2;grid-row:2;display:block;margin-bottom:28px}
+  .sources .sec-head h2{font-size:calc(clamp(56px,5vw,84px)*var(--scale));line-height:.9}
+  .sources .sec-head p{margin-top:18px}
+  .sources .paper-wrap{grid-column:1;grid-row:1/4;margin-top:0}
+  .sources .why{grid-column:2;grid-row:3;margin:0;padding:0}
+  .measured .inner{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4.6fr) minmax(0,3.4fr);column-gap:clamp(32px,3vw,56px);align-items:start}
+  .measured .clock{grid-column:1;grid-row:1}
+  .measured .sec-head{grid-column:1;grid-row:2;display:block;position:sticky;top:110px;margin:0}
+  .measured .sec-head h2{font-size:calc(clamp(56px,5vw,84px)*var(--scale));line-height:.9}
+  .measured .sec-head p{margin-top:18px;max-width:34ch}
+  .measured .panel-wrap{grid-column:2/4;grid-row:1/3;display:block}
+  .measured .label-wrap{margin:0!important;width:min(500px,57%)}
+  .label-wrap .side-note{width:min(330px,28vw)}
+}
+@media not (prefers-color-scheme:dark){
+  :root:not([data-theme]):not([data-wall]) .rule-note,:root:not([data-theme]):not([data-wall]) .legend{color:#f6eadb}
+}
+.measured .clock{justify-self:start}
+/* the full recipe is the ticket itself, pulled down off the rail into the light */
+.scrim{background:radial-gradient(ellipse 60% 70% at 50% 0%,rgba(40,14,4,.35),rgba(12,4,1,.86) 70%)}
+.sheet{left:50%;right:auto;top:0;bottom:22px;width:min(600px,calc(100vw - 24px));
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) bottom/14px 10px repeat-x;
+  mask:linear-gradient(#000,#000) top/100% calc(100% - 10px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,transparent 0) bottom/14px 10px repeat-x;
+  background:radial-gradient(ellipse 90% 40% at 50% 0%,rgba(255,196,128,.32),transparent 70%),var(--paper);
+  transform:translate(-50%,-105%) rotate(-4deg);transform-origin:50% 0;transition:transform .62s cubic-bezier(.2,1.25,.35,1);
+  padding-top:calc(34px + env(safe-area-inset-top,0px));padding-bottom:calc(48px + env(safe-area-inset-bottom,0px));box-shadow:none;filter:drop-shadow(0 30px 30px rgba(0,0,0,.55))}
+.sheet.on{transform:translate(-50%,0) rotate(-.4deg)}
+.sheet .x{background:transparent}
+.sheet .facts div{border:0;border-top:4px solid var(--print);padding-top:8px}
+.sheet .sh-buy b{mix-blend-mode:normal;color:var(--print);vertical-align:-3px}
+@media (prefers-reduced-motion:reduce){.sheet{transition:opacity .2s}}
+
+/* ---------- type of its own ---------- */
+:root{--f-display:'Big Shoulders Stencil','Anton','Arial Narrow',Impact,sans-serif;--f-title:'Bricolage Grotesque','Anton','Arial Narrow',sans-serif;--f-hand:'Caveat Brush','Marker Felt',cursive}
+:root[data-display=anton]{--f-display:'Anton','Arial Narrow',Impact,sans-serif;--f-title:'Anton','Arial Narrow',sans-serif}
+:root[data-display=work]{--f-title:'Work Sans',system-ui,sans-serif}
+:root[data-hand=marker]{--f-hand:'Permanent Marker','Marker Felt',cursive}
+h1.poster,.sec-head h2,.close h2,.closed-big{letter-spacing:.005em}
+/* printed titles on paper: a condensed grotesk, not the stencil */
+.ticket h3,.stub .sname,.sheet h2,.paper h3,#panel h3,.peek b,.mark span,.zreport{font-family:var(--f-title);font-stretch:75%;font-weight:800;letter-spacing:-.01em}
+.ticket h3{line-height:.95}
+/* the hand writes in mixed case, a size up */
+.tape,.more-tape,.rule-note,.side-note,.docket .why .hand,.scrawl,.close-tape input,.tape-go,.note-row{text-transform:none!important;letter-spacing:0!important}
+.tape{font-size:calc(22px*var(--scale))}
+.rule-note{font-size:calc(25px*var(--scale))}
+.side-note{font-size:calc(26px*var(--scale))}
+.docket .why .hand{font-size:calc(32px*var(--scale))}
+@media (max-width:520px){.labels .tape,.more-tape{font-size:calc(18px*var(--scale))}.rule-note{font-size:20px}}
+.more-tape{font-family:var(--f-hand);font-size:calc(22px*var(--scale))}@media (max-width:520px){.more-tape{font-size:18px}}

@@ -14,7 +14,7 @@ const Wall = (() => {
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
   const FS = `precision highp float;
 uniform vec2 uRes;uniform float uDpr,uScroll,uNightA,uNightB,uGrain,uDark;uniform vec3 uWall,uLC;
-uniform vec4 uL[6];uniform int uNL;uniform float uKnee;uniform vec4 uT[8];uniform int uNT;uniform vec4 uB[14];uniform float uA[14];uniform int uNB;
+uniform vec4 uL[6];uniform int uNL;uniform float uKnee,uDusk;uniform vec4 uT[8];uniform int uNT;uniform vec4 uB[14];uniform float uA[14];uniform int uNB;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float sdBox(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
 void main(){
@@ -42,7 +42,7 @@ void main(){
   // text sits on paper-smooth glaze: grout and glints fade under copy
   float calm=0.;
   for(int k=0;k<8;k++){ if(k>=uNT)break; vec4 R=uT[k]; vec2 dq=abs(fr-R.xy)-R.zw; calm=max(calm,1.-smoothstep(0.,26.,max(dq.x,dq.y))); }
-  float amb=mix(.5,.22,night);
+  float amb=mix(mix(.5,.24,uDusk),.2,night);
   vec3 base=uWall*(1.+tone*.08);
   vec3 col=base*amb*(.9+.1*n.z);
   // the glaze mirrors the ceiling: a soft bright band near each tile's top
@@ -50,14 +50,14 @@ void main(){
   float refl=refl0;col+=vec3(1.,.93,.85)*refl*mix(.05,.035,night)*n.z;
   float glow=0.;
   for(int i=0;i<6;i++){ if(i>=uNL)break;
-    vec4 L=uL[i];vec2 d=L.xy-fr;float r=L.w;float dd=dot(d,d);
+    vec4 L=uL[i];vec2 d=L.xy-fr;float r=L.w;vec2 dc=vec2(d.x*mix(1.,1.7,uDusk),d.y*(d.y>0.?1.5:1.));float dd=dot(dc,dc);
     float a=L.z*(.6*exp(-dd/(r*r))+.4/(1.+dd/(r*r)*3.));glow+=a;
     vec3 ld=normalize(vec3(d,150.));
     float df=max(dot(n,ld),0.);
     vec3 hv=normalize(ld+vec3(0.,0.,1.));
     float nh=max(dot(n,hv),0.);
     float sp=(pow(nh,320.)*2.2+pow(nh,40.)*.14)*L.z*exp(-dd/(r*r*1.4));
-    col+=uLC*a*df*mix(.95,1.2,night)*(base*1.25+mix(.08,.15,night))+vec3(1.,.95,.86)*sp*(1.-calm*.85);
+    col+=uLC*a*df*mix(mix(.95,1.25,uDusk),1.2,night)*(base*1.25+mix(.08,.15,night))+vec3(1.,.95,.86)*sp*(1.-calm*.85);
   }
   float sh=0.;
   for(int j=0;j<14;j++){ if(j>=uNB)break;
@@ -87,7 +87,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   const U = (n) => gl.getUniformLocation(pr, n)
-  const u = { knee: U('uKnee'), T: U('uT'), nt: U('uNT'), res: U('uRes'), dpr: U('uDpr'), scroll: U('uScroll'), na: U('uNightA'), nb: U('uNightB'), grain: U('uGrain'), dark: U('uDark'), wall: U('uWall'), lc: U('uLC'), L: U('uL'), nl: U('uNL'), B: U('uB'), A: U('uA'), nb2: U('uNB') }
+  const u = { dusk: U('uDusk'), knee: U('uKnee'), T: U('uT'), nt: U('uNT'), res: U('uRes'), dpr: U('uDpr'), scroll: U('uScroll'), na: U('uNightA'), nb: U('uNightB'), grain: U('uGrain'), dark: U('uDark'), wall: U('uWall'), lc: U('uLC'), L: U('uL'), nl: U('uNL'), B: U('uB'), A: U('uA'), nb2: U('uNB') }
   document.body.prepend(cv)
   let first = true
   let W = 0, H = 0, dpr = 1
@@ -150,6 +150,8 @@ void main(){
     const TA = new Float32Array(32); Ts.forEach((t, i) => TA.set(t, i * 4)); gl.uniform4fv(u.T, TA); gl.uniform1i(u.nt, Ts.length)
     const nut = $('#nutrition').getBoundingClientRect(), src = $('#sources').getBoundingClientRect(), endR = document.querySelector('.closed-big')?.getBoundingClientRect()
     const na = src.bottom + scrollY - 40, nb = Math.max(na + 900, endR ? endR.top + scrollY - 80 : nut.top + scrollY + 1400)
+    const de = document.documentElement
+    gl.uniform1f(u.dusk, !de.dataset.theme && !de.dataset.wall && !matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0)
     gl.uniform1f(u.knee, Math.min(.9, Math.max(.05, (nut.top + scrollY + 120 - na) / (nb - na))))
     gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.scroll, scrollY)
     gl.uniform1f(u.na, na); gl.uniform1f(u.nb, nb)

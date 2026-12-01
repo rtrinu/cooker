@@ -40,13 +40,13 @@ function closeWord(w) {
 }
 
 // ---------- tweaks ----------
-const TWEAK_DEFAULTS = { wall: 'auto', mark: 'heat', display: 'anton', print: 'mono', hand: 'marker', motion: 'full', guides: 'off', scale: 100, density: 100, swing: 100, lamp: 100, grain: 7 }
+const TWEAK_DEFAULTS = { wall: 'auto', mark: 'heat', display: 'stencil', print: 'mono', hand: 'caveat', motion: 'full', guides: 'off', scale: 100, density: 100, swing: 100, lamp: 100, grain: 7 }
 const OPTIONS = {
   wall: [['auto', 'Auto', null], ['heat', 'Heat', '#ff7a1f'], ['tomato', 'Tomato', '#e8432b'], ['mustard', 'Mustard', '#f2b21d'], ['mint', 'Mint', '#9fd8c3'], ['night', 'Night', '#10151a']],
   mark: [['heat', 'Heat', '#ff7a1f'], ['yellow', 'Yellow', '#ffd23f'], ['pink', 'Pink', '#ff8fc7'], ['green', 'Green', '#7ee08a']],
-  display: [['anton', 'Anton'], ['work', 'Work Sans']],
+  display: [['stencil', 'Stencil'], ['anton', 'Anton'], ['work', 'Work Sans']],
   print: [['mono', 'Space Mono'], ['dots', 'Dot matrix']],
-  hand: [['marker', 'Marker'], ['sedgwick', 'Brush']],
+  hand: [['caveat', 'Grease pencil'], ['marker', 'Marker']],
   motion: [['full', 'Full'], ['calm', 'Calm'], ['none', 'None']],
   guides: [['off', 'Off'], ['on', 'Columns']],
 }
