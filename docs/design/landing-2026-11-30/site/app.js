@@ -446,7 +446,7 @@ function update(first) {
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
   const ready = hits.filter((h) => h.toBuy === 0).length
-  $('#r-count').textContent = hits.length ? `${ready ? `${ready} ready · ` : ''}${hits.length} on the rail${off ? ` · ${off} left off (nothing you have)` : ''}` : ''
+  $('#r-count').textContent = hits.length ? `${hits.length} recipes${ready ? ` · ${ready} ready to cook` : ''}` : ''
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -530,6 +530,7 @@ function railButtons() {
   const max = wrap.scrollWidth - wrap.clientWidth - 2
   $('#prev').disabled = wrap.scrollLeft <= 2
   $('#next').disabled = wrap.scrollLeft >= max
+  $('.rail-nav').hidden = max <= 2
 }
 wrap.addEventListener('scroll', () => { railButtons(); placeLamps(); if (!reduced()) wake() }, { passive: true })
 $('#prev').addEventListener('click', () => wrap.scrollBy({ left: -(ticketW() + gapW()), behavior: reduced() ? 'auto' : 'smooth' }))

@@ -290,3 +290,44 @@ Fixed for v9:
   action becomes "Cook it: open the recipe".
 - Status line: "28 on the rail · 2 left off (nothing you have)" on one line;
   arrows only from 1100 up. Notes on the phone label stay handwritten.
+
+### Round 9 — v9: 7.65. Stopped.
+
+Design 7.5 · Usability 7.5 · Creativity 8 · Content 8. Most wrong note: lamps
+below the hero still drawn differently from the hero lamp. Final pass after
+the round (not re-scored): every lamp hangs on a visible cord from its track;
+the status line reads "28 recipes" (plus "1 ready to cook" after a payoff) on
+a backing so it stays legible in the lamp beam and at night; rail arrows hide
+when there is nothing to page.
+
+**Stopping rule met:** v7 7.60, v8 7.45, v9 7.65 are three rounds in a row
+that didn't beat v6's 7.80. Scores across nine rounds: 6.75, 7.70, 7.75,
+7.15, 7.45, 7.80, 7.60, 7.45, 7.65. Different critics move a version by about
+±0.4, so v3–v9 are one plateau at roughly 7.6 (Honorable Mention borderline).
+
+### What stands between this and 9 (consistent across critics)
+
+1. **Light and material.** Every critic from round 4 on named it: a
+   photographed pass, not a vector one. Real light falloff on tile and paper,
+   moving shadows from swinging tickets, glazed tile. CSS gradients won't
+   reach it; it needs either generated/photographed plates (no image-model
+   key in this environment) or a WebGL scene.
+2. **One continuous camera.** The hero rail should pull back into the whole
+   rail and travel on through the docket and the night as one scroll-driven
+   scene, with lights going off bank by bank. Today they are sections.
+3. **Owned type.** Anton, Work Sans, Space Mono and a marker face are stock;
+   a custom ticket-printer face or a tuned display face would help.
+4. **Matching gaps visible in the demo:** "chili powder" doesn't cover
+   "ground red chili pepper"; the backend finder still matches both
+   directions ("soy sauce" ↔ "sweet and sour sauce") — fix in `finder.py`.
+
+What every critic called a "wow": the re-rank (a ticket lifting and swinging
+over another into No 01) and the READY payoff (stamp, kick, lamp flare).
+
+### Data issues found (fix at the source)
+
+- PDF-merged ingredient lines in `team-nutrition-recipes.json` (e.g. "Frozen
+  chopped spinach, thawed, drained eggs, beaten"), split on this page only.
+- Fraction glyphs lost to letters in quantities and methods ("V tsp", "2 L
+  cups"); the page shows "?" with a note.
+- Stopwords "sweet"/"sour" strip "sweet and sour sauce" to "sauce".
