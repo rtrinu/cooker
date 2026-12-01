@@ -341,12 +341,14 @@ function stubHTML(h, i, small) {
 function renderTally() {
   const phone = window.innerWidth <= 520
   const showAll = $('#tally').dataset.all === '1'
-  const rows = phone && !showAll ? hits.slice(0, 12) : hits
+  const per0 = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
+  const cap = phone ? 12 : per0 * 2
+  const rows = !showAll ? hits.slice(0, cap) : hits
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
   const per = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
   let html = ''
   for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--per:${per};--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
-  if (phone && hits.length > 12) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? 'Show the top twelve' : `${hits.length - 12} more down the rail`}</button>`
+  if (hits.length > cap) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? `Show the top ${cap}` : `${hits.length - cap} more down the rail`}</button>`
   $('#tally').innerHTML = html
   if (typeof Camera !== 'undefined') Camera.watch()
   // pin each ordering rule to the stub where it actually decides the order
@@ -456,7 +458,7 @@ function update(first) {
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
   const ready = hits.filter((h) => h.toBuy === 0).length
-  $('#r-count').textContent = hits.length ? `${hits.length} of ${RECIPES.length} use your kitchen${ready ? ` · ${ready} ready` : ''}` : `0 of ${RECIPES.length} yet`
+  $('#r-count').textContent = hits.length ? `${hits.length} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)

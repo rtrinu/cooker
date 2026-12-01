@@ -731,3 +731,11 @@ footer .clock{display:none}
 @media (max-width:520px){
   .sheet .facts{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
+
+/* ---------- v15 ---------- */
+.rail-more{display:block;margin:18px auto 0;min-height:44px;padding:0 18px;border:2px solid var(--wall-ink);background:var(--paper);color:var(--print);font:700 13px/1 var(--f-print);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 10px -6px var(--shadow)}
+footer .foot-grid .closed-big{grid-column:1/-1;margin:0 0 clamp(40px,6vw,96px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 .25em;font:400 calc(clamp(64px,11vw,190px)*var(--scale))/.86 var(--f-display);text-transform:uppercase;color:#f6eadb;letter-spacing:-.01em}
+footer .foot-grid .closed-big time{font:900 clamp(22px,2.4vw,40px)/1 'Doto',var(--f-print);letter-spacing:.1em;color:#ff9a52;margin-left:.4em;margin-bottom:.35em;text-shadow:0 0 18px rgba(255,140,60,.6)}
+@media (min-width:700px){.foot-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+.hint{font-size:15px}
+footer .foot-grid .closed-big span{font:inherit;color:inherit}

@@ -14,7 +14,7 @@ const Wall = (() => {
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
   const FS = `precision highp float;
 uniform vec2 uRes;uniform float uDpr,uScroll,uNightA,uNightB,uGrain,uDark;uniform vec3 uWall,uLC;
-uniform vec4 uL[6];uniform int uNL;uniform vec4 uB[14];uniform float uA[14];uniform int uNB;
+uniform vec4 uL[6];uniform int uNL;uniform vec4 uT[8];uniform int uNT;uniform vec4 uB[14];uniform float uA[14];uniform int uNB;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float sdBox(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
 void main(){
@@ -31,13 +31,15 @@ void main(){
   n.x+=-pow(1.-clamp(f.x/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.x)/bw,0.,1.),2.)*.9;
   n.y+=-pow(1.-clamp(f.y/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.y)/bw,0.,1.),2.)*.9;
   n=normalize(n);
-  float y=c.y*T+T*.5;
-  float nf=clamp((y-uNightA)/max(1.,uNightB-uNightA),0.,1.);
+  float nf=clamp((pg.y-uNightA)/max(1.,uNightB-uNightA),0.,1.);
   float prox=0.;
-  for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dl=uL[i].xy-(c*T+T*.5-vec2(0.,uScroll)); prox=max(prox,exp(-dot(dl,dl)/(uL[i].w*uL[i].w*.8))); }
-  float th=h(c+7.31)*.3+prox*.55;
-  float night=max(smoothstep(th,th+.1,nf),uDark);
-  float amb=mix(.7,.13,night);
+  for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dl=uL[i].xy-fr; prox=max(prox,exp(-dot(dl,dl)/(uL[i].w*uL[i].w*.9))); }
+  float field=nf*1.25-prox*.5-(h(c+7.31)-.5)*.12;
+  float night=max(smoothstep(.15,.55,field),uDark);
+  // text sits on paper-smooth glaze: grout and glints fade under copy
+  float calm=0.;
+  for(int k=0;k<8;k++){ if(k>=uNT)break; vec4 R=uT[k]; vec2 dq=abs(fr-R.xy)-R.zw; calm=max(calm,1.-smoothstep(0.,26.,max(dq.x,dq.y))); }
+  float amb=mix(.56,.13,night);
   vec3 base=uWall*(1.+tone*.08);
   vec3 col=base*amb*(.9+.1*n.z);
   // the glaze mirrors the ceiling: a soft bright band near each tile's top
@@ -51,7 +53,7 @@ void main(){
     vec3 hv=normalize(ld+vec3(0.,0.,1.));
     float nh=max(dot(n,hv),0.);
     float sp=(pow(nh,260.)*1.3+pow(nh,40.)*.16)*L.z*exp(-dd/(r*r*1.4));
-    col+=uLC*a*df*mix(.7,1.2,night)*(base*1.15+mix(.06,.15,night))+vec3(1.,.95,.86)*sp;
+    col+=uLC*a*df*mix(.95,1.2,night)*(base*1.25+mix(.08,.15,night))+vec3(1.,.95,.86)*sp*(1.-calm*.85);
   }
   float sh=0.;
   for(int j=0;j<14;j++){ if(j>=uNB)break;
@@ -64,7 +66,7 @@ void main(){
     sh=max(sh,1.-smoothstep(-10.,22.,s));
   }
   col*=1.-sh*mix(.34,.5,night);
-  col*=1.-grout*mix(.16,.32,night);
+  col*=1.-grout*mix(.16,.32,night)*(1.-calm*.8);
   vec2 gp=floor(fr*uDpr);
   col+=(h(gp*.37+vec2(13.1,7.7))-.5)*uGrain*.018;
   gl_FragColor=vec4(col,1.);
@@ -79,7 +81,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
   const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
   const U = (n) => gl.getUniformLocation(pr, n)
-  const u = { res: U('uRes'), dpr: U('uDpr'), scroll: U('uScroll'), na: U('uNightA'), nb: U('uNightB'), grain: U('uGrain'), dark: U('uDark'), wall: U('uWall'), lc: U('uLC'), L: U('uL'), nl: U('uNL'), B: U('uB'), A: U('uA'), nb2: U('uNB') }
+  const u = { T: U('uT'), nt: U('uNT'), res: U('uRes'), dpr: U('uDpr'), scroll: U('uScroll'), na: U('uNightA'), nb: U('uNightB'), grain: U('uGrain'), dark: U('uDark'), wall: U('uWall'), lc: U('uLC'), L: U('uL'), nl: U('uNL'), B: U('uB'), A: U('uA'), nb2: U('uNB') }
   document.body.prepend(cv)
   let first = true
   let W = 0, H = 0, dpr = 1
@@ -111,8 +113,11 @@ void main(){
     // shadow casters: paper in view
     const Bs = []
     const add = (el, ang) => { if (Bs.length >= 14) return; const r = el.getBoundingClientRect(); if (!seen(r)) return; const st = el.closest('.stub'); if (st && st.classList.contains('drop') && parseFloat(getComputedStyle(st).opacity) < 0.6) return; Bs.push([r.left + r.width / 2, r.top + r.height / 2, el.offsetWidth / 2, el.offsetHeight / 2, ang || 0]) }
-    for (const t of tickets.values()) { const tp = t.el.querySelector('.tp'); if (tp && t.el.style.opacity !== '0' && t.y > -24) add(tp, t.th) }
+    for (const t of tickets.values()) { const tp = t.el.querySelector('.tp'); if (tp && t.el.style.opacity !== '0' && t.el.style.pointerEvents !== 'none' && t.y > -24) add(tp, t.th) }
     document.querySelectorAll('.paper, #panel, .close-tix .sp, .tally .stub .sp').forEach((el) => add(el, el.classList.contains('paper') ? -0.021 : 0))
+    const Ts = []
+    document.querySelectorAll('.left > p, .hint, .sec-head p, .now, .k-head, .legend, .src-note, .close p').forEach((el) => { if (Ts.length >= 8) return; const r = el.getBoundingClientRect(); if (!seen(r) || !r.height) return; Ts.push([r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 8, r.height / 2 + 6]) })
+    const TA = new Float32Array(32); Ts.forEach((t, i) => TA.set(t, i * 4)); gl.uniform4fv(u.T, TA); gl.uniform1i(u.nt, Ts.length)
     const nut = $('#nutrition').getBoundingClientRect(), src = $('#sources').getBoundingClientRect()
     const na = Math.max(src.bottom + scrollY - 160, nut.top + scrollY - 450), nb = Math.max(nut.top + scrollY + 10, na + 300)
     gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.scroll, scrollY)
