@@ -34,15 +34,15 @@ void main(){
   n.x+=-pow(1.-clamp(f.x/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.x)/bw,0.,1.),2.)*.9;
   n.y+=-pow(1.-clamp(f.y/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.y)/bw,0.,1.),2.)*.9;
   n=normalize(n);
-  float nf=clamp((pg.y-uNightA)/max(1.,uNightB-uNightA),0.,1.);
+  float nf=clamp((uScroll+uRes.y*.45-uNightA)/max(1.,uNightB-uNightA),0.,1.);
   float prox=0.;
   for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dl=uL[i].xy-fr; prox=max(prox,exp(-dot(dl,dl)/(uL[i].w*uL[i].w*.9))); }
-  float field=nf*1.25-prox*.5-(h(c+7.31)-.5)*.12;
+  float field=nf*1.2-prox*.35-(h(c+7.31)-.5)*.06;
   float night=max(smoothstep(.15,.55,field),uDark);
   // text sits on paper-smooth glaze: grout and glints fade under copy
   float calm=0.;
   for(int k=0;k<8;k++){ if(k>=uNT)break; vec4 R=uT[k]; vec2 dq=abs(fr-R.xy)-R.zw; calm=max(calm,1.-smoothstep(0.,26.,max(dq.x,dq.y))); }
-  float amb=mix(.68,.12,night);
+  float amb=mix(.6,.12,night);
   vec3 base=uWall*(1.+tone*.08);
   vec3 col=base*amb*(.9+.1*n.z);
   // the glaze mirrors the ceiling: a soft bright band near each tile's top
@@ -132,7 +132,7 @@ void main(){
     const lamp = $('#lamps .lamp'), pass = $('#top')
     const lampOn = lamp && pass.classList.contains('lit')
     const push = (el, k, rad) => { if (!el || Ls.length >= 6 || el.hidden) return; const r = el.getBoundingClientRect(); const pw = power(el, wanted(el)); if (!(r.bottom > -rad && r.top < H + 200 && r.width > 0)) return; if (pw <= 0.001) return; Ls.push([r.left + r.width / 2, r.bottom + rad * 0.32, k * pw * (tweaks.lamp / 100), rad]) }
-    if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.55 : 0.78, Math.min(pass.classList.contains('ready') ? 680 : 520, W * (pass.classList.contains('ready') ? 0.55 : 0.42)))
+    if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.6 : 1.0, Math.min(pass.classList.contains('ready') ? 760 : 620, W * (pass.classList.contains('ready') ? 0.6 : 0.5)))
     document.querySelectorAll('.set-lamp').forEach((l) => push(l, 0.7, 380))
     push($('.close-lamp'), 0.85, 420)
     // the lamps warm the paper they hang under
@@ -143,7 +143,8 @@ void main(){
     const Bs = []
     const add = (el, ang) => { if (Bs.length >= 14) return; const r = el.getBoundingClientRect(); if (!seen(r)) return; const st = el.closest('.stub'); if (st && st.classList.contains('drop') && parseFloat(getComputedStyle(st).opacity) < 0.6) return; Bs.push([r.left + r.width / 2, r.top + r.height / 2, el.offsetWidth / 2, el.offsetHeight / 2, ang || 0]) }
     for (const t of tickets.values()) { const tp = t.el.querySelector('.tp'); if (tp && t.el.style.opacity !== '0' && t.el.style.pointerEvents !== 'none' && t.y > -24) add(tp, t.th) }
-    document.querySelectorAll('.paper, #panel, .close-tix .sp, .tally .stub .sp').forEach((el) => add(el, el.classList.contains('paper') ? -0.021 : 0))
+    document.querySelectorAll('.paper, .close-tix .sp, .tally .stub .sp').forEach((el) => add(el, el.classList.contains('paper') ? -0.021 : 0))
+    const fl = document.getElementById('flip'); if (fl && Bs.length < 14) { const r = fl.getBoundingClientRect(); if (seen(r) && r.width > 4) Bs.push([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2, 0]) }
     const Ts = []
     document.querySelectorAll('.left > p, .hint, .sec-head p, .now, .k-head, .legend, .src-note, .close p').forEach((el) => { if (Ts.length >= 8) return; const r = el.getBoundingClientRect(); if (!seen(r) || !r.height) return; Ts.push([r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 8, r.height / 2 + 6]) })
     const TA = new Float32Array(32); Ts.forEach((t, i) => TA.set(t, i * 4)); gl.uniform4fv(u.T, TA); gl.uniform1i(u.nt, Ts.length)

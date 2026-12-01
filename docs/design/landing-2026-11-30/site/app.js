@@ -137,7 +137,7 @@ function tick(now) {
         t.vy += ay * h; t.y += t.vy * h
       }
       const L = Math.max(160, t.h) * 0.66
-      const al = -(G / L) * Math.sin(t.th) - DAMP * t.w + gain * ((st.a + ext * 0.5) / L) * Math.cos(t.th)
+      const al = -(G / L) * Math.sin(t.th) - (DAMP + (t.calm && t1 > t.calm && t1 < t.calm + 2.5 ? 5 : 0)) * t.w + gain * ((st.a + ext * 0.5) / L) * Math.cos(t.th)
       t.w += al * h; t.th = Math.max(-0.5, Math.min(0.5, t.th + t.w * h))
     }
     t.el.style.transform = `translate3d(${t.x.toFixed(2)}px,${t.y.toFixed(2)}px,0) rotate(${t.th.toFixed(4)}rad)`
@@ -190,7 +190,7 @@ function renderRail(first) {
     t.el.style.pointerEvents = 'none'
     const gone = k + ':gone' + Math.random()
     tickets.set(gone, t)
-    setTimeout(() => { t.el.remove(); tickets.delete(gone) }, 380)
+    setTimeout(() => { t.el.remove(); tickets.delete(gone); if (typeof Wall !== 'undefined') Wall.draw() }, 380)
   }
   let maxH = 0
   const edge = wrap.scrollLeft + wrap.clientWidth
@@ -238,7 +238,7 @@ function renderRail(first) {
       if (hit.toBuy === 0) {
         // the payoff: the stamp thunks down, the ticket kicks on its hook, the lamp flares
         el.querySelector('.stamp-ready')?.classList.add('hit')
-        setTimeout(() => { t.w += 2.4 * (tweaks.swing / 100); wake() }, 170)
+        setTimeout(() => { t.w += 2.0 * (tweaks.swing / 100); t.calm = nowS() + 0.9; wake() }, 170)
         const pass = $('#top')
         pass.classList.remove('flare'); void pass.offsetWidth; pass.classList.add('flare')
         if (window.innerWidth < 860) setTimeout(() => el.querySelector('.buy')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 120)
@@ -301,11 +301,12 @@ function renderLabels() {
   }
   const used = pantry.length - idle.size
   const tapes = [...box.querySelectorAll('.tape')]
-  const keep = window.innerWidth <= 520 ? 5 : 6
+  const keep = 6
   const extra = tapes.length - keep
   tapes.forEach((t) => t.classList.remove('extra'))
   let more = box.querySelector('.more-tape')
   if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
+  $('#kitchen').classList.toggle('bare', !pantry.length)
   const fold = extra > 0
   if (fold && !$('#kitchen').classList.contains('open')) tapes.slice(keep).forEach((t) => t.classList.add('extra'))
   more.hidden = !fold
@@ -403,7 +404,7 @@ function renderNow() {
   if (!h) { $('#now').textContent = `With ${n} ${plural(n, 'label', 'labels')} up, no recipe in this preview matches yet.`; return }
   const needs = h.need.map((l) => l.n)
   const list = needs.length === 0 ? 'nothing at all' : needs.length === 1 ? needs[0] : needs.length === 2 ? needs.join(' and ') : `${needs.length} things, starting with ${needs[0]}`
-  $('#now').innerHTML = `With your ${n} ${plural(n, 'label', 'labels')}, ${hits.length} ${plural(hits.length, 'recipe makes', 'recipes make')} the rail. <b>${esc(title(h.r.name))}</b> leads: it needs ${esc(list)}.`
+  $('#now').innerHTML = `With your ${n} ${plural(n, 'label', 'labels')}, ${hits.length} of the ${RECIPES.length} recipes make the rail${RECIPES.length - hits.length ? ` (the other ${RECIPES.length - hits.length} use nothing you've put up)` : ''}. <b>${esc(title(h.r.name))}</b> leads: it needs ${esc(list)}.`
 }
 
 function renderPanel() {
@@ -463,7 +464,7 @@ function update(first) {
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
   const ready = hits.filter((h) => h.toBuy === 0).length
-  $('#r-count').textContent = hits.length ? `${hits.length} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
+  $('#r-count').textContent = hits.length ? `${hits.length} of ${RECIPES.length} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -863,7 +864,7 @@ const Camera = (() => {
     document.querySelectorAll('main .clock').forEach((c) => { const m = c.textContent.match(/(\d\d):(\d\d)/); if (m) marks.push([c.getBoundingClientRect().top + scrollY, +m[1] * 60 + +m[2]]) })
     const end = $('.closed-big'); if (end) marks.push([end.getBoundingClientRect().top + scrollY, 23 * 60 + 58])
     marks.sort((a, b) => a[0] - b[0])
-    const y = scrollY + H * 0.6
+    const y = scrollY + 140
     let t = marks[0][1]
     for (let i = 0; i < marks.length - 1; i++) { const [y0, t0] = marks[i], [y1, t1] = marks[i + 1]; if (y >= y0) t = y >= y1 ? t1 : t0 + (t1 - t0) * (y - y0) / Math.max(1, y1 - y0) }
     t = Math.max(t, 18 * 60)
@@ -871,6 +872,7 @@ const Camera = (() => {
     const sc = $('#svc-clock span'); const txt = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0')
     if (sc.textContent !== txt) sc.textContent = txt
     $('#svc-clock').classList.toggle('late', t >= 21 * 60)
+    $('#svc-clock').classList.toggle('away', $('#top').getBoundingClientRect().bottom > H * 0.5)
     $('#svc-clock').classList.toggle('shut', t >= 23 * 60 + 58)
   }
   // on a phone the clock rides in the sticky ticket bar instead of over the copy
