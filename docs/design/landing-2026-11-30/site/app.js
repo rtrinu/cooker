@@ -154,7 +154,7 @@ function ticketHTML(hit, i, no) {
   const r = hit.r
   const need = hit.need.map((l) => `<li class="need"><button type="button" class="got" data-got="${esc(l.n)}" aria-label="I have ${esc(l.n)}"><i>□</i><span>${esc(l.n)}</span></button></li>`)
   const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}</span></li>`)
-  const max = hit.toBuy === 0 ? 5 : 10
+  const max = 10
   let lines = [...need, ...have]
   let more = ''
   if (lines.length > max) { more = `<li class="more-lines"><i></i><span>+ ${lines.length - (max - 1)} more you have</span></li>`; lines = lines.slice(0, max - 1) }
@@ -272,11 +272,13 @@ function renderRail(first) {
   })
   const track_w = slotX(want.length) + 40
   track.style.width = track_w + 'px'
-  track.style.height = maxH + 44 + 'px'
+  track.style.height = Math.max(maxH + 44, window.innerWidth < 520 ? 460 : 600) + 'px'
   // snap points, one per ticket, so a swipe lands on a ticket
   track.querySelectorAll('.snap').forEach((s) => s.remove())
   want.forEach((_, i) => { const s = document.createElement('i'); s.className = 'snap'; s.style.left = slotX(i) - PAD() + 'px'; track.appendChild(s) })
   $('#top').classList.toggle('ready', !!hits[0] && hits[0].toBuy === 0)
+  $('#top').classList.toggle('none', !hits.length)
+  if (!hits.length) wrap.scrollLeft = 0
   if (!rm) wake()
   requestAnimationFrame(railButtons)
 }
@@ -303,7 +305,9 @@ function renderLabels() {
   tapes.forEach((t) => t.classList.remove('extra'))
   let more = box.querySelector('.more-tape')
   if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
-  more.hidden = true
+  const fold = window.innerWidth <= 520 && extra > 0
+  if (fold && !$('#kitchen').classList.contains('open')) tapes.slice(5).forEach((t) => t.classList.add('extra'))
+  more.hidden = !fold
   more.textContent = $('#kitchen').classList.contains('open') ? 'Fewer' : `+${extra} more`
   $('#k-count').textContent = `${used} ${plural(used, 'label', 'labels')}${idle.size ? ` · ${idle.size} not in any recipe` : ''}`
   const st = $('#staples')
@@ -452,7 +456,7 @@ function update(first) {
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
   const ready = hits.filter((h) => h.toBuy === 0).length
-  $('#r-count').textContent = hits.length ? `${hits.length} of ${RECIPES.length}${ready ? ` · ${ready} ready` : ''}` : ''
+  $('#r-count').textContent = hits.length ? `${hits.length} of ${RECIPES.length} use your kitchen${ready ? ` · ${ready} ready` : ''}` : `0 of ${RECIPES.length} yet`
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -608,16 +612,24 @@ $('#close-tix').addEventListener('click', (e) => { const b = e.target.closest('[
 // the pass: enamel shade, chrome rim, a warm bulb, and a cone of light that
 // falls on the wall behind ticket No. 01.
 function lampSVG() {
+  // enamel shade: dark body, a cool ceiling highlight, a warm rim where the
+  // orange wall bounces back, a hot bulb with bloom under it
   return `<svg viewBox="0 0 150 230" aria-hidden="true"><defs>
-<linearGradient id="enamel" x1="0" x2="1"><stop offset="0" stop-color="#3b4852"/><stop offset=".22" stop-color="#16212a"/><stop offset=".62" stop-color="#060c10"/><stop offset="1" stop-color="#202b33"/></linearGradient>
+<linearGradient id="enamel" x1="0" x2="1"><stop offset="0" stop-color="#55626b"/><stop offset=".16" stop-color="#25313a"/><stop offset=".5" stop-color="#091015"/><stop offset=".86" stop-color="#1c262e"/><stop offset="1" stop-color="#8a4a22"/></linearGradient>
+<linearGradient id="enamelv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".0"/><stop offset=".8" stop-color="#000" stop-opacity=".0"/><stop offset="1" stop-color="#ff8a3d" stop-opacity=".35"/></linearGradient>
 <linearGradient id="chrome" x1="0" x2="1"><stop offset="0" stop-color="#8b949b"/><stop offset=".3" stop-color="#f4f6f7"/><stop offset=".55" stop-color="#9aa3aa"/><stop offset=".8" stop-color="#e3e7ea"/><stop offset="1" stop-color="#6f787f"/></linearGradient>
-<radialGradient id="bulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff1d6"/><stop offset="1" stop-color="#ffb56b"/></radialGradient></defs>
+<radialGradient id="bulb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff4e0"/><stop offset="1" stop-color="#ffc27f"/></radialGradient>
+<radialGradient id="bloom" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3dc" stop-opacity=".95"/><stop offset=".3" stop-color="#ffd49a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></radialGradient></defs>
 <line x1="75" y1="-900" x2="75" y2="98" stroke="#0b1217" stroke-width="2"/>
 <rect x="68" y="92" width="14" height="10" rx="2" fill="url(#chrome)"/><rect x="63" y="100" width="24" height="12" rx="3" fill="url(#enamel)"/>
 <path d="M58 110 h34 l41 80 q-58 13 -116 0z" fill="url(#enamel)"/>
-<path d="M63 114 h6 l-34 70 q-6 -1 -11 -2z" fill="#fff" opacity=".16"/>
+<path d="M58 110 h34 l41 80 q-58 13 -116 0z" fill="url(#enamelv)"/>
+<path d="M63 114 h7 l-33 69 q-7 -1 -12 -2z" fill="#fff" opacity=".2"/>
+<path d="M66 116 h2 l-30 64 h-2z" fill="#fff" opacity=".55"/>
+<path d="M92 110 l41 80" stroke="#ff9a52" stroke-width="2" opacity=".55" fill="none"/>
 <ellipse cx="75" cy="191" rx="58.5" ry="9" fill="none" stroke="url(#chrome)" stroke-width="3"/>
-<ellipse cx="75" cy="192" rx="55" ry="7.5" fill="#4a250d"/>
+<ellipse cx="75" cy="192" rx="55" ry="7.5" fill="#3a1d0a"/>
+<ellipse class="bloom" cx="75" cy="200" rx="92" ry="38" fill="url(#bloom)"/>
 <ellipse cx="75" cy="193" rx="44" ry="5.6" fill="url(#bulb)"/></svg>`
 }
 function hangSetLamps() {
@@ -626,7 +638,7 @@ function hangSetLamps() {
     const l = document.createElement('div')
     l.className = 'set-lamp'
     l.setAttribute('aria-hidden', 'true')
-    l.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="s$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#s$1)')
+    l.innerHTML = lampSVG().replace(/id="(enamelv|enamel|chrome|bulb|bloom)"/g, 'id="s$1"').replace(/url\(#(enamelv|enamel|chrome|bulb|bloom)\)/g, 'url(#s$1)')
     const tr = document.createElement('div')
     tr.className = 'ceiling-track set'
     tr.setAttribute('aria-hidden', 'true')
@@ -646,7 +658,7 @@ function placeLamps() {
   const lw = lamp.offsetWidth || 210
   const sc = lw / 150
   const narrow = window.innerWidth < 860
-  const top = railTop - 194 * sc - (narrow ? 22 : 58)
+  const top = railTop - 194 * sc - (narrow ? 22 : 40)
   lamp.style.left = cx - lw / 2 + 'px'
   lamp.style.top = top + 'px'
   lamp.style.visibility = cx < -lw || cx > pass.width + lw ? 'hidden' : ''
@@ -834,7 +846,7 @@ const Camera = (() => {
       if (!e.isIntersecting || reduced()) continue
       io.unobserve(e.target)
       e.target.querySelectorAll('.stub').forEach((st, i) => {
-        st.style.setProperty('--d', (i * 55) + 'ms')
+        st.style.setProperty('--d', Math.min(i * 28, 520) + 'ms')
         st.classList.remove('drop'); void st.offsetWidth; st.classList.add('drop')
       })
       if (typeof Wall !== 'undefined') { const until = performance.now() + 2600; const loop = () => { Wall.draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }

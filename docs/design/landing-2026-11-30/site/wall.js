@@ -23,31 +23,40 @@ void main(){
   float T=144.;vec2 c=floor(pg/T);vec2 f=pg-c*T;
   float tone=h(c)-.5;
   float ed=min(min(f.x,T-f.x),min(f.y,T-f.y));
-  float grout=1.-smoothstep(1.2,2.6,ed);
-  vec3 n=vec3(0.,0.,1.);float bw=10.;
-  n.x+=-(1.-clamp(f.x/bw,0.,1.))*.45+(1.-clamp((T-f.x)/bw,0.,1.))*.45;
-  n.y+=-(1.-clamp(f.y/bw,0.,1.))*.45+(1.-clamp((T-f.y)/bw,0.,1.))*.45;
+  float grout=1.-smoothstep(1.4,3.2,ed);
+  // glazed face: a pillowed tile (glaze pools thicker at the centre), rounded bevel
+  vec2 q=(f-T*.5)/(T*.5);
+  vec3 n=vec3(-q*.06*(1.+tone*.6),1.);
+  float bw=12.;
+  n.x+=-pow(1.-clamp(f.x/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.x)/bw,0.,1.),2.)*.9;
+  n.y+=-pow(1.-clamp(f.y/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.y)/bw,0.,1.),2.)*.9;
   n=normalize(n);
   float y=c.y*T+T*.5;
   float nf=clamp((y-uNightA)/max(1.,uNightB-uNightA),0.,1.);
-  float th=h(c+7.31)*.14;
-  float night=max(smoothstep(th,th+.22,nf),uDark);
-  float amb=mix(.8,.15,night);
-  vec3 base=uWall*(1.+tone*.07);
-  vec3 col=base*amb*(.93+.07*n.z);
+  float prox=0.;
+  for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dl=uL[i].xy-(c*T+T*.5-vec2(0.,uScroll)); prox=max(prox,exp(-dot(dl,dl)/(uL[i].w*uL[i].w*.8))); }
+  float th=h(c+7.31)*.3+prox*.55;
+  float night=max(smoothstep(th,th+.1,nf),uDark);
+  float amb=mix(.7,.13,night);
+  vec3 base=uWall*(1.+tone*.08);
+  vec3 col=base*amb*(.9+.1*n.z);
+  // the glaze mirrors the ceiling: a soft bright band near each tile's top
+  float refl=smoothstep(.0,.25,f.y/T)*(1.-smoothstep(.25,.6,f.y/T));
+  col+=vec3(1.,.93,.85)*refl*.05*(1.-night)*n.z;
   for(int i=0;i<6;i++){ if(i>=uNL)break;
-    vec4 L=uL[i];vec2 d=L.xy-fr;float r=L.w;
-    float a=L.z*exp(-dot(d,d)/(r*r));
-    vec3 ld=normalize(vec3(d,260.));
+    vec4 L=uL[i];vec2 d=L.xy-fr;float r=L.w;float dd=dot(d,d);
+    float a=L.z*(.6*exp(-dd/(r*r))+.4/(1.+dd/(r*r)*3.));
+    vec3 ld=normalize(vec3(d,150.));
     float df=max(dot(n,ld),0.);
     vec3 hv=normalize(ld+vec3(0.,0.,1.));
-    float sp=pow(max(dot(n,hv),0.),60.)*a*1.25;
-    col+=uLC*a*df*mix(.62,1.15,night)*(base*1.1+mix(.05,.14,night))+vec3(sp);
+    float nh=max(dot(n,hv),0.);
+    float sp=(pow(nh,260.)*1.3+pow(nh,40.)*.16)*L.z*exp(-dd/(r*r*1.4));
+    col+=uLC*a*df*mix(.7,1.2,night)*(base*1.15+mix(.06,.15,night))+vec3(1.,.95,.86)*sp;
   }
   float sh=0.;
   for(int j=0;j<14;j++){ if(j>=uNB)break;
     vec4 B=uB[j];vec2 lp=vec2(B.x,B.y-600.);float best=1e9;
-    for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dd=B.xy-uL[i].xy; float q=dot(dd,dd); if(q<best){best=q;lp=uL[i].xy;} }
+    for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dd=B.xy-uL[i].xy; float q2=dot(dd,dd); if(q2<best){best=q2;lp=uL[i].xy;} }
     vec2 dir=B.xy-lp;float dl=length(dir);dir=dl>1.?dir/dl:vec2(0.,1.);
     vec2 o=dir*clamp(dl*.05,8.,26.)+vec2(0.,10.);
     vec2 p=fr-B.xy-o;float ca=cos(-uA[j]),sa=sin(-uA[j]);p=vec2(ca*p.x-sa*p.y,sa*p.x+ca*p.y);
@@ -55,8 +64,9 @@ void main(){
     sh=max(sh,1.-smoothstep(-10.,22.,s));
   }
   col*=1.-sh*mix(.34,.5,night);
-  col*=1.-grout*mix(.11,.3,night);
-  col+=(h(pg*1.7+uScroll*.0)-.5)*uGrain*.09;
+  col*=1.-grout*mix(.16,.32,night);
+  vec2 gp=floor(fr*uDpr);
+  col+=(h(gp*.37+vec2(13.1,7.7))-.5)*uGrain*.018;
   gl_FragColor=vec4(col,1.);
 }`
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : (console.warn(gl.getShaderInfoLog(o)), null) }
@@ -95,7 +105,7 @@ void main(){
     const lamp = $('#lamps .lamp'), pass = $('#top')
     const lampOn = lamp && pass.classList.contains('lit')
     const push = (el, k, rad) => { if (!el || Ls.length >= 6 || el.hidden) return; const r = el.getBoundingClientRect(); if (!seen(r)) return; Ls.push([r.left + r.width / 2, r.bottom + rad * 0.32, k * (tweaks.lamp / 100), rad]) }
-    if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.15 : 0.78, Math.min(520, W * 0.42))
+    if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.55 : 0.78, Math.min(pass.classList.contains('ready') ? 680 : 520, W * (pass.classList.contains('ready') ? 0.55 : 0.42)))
     document.querySelectorAll('.set-lamp').forEach((l) => push(l, 0.7, 380))
     push($('.close-lamp'), 0.85, 420)
     // shadow casters: paper in view
@@ -104,7 +114,7 @@ void main(){
     for (const t of tickets.values()) { const tp = t.el.querySelector('.tp'); if (tp && t.el.style.opacity !== '0' && t.y > -24) add(tp, t.th) }
     document.querySelectorAll('.paper, #panel, .close-tix .sp, .tally .stub .sp').forEach((el) => add(el, el.classList.contains('paper') ? -0.021 : 0))
     const nut = $('#nutrition').getBoundingClientRect(), src = $('#sources').getBoundingClientRect()
-    const na = src.bottom + scrollY - 90, nb = Math.max(na + 200, nut.top + scrollY + 70)
+    const na = Math.max(src.bottom + scrollY - 160, nut.top + scrollY - 450), nb = Math.max(nut.top + scrollY + 10, na + 300)
     gl.uniform2f(u.res, W, H); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.scroll, scrollY)
     gl.uniform1f(u.na, na); gl.uniform1f(u.nb, nb)
     gl.uniform1f(u.grain, tweaks.grain / 7)
