@@ -9,7 +9,7 @@ const Wall = (() => {
   const cv = document.createElement('canvas')
   cv.id = 'wall'
   cv.setAttribute('aria-hidden', 'true')
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'low-power' })
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
   if (!gl) return { draw() {}, on: false }
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
   const FS = `precision highp float;

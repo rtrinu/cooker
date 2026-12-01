@@ -300,16 +300,16 @@ function renderLabels() {
   const used = pantry.length - idle.size
   const tapes = [...box.querySelectorAll('.tape')]
   const extra = tapes.length - 5
-  tapes.forEach((t, i) => t.classList.toggle('extra', i < tapes.length - 5))
+  tapes.forEach((t) => t.classList.remove('extra'))
   let more = box.querySelector('.more-tape')
   if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
-  more.hidden = extra <= 0
+  more.hidden = true
   more.textContent = $('#kitchen').classList.contains('open') ? 'Fewer' : `+${extra} more`
   $('#k-count').textContent = `${used} ${plural(used, 'label', 'labels')}${idle.size ? ` · ${idle.size} not in any recipe` : ''}`
   const st = $('#staples')
   const have = new Set(pantry.map((p) => p.toLowerCase()))
   const pool = isExample ? STAPLES : STAPLES.slice(2)
-  st.innerHTML = pool.filter((s) => !have.has(s)).slice(0, 6).map((s) => `<button type="button" class="tape" data-add="${esc(s)}" style="--r:${((hash(s) - 0.5) * 4).toFixed(2)}deg" aria-label="Put up ${esc(s)}">+ ${esc(s)}</button>`).join('')
+  st.innerHTML = pool.filter((s) => !have.has(s)).slice(0, 4).map((s) => `<button type="button" class="tape" data-add="${esc(s)}" style="--r:${((hash(s) - 0.5) * 4).toFixed(2)}deg" aria-label="Put up ${esc(s)}">+ ${esc(s)}</button>`).join('')
   $('#hint').classList.toggle('example', isExample && !unmatched.length)
   const h = hintText()
   if (typeof h === 'string') $('#hint').textContent = h; else $('#hint').innerHTML = h.html
@@ -341,7 +341,7 @@ function renderTally() {
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
   const per = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
   let html = ''
-  for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
+  for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--per:${per};--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
   if (phone && hits.length > 12) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? 'Show the top twelve' : `${hits.length - 12} more down the rail`}</button>`
   $('#tally').innerHTML = html
   if (typeof Camera !== 'undefined') Camera.watch()
@@ -452,7 +452,7 @@ function update(first) {
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
   const ready = hits.filter((h) => h.toBuy === 0).length
-  $('#r-count').textContent = hits.length ? `${hits.length} recipes${ready ? ` · ${ready} ready to cook` : ''}` : ''
+  $('#r-count').textContent = hits.length ? `${hits.length} of ${RECIPES.length}${ready ? ` · ${ready} ready` : ''}` : ''
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -787,6 +787,7 @@ function toggleTweaks(on) {
   tw.classList.toggle('on', on)
   tw.inert = !on
   $('#tw-btn').setAttribute('aria-expanded', String(on))
+  if (typeof Wall !== 'undefined') { const until = performance.now() + 700; const loop = () => { Wall.draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
   if (on) setTimeout(() => tw.focus({ preventScroll: true }), 30)
   else $('#tw-btn').focus()
 }

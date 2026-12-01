@@ -676,3 +676,27 @@ footer .clock{color:#f6eadb;margin-bottom:16px}
   .paper-wrap,.label-wrap{padding-top:124px!important;margin-top:8px}
   .paper-wrap .mini-rail,.label-wrap .mini-rail{top:98px}
 }
+
+/* ---------- v12 ---------- */
+/* the rail's count is a label-maker strip clipped to the rail */
+.rail-meta>span,html.gl .rail-meta>span{background:linear-gradient(180deg,#24292d,#0e1114);color:#f2f2ee;font:700 12px/1 var(--f-print);letter-spacing:.14em;text-transform:uppercase;padding:7px 11px 6px;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 6px -3px var(--shadow);text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.12)}
+.rail-meta .count{color:#f2f2ee!important;font-weight:700}
+.rail-nav button{background:linear-gradient(180deg,#f3f5f6,#a3abb2 60%,#7a838b)!important;border-radius:4px;width:36px;height:36px;color:#0b1217}
+.rail-nav button:disabled{opacity:.35}
+.hint{color:var(--wall-ink)}
+.more{margin-top:14px}
+.closed{margin-top:10px;font:900 14px/1 'Doto',var(--f-print);letter-spacing:.1em;text-transform:uppercase;color:#f6eadb;opacity:.85}
+footer .clock{display:none}
+.sheet .facts div{background:none;border:2px dashed var(--print);border-radius:0}
+.sheet .facts{gap:6px}
+@media (max-width:860px){.kitchen .labels .tape.extra{display:inline-flex}}
+@media (max-width:520px){
+  h1.poster{font-size:calc(100cqi / 6.8 * var(--scale))!important}
+  .right>.rail-wrap{margin-top:104px}
+  .paper-wrap,.label-wrap{padding-top:156px!important}
+  .paper-wrap .mini-rail,.label-wrap .mini-rail{top:130px}
+}
+.more-tape[hidden]{display:none!important}
+.tw,.tw.on{transform:none!important;transition:opacity .2s,visibility .2s}
+.tw{visibility:hidden}.tw.on{visibility:visible}
+.tw{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 30px -18px rgba(0,0,0,.55)!important}
