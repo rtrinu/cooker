@@ -1,0 +1,7 @@
+/* The landing root in the app: its own stacking context, so the fixed WebGL
+   wall (z-index -1) paints above this root's background and below its content. */
+.landing{position:relative;isolation:isolate;min-height:100vh}
+.landing.gl{background:transparent}
+.landing .sheet .sh-wait{margin-top:18px;font-style:italic}
+.landing .label .nm{opacity:.62;font-style:italic}
+.landing .preview-note a,.landing .foot-grid a{color:inherit;text-decoration:underline;text-underline-offset:3px}

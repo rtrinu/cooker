@@ -1,0 +1,231 @@
+// What the homepage's kitchen pass needs from the API, in the shapes its
+// script draws from. Ranking is the app's own finder (the same endpoint the
+// Finder page uses); recipe cards and steps come from the recipe endpoints.
+import {
+  getAllIngredients,
+  getFinder,
+  getRecipeBySlug,
+  getRecipes,
+  getStats,
+  type Nutrition,
+  type RecipeList,
+} from '../api/client'
+
+export type LandingRecipe = {
+  slug: string
+  name: string
+  serves: number | null
+  size: string
+  url: string
+  license: string
+  source: string
+  kcal: number | null
+  protein: number | null
+  carbs: number | null
+  fat: number | null
+  fiber: number | null
+  // How the figures were reached, in words, or '' when there are none.
+  measured: string
+}
+
+type Line = { n: string }
+
+export type LandingHit = {
+  r: LandingRecipe
+  have: Line[]
+  need: Line[]
+  toBuy: number
+  total: number
+  coverage: number
+}
+
+export type LandingDetail = {
+  lines: { n: string; q: string }[]
+  steps: string[]
+  attribution: string
+}
+
+export type LandingApi = {
+  total: number
+  recipes: LandingRecipe[]
+  vocab: string[]
+  rank(pantry: string[]): Promise<{ hits: LandingHit[]; unmatched: string[] }>
+  detail(slug: string): Promise<LandingDetail>
+}
+
+// Lines the PDF parser merged into one ingredient; split back into the
+// card's own two ingredients.
+const MERGED: Record<string, string[]> = {
+  'Frozen chopped spinach, thawed, drained eggs, beaten': ['Frozen chopped spinach, thawed, drained', 'Eggs, beaten'],
+  'Canned low-sodium tomato paste chips Low-sodium tortilla chips': ['Canned low-sodium tomato paste', 'Low-sodium tortilla chips'],
+  'Low-sodium soy sauce leaves Fresh romaine lettuce, outer leaves': ['Low-sodium soy sauce', 'Fresh romaine lettuce, outer leaves'],
+  'Fresh avocado, peeled, pitted, sliced quarters Fresh limes, quartered': ['Fresh avocado, peeled, pitted, sliced', 'Fresh limes, quartered'],
+  'Ground black pepper fennel seed': ['Ground black pepper', 'Fennel seed'],
+  'Vegetable oil small pepper Dried New Mexican chili pepper': ['Vegetable oil', 'Dried New Mexican chili pepper'],
+  'C anned low-sodium black beans, drained, rinsed': ['Canned low-sodium black beans, drained, rinsed'],
+  'chips Low-sodium tortilla chips': ['Low-sodium tortilla chips'],
+}
+
+// Names a cook would write on a label, for card names the rules below can't
+// shorten well.
+const NAMED: Record<string, string> = {
+  'Eggs, beaten': 'eggs',
+  'Fennel seed': 'fennel seed',
+  'Dried New Mexican chili pepper': 'dried chili pepper',
+  'Fresh romaine lettuce, outer leaves': 'romaine lettuce',
+  'Low-sodium tortilla chips': 'tortilla chips',
+  'Fresh limes, quartered': 'limes',
+  'Egg, beaten': 'eggs',
+  'Enriched all-purpose flour': 'all-purpose flour',
+  'Extra virgin olive oil': 'olive oil',
+  'Raw ground turkey, lean': 'ground turkey',
+  'Tilapia fish filets, raw,': 'tilapia fillets',
+  'Cooked diced chicken,': 'chicken',
+  'Cooked chicken strips': 'chicken strips',
+  'Fresh Lime juice': 'lime juice',
+  'Fresh lime juice (optional)': 'lime juice',
+  'Fresh lemon, juiced': 'lemon',
+  'Lemon zest (make zest from juiced lemon)': 'lemon zest',
+  'Mini whole-wheat rolls (small dinner roll size)': 'whole-wheat rolls',
+  'Whole-wheat lasagna sheets, no-boil, 3 ½” x 7” sheets': 'whole-wheat lasagna sheets',
+  'Low-fat, reduced-sodium cream of chicken soup': 'cream of chicken soup',
+  'Pepitas/Pumpkin seeds': 'pumpkin seeds',
+  'Low-fat granola, no fruit': 'granola',
+  'Brown and wild rice blend, dry': 'brown and wild rice',
+  'Brown rice, long-grain, regular, dry': 'brown rice',
+  'Lentils, green or brown, dry': 'lentils',
+  'Canned low-sodium garbanzo beans (chickpeas), drained, rinsed': 'chickpeas',
+  'Canned low-sodium garbanzo beans (chickpeas), with liquid': 'chickpeas',
+  'Low-sodium meatless spaghetti sauce': 'spaghetti sauce',
+  'Fat-free half and half': 'half and half',
+}
+
+const DROP =
+  /^(fresh|frozen|canned|cooked|raw|low-sodium|low-fat|reduced-fat|reduced-sodium|fat-free|extra-lean|lean|light)\s+/i
+const KEEP_CASE = new Set(['Dijon', 'Swiss', 'Navy', 'Mexican', 'Worcestershire', 'Granny', 'Smith'])
+
+// "Canned low-sodium black beans, drained, rinsed" reads "black beans".
+function labelName(name: string) {
+  if (NAMED[name]) return NAMED[name]
+  let s = name.replace(/\s*\([^)]*\)/g, '').replaceAll('*', '')
+  s = s.split(',')[0].trim()
+  let prev = ''
+  while (prev !== s) {
+    prev = s
+    s = s.replace(DROP, '')
+  }
+  return s
+    .trim()
+    .replace(/,$/, '')
+    .split(/\s+/)
+    .map((w) => (KEEP_CASE.has(w) ? w : w.toLowerCase()))
+    .join(' ')
+}
+
+function cardParts(name: string) {
+  return MERGED[name] ?? [name]
+}
+
+function cleanTitle(name: string) {
+  return name.replace(/\s*\([^)]*\)/g, '').trim()
+}
+
+function measuredNote(n: Nutrition | null | undefined) {
+  if (!n) return ''
+  const share = n.lines_total ? `${n.lines_used} of ${n.lines_total} lines measured` : 'from ingredient data'
+  return `Worked out from Cooker's ingredient data, ${share}.`
+}
+
+function toRecipe(r: RecipeList): LandingRecipe {
+  const n = r.nutrition
+  return {
+    slug: r.slug ?? String(r.id),
+    name: cleanTitle(r.name),
+    serves: r.servings ?? null,
+    size: r.serving_size,
+    url: r.source_url,
+    license: r.license,
+    source: r.source_title,
+    kcal: n ? n.kcal : null,
+    protein: n ? n.protein_g : null,
+    carbs: n ? n.carbs_g : null,
+    fat: n ? n.fat_g : null,
+    fiber: n ? n.fiber_g : null,
+    measured: measuredNote(n),
+  }
+}
+
+async function allRecipes() {
+  const first = await getRecipes({ pageSize: 100 })
+  const pages = Math.ceil(first.count / 100)
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) => getRecipes({ page: i + 2, pageSize: 100 })),
+  )
+  return [first, ...rest].flatMap((page) => page.items)
+}
+
+// Words the label writer completes to: every ingredient the app knows by its
+// label name, most used first, then the staples the page suggests.
+function vocabulary(names: string[], extra: string[]) {
+  const count = new Map<string, number>()
+  for (const name of names)
+    for (const part of cardParts(name)) {
+      const w = labelName(part)
+      if (w) count.set(w, (count.get(w) ?? 0) + 1)
+    }
+  for (const w of extra) count.set(w, (count.get(w) ?? 0) + 50)
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).map(([w]) => w)
+}
+
+export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
+  const [stats, list, ingredients] = await Promise.all([getStats(), allRecipes(), getAllIngredients()])
+  const recipes = list.map(toRecipe)
+  const bySlug = new Map(recipes.map((r) => [r.slug, r]))
+  const details = new Map<string, Promise<LandingDetail>>()
+
+  return {
+    total: stats.recipes,
+    recipes,
+    vocab: vocabulary(
+      ingredients.items.map((i) => i.name),
+      staples,
+    ),
+    async rank(pantry) {
+      if (!pantry.length) return { hits: [], unmatched: [] }
+      const res = await getFinder({ ingredients: pantry.join(', '), mode: 'any', pageSize: 100 })
+      const hits = res.items.map((item): LandingHit => {
+        const slug = item.recipe.slug ?? String(item.recipe.id)
+        const need = item.missing.flatMap((name) => cardParts(name).map((part) => ({ n: labelName(part) })))
+        return {
+          r: bySlug.get(slug) ?? toRecipe(item.recipe),
+          have: item.matched.map((n) => ({ n })),
+          need,
+          toBuy: need.length,
+          total: Math.max(item.total_ingredients, need.length),
+          coverage: item.pantry_coverage,
+        }
+      })
+      return { hits, unmatched: res.unmatched }
+    },
+    detail(slug) {
+      let p = details.get(slug)
+      if (!p) {
+        p = getRecipeBySlug(slug).then((d) => ({
+          lines: [...d.ingredients]
+            .sort((a, b) => a.position - b.position)
+            .flatMap((line) =>
+              cardParts(line.ingredient.name).map((part, j) => ({ n: labelName(part), q: j === 0 ? line.quantity_text.trim() : '' })),
+            ),
+          steps: d.directions
+            .split('\n')
+            .map((s) => s.trim())
+            .filter(Boolean),
+          attribution: d.attribution,
+        }))
+        p.catch(() => details.delete(slug))
+        details.set(slug, p)
+      }
+      return p
+    },
+  }
+}

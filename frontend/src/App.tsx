@@ -1,11 +1,15 @@
+import { lazy, Suspense } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import SiteLayout from './components/SiteLayout'
 import { usePageTitle } from './lib/usePageTitle'
 import DataPage from './pages/DataPage'
 import FinderPage from './pages/FinderPage'
-import HomePage from './pages/HomePage'
 import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipesPage from './pages/RecipesPage'
+
+// The front page is the kitchen pass: its own header, footer and WebGL wall,
+// loaded on its own so the other pages don't carry its fonts and shader.
+const HomePage = lazy(() => import('./pages/HomePage'))
 
 const elsewhere = [
   { to: '/finder', label: 'The finder' },
@@ -61,8 +65,15 @@ function NotFoundPage() {
 export default function App() {
   return (
     <Routes>
+      <Route
+        index
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-[#1d0e07]" />}>
+            <HomePage />
+          </Suspense>
+        }
+      />
       <Route element={<SiteLayout />}>
-        <Route index element={<HomePage />} />
         <Route path="finder" element={<FinderPage />} />
         <Route path="recipes" element={<RecipesPage />} />
         <Route path="recipes/:slug" element={<RecipeDetailPage />} />

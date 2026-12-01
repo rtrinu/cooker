@@ -1,0 +1,125 @@
+<div class="peek" id="peek" aria-hidden="true"><b id="peek-name"></b><span id="peek-buy"></span><a href="#rail" id="peek-go" tabindex="-1">Rail</a></div>
+<main>
+<section class="pass wrap" id="top" aria-labelledby="title">
+  <div class="lamps" id="lamps" aria-hidden="true"></div>
+  <div class="inner">
+    <header class="top">
+      <a class="mark" href="#top" aria-label="Cooker, back to top"><span>Cooker</span></a>
+      <nav class="nav" aria-label="Cooker"><a href="#ranking">How it ranks</a><a href="/finder">Finder</a><a href="/recipes">Recipes</a><a href="/data">Data</a></nav>
+    </header>
+    <div class="stage">
+      <div class="left">
+        <h1 class="poster" id="title"><span>You already</span> <span>have dinner.</span></h1>
+        <p class="lead">Put up what's in your kitchen. Every recipe goes on the rail, closest first, with what you'd still need marked.</p>
+        <p class="lead-short">Put up what you have. Tap a □ on a ticket when you have it.</p>
+        <div class="kitchen" id="kitchen">
+          <div class="kitchen-h"><span id="k-title">In your kitchen</span><output id="k-count" aria-live="off"></output></div>
+          <div class="labels" id="labels">
+            <div class="writer" id="writer"><label for="add" id="add-label">+ Add</label><div class="field"><span class="ghost" id="ghost" aria-hidden="true"></span><input id="add" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-describedby="hint"></div></div>
+          </div>
+          <p class="hint" id="hint">Example kitchen. Tap a label to take it down, or write your own.</p>
+          <div class="more"><div class="more-h" id="more-h">More labels</div><div class="labels" id="staples" aria-labelledby="more-h"></div></div>
+        </div>
+      </div>
+      <div class="right" id="rail">
+        <div class="rail-meta"><span><span class="cf">Closest first · </span><span class="count" id="r-count"></span></span>
+          <div class="rail-nav"><button type="button" id="prev" aria-label="Earlier tickets"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="next" aria-label="Later tickets"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+        <div class="rail-wrap" id="rail-wrap" tabindex="0" role="region" aria-label="Recipes on the rail, closest first">
+          <div class="rail-track" id="track"><div class="rail-bar"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ranking band wrap" id="ranking" aria-labelledby="rk-h">
+  <div class="inner">
+    <span class="clock" aria-hidden="true">Service · 18:30</span>
+    <div class="sec-head stack"><h2 id="rk-h">The whole rail.</h2></div>
+    <p class="now" id="now" aria-live="off"></p>
+    <div class="legend" aria-hidden="true"><span><i class="h"></i>what you have</span><span><i class="n"></i>still to buy</span></div>
+    <div class="tally-wrap"><div class="stubs" id="tally"></div></div>
+    <ol class="rules vh" aria-label="How the rail is ordered">
+      <li><b>1. Fewest to buy</b>The recipe you can finish with the shortest shopping list goes first.</li>
+      <li><b>2. Then most of yours</b>On a tie, the one that uses more of what you already have.</li>
+      <li><b>3. Then A to Z</b>Still tied, it's alphabetical. There's no other scoring.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sources band wrap" id="sources" aria-labelledby="so-h">
+  <div class="inner">
+    <span class="clock" aria-hidden="true">Delivery · 19:45</span>
+    <div class="sec-head stack"><h2 id="so-h">Recipes with a paper trail.</h2><p>Cooker uses public-domain and openly licensed collections, and every recipe says where it came from.</p></div>
+    <div class="docket">
+      <div class="paper-wrap pool"><div class="mini-rail" aria-hidden="true"></div><div class="paper">
+        <h3>Delivery docket</h3>
+        <dl>
+          <dt>From</dt><dd>USDA Team Nutrition</dd>
+          <dt>Book</dt><dd>Recipes for Healthy Kids: Cookbook for Homes</dd>
+          <dt>Licence</dt><dd>Public domain, U.S. Government work</dd>
+          <dt>Here</dt><dd><span id="n-recipes">30</span> recipes, each linked to its original card</dd>
+        </dl>
+        <span class="stamp">Public domain</span>
+      </div></div>
+      <div class="why">
+        <p class="hand">Nothing scraped, nothing borrowed without asking.</p>
+        <p>If a collection's licence doesn't let Cooker share it, it isn't on the rail.</p>
+        <a href="https://www.fna.usda.gov/tn/recipes-healthy-kids-cookbook-homes" rel="noopener">The original cookbook at USDA ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="measured band wrap on-ink" id="nutrition" aria-labelledby="nu-h">
+  <div class="inner">
+    <span class="clock" aria-hidden="true">Service · 21:10</span>
+    <div class="sec-head"><h2 id="nu-h">Only numbers someone measured.</h2><p>Nutrition comes from the recipe card or from sourced ingredient data. Cooker never fills a gap with a guess.</p></div>
+    <div class="panel-wrap">
+      <div class="label-wrap pool">
+        <div class="mini-rail" aria-hidden="true"></div>
+        <div class="flip" id="flip"><div class="front ticket lead1" id="panel-front" aria-hidden="true" inert></div><div class="label" id="panel"></div></div>
+        <p class="scrawl s1" aria-hidden="true">straight off the card<svg viewBox="0 0 120 60"><path d="M112 6 C 80 6, 40 14, 10 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 30 L 9 48 L 26 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="scrawl s3" aria-hidden="true">every figure keeps its source and licence<svg viewBox="0 0 120 60"><path d="M114 14 C 80 6, 40 20, 10 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 28 L 9 48 L 26 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <p class="scrawl s2" aria-hidden="true">nobody measured these, so no number<svg viewBox="0 0 120 60"><path d="M114 40 C 80 50, 40 40, 10 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 30 L 9 10 L 28 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="close wrap" aria-labelledby="cl-h">
+  <div class="inner close-in close-top">
+    <span class="clock" aria-hidden="true">Last orders · 23:40</span>
+    <h2 id="cl-h">What's in your kitchen?</h2>
+  </div>
+  <div class="inner close-hang pool"><div class="close-rail" aria-hidden="true"></div><div class="close-tix" id="close-tix"></div></div>
+  <div class="inner close-in">
+    <form class="close-form" id="close-form" autocomplete="off">
+      <label class="vh" for="close-add">Something you have</label>
+      <span class="close-tape"><input id="close-add" type="text" placeholder="Write one…" autocapitalize="none" spellcheck="false" enterkeyhint="go"></span>
+      <button class="tape-go" type="submit">Put it up ↑</button>
+    </form>
+    <p class="promise"><span>No account</span><span>No tracking</span><span>No invented numbers</span></p>
+    <p class="preview-note">Cooker is in preview. This page ranks Cooker's <span id="n-recipes-3">30</span> recipes with the same finder as the app, and your kitchen stays on this device. <a href="/finder" id="to-finder">Take it to the finder →</a></p>
+  </div>
+</section>
+</main>
+<div class="svc-clock away" id="svc-clock" aria-hidden="true"><i></i><span>18:00</span></div>
+
+<footer class="wrap on-ink">
+  <div class="inner foot-grid">
+    <p class="closed-big" aria-label="Kitchen closed at 23:58"><span>Kitchen</span><span>closed.</span><time>23:58</time></p>
+    <div><div class="fmark mark"><span>Cooker</span></div><p>Cook from what you have.</p><p class="zreport" id="zreport" aria-label="End of service tally"></p></div>
+    <div><h3>Credits</h3><p>Recipes: USDA Team Nutrition, public domain. Cooker holds <span id="n-recipes-2">30</span> of them. <a href="/data">Data and licences →</a></p></div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" tabindex="-1" inert>
+  <button class="x" type="button" id="sh-close" aria-label="Close recipe">×</button>
+  <div id="sh-body"></div>
+</aside>
+
+<div class="guides" aria-hidden="true"><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+<div class="vh" aria-live="polite" id="live"></div>
