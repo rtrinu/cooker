@@ -398,3 +398,7 @@ Creativity moved from 8 to 8.5 with the evening sequence and has held there. Des
 | v20 | 7.75 | Dusk default wall (low house light, cone-shaped lamp pools, cream text); delivery and nutrition staged beside their objects; recipe sheet pulled down as a hanging ticket; Big Shoulders Stencil display, Bricolage Grotesque condensed titles, Caveat Brush hand in mixed case |
 
 Design 7.5, Usability 7.5, Creativity 8.5, Content 8. The critic now names the wall material as the weakest thing on the page ("everything placed on the wall is better crafted than the wall"): crazing too faint to see, a diffuse wash rather than a cone, grout glints behind the hero's text, a hotspot on bare tile in the empty state. Eleven rounds since v6 have landed between 7.3 and 7.8.
+
+## Final
+
+v20 kept as the final page. The tweak panel (versions, colours, fonts, sizes) was the owner's tool during the rounds and is removed: no button, no panel, no stored tweak settings; the page runs on the v20 defaults (dusk wall, stencil display, Bricolage titles, Caveat Brush hand).

@@ -52,7 +52,7 @@ const OPTIONS = {
 }
 const RANGES = [['scale', 'Type', 85, 120, 1, '%'], ['density', 'Spacing', 75, 130, 1, '%'], ['swing', 'Swing', 0, 200, 5, '%'], ['lamp', 'Lamps', 0, 150, 5, '%'], ['grain', 'Grain', 0, 20, 1, '']]
 const MARKS = { heat: null, yellow: '#ffd23f', pink: '#ff8fc7', green: '#7ee08a' }
-let tweaks = { ...TWEAK_DEFAULTS, ...store.get('cooker-tweaks', {}) }
+let tweaks = { ...TWEAK_DEFAULTS }
 
 function applyTweaks() {
   const root = document.documentElement
@@ -682,7 +682,7 @@ function placeLamps() {
   // labels on a phone), so it never crosses text
   const nav = $('.nav').getBoundingClientRect(), mark = $('.mark').getBoundingClientRect()
   const absX = pass.left + cx
-  const clear = false && !narrow && !(absX > nav.left - 24 && absX < nav.right + 24) && !(absX > mark.left - 24 && absX < mark.right + 24) && !(absX > $('#tw-btn').getBoundingClientRect().left - 24)
+  const clear = false && !narrow && !(absX > nav.left - 24 && absX < nav.right + 24) && !(absX > mark.left - 24 && absX < mark.right + 24)
   let canopy = box.querySelector('.canopy')
   if (!canopy) { canopy = document.createElement('div'); canopy.className = 'canopy'; box.appendChild(canopy) }
   canopy.hidden = !clear
@@ -769,7 +769,7 @@ function closeSheet() {
 $('#sh-close').addEventListener('click', closeSheet)
 $('#scrim').addEventListener('click', closeSheet)
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); else if ($('#tw').classList.contains('on')) toggleTweaks(false) }
+  if (e.key === 'Escape') { if ($('#sheet').classList.contains('on')) closeSheet(); }
   if (e.key === 'Tab' && $('#sheet').classList.contains('on')) {
     const f = [...$('#sheet').querySelectorAll('button,a,[tabindex]')].filter((x) => !x.disabled)
     if (!f.length) return
@@ -782,48 +782,6 @@ function routeHash() {
   if (m && BY_SLUG[m[1]]) openSheet(m[1])
 }
 window.addEventListener('hashchange', routeHash)
-
-// ---------- tweak panel ----------
-function buildTweaks() {
-  for (const seg of document.querySelectorAll('.tw .seg')) {
-    const key = seg.dataset.key
-    seg.innerHTML = OPTIONS[key].map(([v, label, sw]) => `<label><input type="radio" name="tw-${key}" value="${v}" id="tw-${key}-${v}"${tweaks[key] === v ? ' checked' : ''}><span>${sw ? `<i class="sw" style="background:${sw}"></i>` : ''}${label}</span></label>`).join('')
-  }
-  $('#ranges').innerHTML = RANGES.map(([k, label, min, max, step, unit]) => `<div class="range"><label for="tw-${k}">${label}</label><input type="range" id="tw-${k}" min="${min}" max="${max}" step="${step}" value="${tweaks[k]}"><output for="tw-${k}">${tweaks[k]}${unit}</output></div>`).join('')
-  const latest = VERSION.list[VERSION.list.length - 1].id
-  $('#vers').innerHTML = VERSION.list.map((v) => `<a href="${v.id === latest ? 'index.html' : v.href}"${v.id === VERSION.current ? ' aria-current="page"' : ''}><b>${v.id}</b><small>${esc(v.note)}</small></a>`).join('') +
-    '<a class="dirs" href="directions.html"><b>A·B·C</b><small>Sketches</small></a>'
-}
-$('#tw').addEventListener('change', (e) => {
-  const i = e.target
-  if (i.type === 'radio') { tweaks[i.name.slice(3)] = i.value; applyTweaks(); afterTweak() }
-})
-$('#tw').addEventListener('input', (e) => {
-  const i = e.target
-  if (i.type !== 'range') return
-  const k = i.id.slice(3)
-  tweaks[k] = Number(i.value)
-  const r = RANGES.find((x) => x[0] === k)
-  i.nextElementSibling.textContent = i.value + r[5]
-  applyTweaks()
-  if (k === 'scale' || k === 'density') afterTweak()
-  if (k === 'swing') for (const t of tickets.values()) { t.w += 0.6 * (tweaks.swing / 100); wake() }
-})
-let afterT
-function afterTweak() { clearTimeout(afterT); afterT = setTimeout(() => { renderRail(false); placeLamps() }, 60) }
-function toggleTweaks(on) {
-  const tw = $('#tw')
-  tw.classList.toggle('on', on)
-  tw.inert = !on
-  $('#tw-btn').setAttribute('aria-expanded', String(on))
-  if (typeof Wall !== 'undefined') { const until = performance.now() + 700; const loop = () => { Wall.draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
-  if (on) setTimeout(() => tw.focus({ preventScroll: true }), 30)
-  else $('#tw-btn').focus()
-}
-$('#tw-btn').addEventListener('click', () => toggleTweaks(!$('#tw').classList.contains('on')))
-$('#tw-close').addEventListener('click', () => toggleTweaks(false))
-$('#tw-reset').addEventListener('click', () => { tweaks = { ...TWEAK_DEFAULTS }; applyTweaks(); buildTweaks(); afterTweak() })
-$('#tw-kitchen').addEventListener('click', () => { pantry = [...EXAMPLE]; isExample = true; update() })
 
 // ---------- close: write a label here, see it go up on the wall ----------
 $('#close-form').addEventListener('submit', (e) => {
@@ -912,7 +870,6 @@ const Camera = (() => {
 function start(saved) {
   if (saved && Array.isArray(saved.pantry)) { pantry = saved.pantry; isExample = !!saved.isExample }
   applyTweaks()
-  buildTweaks()
   $('#n-recipes').textContent = RECIPES.length
   $('#n-recipes-2').textContent = RECIPES.length
   update(true)
