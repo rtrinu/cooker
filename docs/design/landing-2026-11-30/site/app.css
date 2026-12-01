@@ -806,3 +806,21 @@ body:has(#sheet.on) .svc-clock,body:has(.tw.on) .svc-clock{opacity:0}
   .sheet .facts>*{grid-column:span 2}
   .sheet .facts>*:nth-child(n+4){grid-column:span 3}
 }
+
+/* ---------- v19 ---------- */
+/* before the wall's first frame: the pass in the dark, not a flat fallback */
+html:not(.gl):not(.nogl){background:#1d0e07}
+html:not(.gl):not(.nogl) body,html:not(.gl):not(.nogl) main{background:transparent}
+html:not(.gl):not(.nogl) main::before,html:not(.gl):not(.nogl) main::after,html:not(.gl):not(.nogl) .pass::before{opacity:0}
+.tally-wrap{margin-top:0}
+.svc-clock{transition:opacity .25s,color .6s}
+.svc-clock.dodge:not(.peek .svc-clock){opacity:.12}
+@media (max-width:1100px){.rail-meta .cf{display:none}}
+/* section times as printer chips */
+main .clock{border:0;background:#140b06;color:#ffb26b;opacity:1;padding:7px 11px 5px;border-radius:2px;text-shadow:0 0 8px rgba(255,140,60,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 12px -8px rgba(0,0,0,.6)}
+.zreport{display:grid;grid-template-columns:1fr auto;gap:4px 24px;max-width:300px;margin-top:22px;padding:14px 16px 18px;background:var(--paper);color:var(--print);font:400 13px/1.3 var(--f-print);text-transform:uppercase;letter-spacing:.04em;box-shadow:0 14px 18px -12px rgba(0,0,0,.6);transform:rotate(-1deg)}
+.zreport span:first-child{grid-column:1/-1;font:900 14px/1 'Doto',var(--f-print);border-bottom:2px dashed var(--print);padding-bottom:8px;margin-bottom:4px}
+.zreport b{text-align:right}
+.peek .svc-clock span{background:none;padding:0;font-weight:900;color:inherit}
+footer .foot-grid .zreport,footer .foot-grid .zreport span,footer .foot-grid .zreport b{color:var(--print)}
+footer .foot-grid .zreport{font-size:13px;line-height:1.35}

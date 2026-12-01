@@ -10,7 +10,7 @@ const Wall = (() => {
   cv.id = 'wall'
   cv.setAttribute('aria-hidden', 'true')
   const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
-  if (!gl) return { draw() {}, on: false }
+  if (!gl) { document.documentElement.classList.add('nogl'); return { draw() {}, on: false } }
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
   const FS = `precision highp float;
 uniform vec2 uRes;uniform float uDpr,uScroll,uNightA,uNightB,uGrain,uDark;uniform vec3 uWall,uLC;
@@ -42,7 +42,7 @@ void main(){
   // text sits on paper-smooth glaze: grout and glints fade under copy
   float calm=0.;
   for(int k=0;k<8;k++){ if(k>=uNT)break; vec4 R=uT[k]; vec2 dq=abs(fr-R.xy)-R.zw; calm=max(calm,1.-smoothstep(0.,26.,max(dq.x,dq.y))); }
-  float amb=mix(.6,.16,night);
+  float amb=mix(.5,.22,night);
   vec3 base=uWall*(1.+tone*.08);
   vec3 col=base*amb*(.9+.1*n.z);
   // the glaze mirrors the ceiling: a soft bright band near each tile's top
@@ -79,7 +79,7 @@ void main(){
 }`
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : (console.warn(gl.getShaderInfoLog(o)), null) }
   const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS)
-  if (!vs || !fs) return { draw() {}, on: false }
+  if (!vs || !fs) { document.documentElement.classList.add('nogl'); return { draw() {}, on: false } }
   const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr)
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return { draw() {}, on: false }
   gl.useProgram(pr)
@@ -132,7 +132,7 @@ void main(){
     const lamp = $('#lamps .lamp'), pass = $('#top')
     const lampOn = lamp && pass.classList.contains('lit')
     const push = (el, k, rad) => { if (!el || Ls.length >= 6 || el.hidden) return; const r = el.getBoundingClientRect(); const pw = power(el, wanted(el)); if (!(r.bottom > -rad && r.top < H + 200 && r.width > 0)) return; if (pw <= 0.001) return; Ls.push([r.left + r.width / 2, r.bottom + rad * 0.32, k * pw * (tweaks.lamp / 100), rad]) }
-    if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.6 : 1.0, Math.min(pass.classList.contains('ready') ? 760 : 620, W * (pass.classList.contains('ready') ? 0.6 : 0.5)))
+    if (lampOn) push(lamp, pass.classList.contains('ready') ? 1.7 : 1.22, Math.min(pass.classList.contains('ready') ? 820 : 700, W * (pass.classList.contains('ready') ? 0.62 : 0.54)))
     document.querySelectorAll('.set-lamp').forEach((l) => push(l, 0.7, 380))
     push($('.close-lamp'), 0.85, 420)
     // the lamps warm the paper they hang under

@@ -310,7 +310,7 @@ function renderLabels() {
   if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
   $('#kitchen').classList.toggle('bare', !pantry.length)
   const fold = extra > 0
-  if (fold && !$('#kitchen').classList.contains('open')) tapes.slice(keep).forEach((t) => t.classList.add('extra'))
+  if (fold && !$('#kitchen').classList.contains('open')) tapes.forEach((t, i) => { if (i >= keep - 1 && i < tapes.length - 1) t.classList.add('extra') })
   more.hidden = !fold
   more.textContent = $('#kitchen').classList.contains('open') ? 'Fewer' : `+${extra} more`
   $('#k-count').textContent = `${used} ${plural(used, 'label', 'labels')}${idle.size ? ` · ${idle.size} not in any recipe` : ''}`
@@ -327,7 +327,7 @@ function hintText() {
   if (unmatched.length) {
     const w = unmatched[0]
     const c = closeWord(w.toLowerCase())
-    if (c && pantry.some((p) => p.toLowerCase() === c)) return { html: `${esc(c)} is already up, so “${esc(w)}” isn't needed. <button type="button" data-drop="${esc(w)}">Take it down</button>` }
+    if (c && pantry.some((p) => p.toLowerCase() === c)) return { html: `“${esc(w)}” matches nothing. Did you mean ${esc(c)}? It's already up. <button type="button" data-drop="${esc(w)}">Take “${esc(w)}” down</button>` }
     return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in this preview uses “${w}” yet.`
   }
   return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : (matchMedia('(pointer: fine)').matches && window.innerWidth > 860 ? 'Click a label to take it down. Tab finishes a word. Click a □ line on a ticket if you have it.' : 'Tap a label to take it down. Tap a □ line on a ticket if you have it.')
@@ -444,7 +444,13 @@ function placeSideNotes() {
   }
   if (flip) { flip.style.setProperty('--turn', was); flip.style.setProperty('--lift', lw) }
 }
+function renderTallyReceipt() {
+  const z = $('#zreport'); if (!z) return
+  const ready = hits.filter((h) => h.toBuy === 0).length
+  z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${hits.length}</b><span>Ready to cook</span><b>${ready}</b><span>Numbers invented</span><b>0</b>`
+}
 function renderPeek() {
+  renderTallyReceipt()
   const h = hits[0]
   $('#peek-name').textContent = h ? title(h.r.name) : 'Nothing on the rail yet'
   $('#peek-buy').textContent = h ? (h.toBuy === 0 ? 'nothing to buy' : `${h.toBuy} to buy`) : ''
@@ -703,8 +709,9 @@ function placeLamps() {
 }
 // phone bar: the top ticket, while the rail is off screen and the kitchen isn't
 let railSeen = true, kitchenSeen = true
-new IntersectionObserver((es) => { for (const e of es) { if (e.target.id === 'rail-wrap') railSeen = e.isIntersecting; else kitchenSeen = e.isIntersecting } $('#peek').classList.toggle('on', !railSeen && kitchenSeen && hits.length > 0) }, { threshold: 0.05 }).observe(wrap)
-new IntersectionObserver((es) => { for (const e of es) kitchenSeen = e.isIntersecting; $('#peek').classList.toggle('on', !railSeen && kitchenSeen && hits.length > 0) }, { threshold: 0 }).observe($('#kitchen'))
+new IntersectionObserver((es) => { for (const e of es) { if (e.target.id === 'rail-wrap') railSeen = e.isIntersecting; else kitchenSeen = e.isIntersecting } }, { threshold: 0.05 }).observe(wrap)
+addEventListener('scroll', () => { $('#peek').classList.toggle('on', window.innerWidth <= 860 && !railSeen && $('#top').getBoundingClientRect().bottom < 40) }, { passive: true })
+
 $('#peek').addEventListener('click', () => { wrap.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }) })
 
 // ---------- recipe sheet ----------
@@ -858,7 +865,7 @@ const Camera = (() => {
       const p = reduced() ? 1 : Math.min(1, Math.max(0, (H * 0.92 - r.top) / (H * 0.5)))
       const e = p * p * (3 - 2 * p)
       flip.style.setProperty('--turn', (e * 180).toFixed(2) + 'deg')
-      flip.style.setProperty('--lift', (-Math.sin(e * Math.PI) * 26).toFixed(1) + 'px')
+      flip.style.setProperty('--lift', '0px')
       flip.parentElement.classList.toggle('turned', e > 0.92)
     }
     // the service clock: 18:00 at the top of the page, each section's tag on time, 23:58 at the close
@@ -873,6 +880,8 @@ const Camera = (() => {
     const hh = Math.floor(t / 60), mm = Math.floor(t % 60)
     const sc = $('#svc-clock span'); const txt = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0')
     if (sc.textContent !== txt) sc.textContent = txt
+    const ck = $('#svc-clock')
+    if (ck.parentElement !== $('#peek')) { const cr = ck.getBoundingClientRect(); let hitP = false; for (const [x, yy] of [[cr.left + 4, cr.top + cr.height / 2], [cr.right - 4, cr.top + cr.height / 2], [cr.left + cr.width / 2, cr.bottom + 6]]) { const u = document.elementFromPoint(x, yy); if (u && u.closest('.stub, .paper, .label, .flip, .ticket, .close-tix, h2, .sec-head p, .now, .legend, .docket p, .close-form')) hitP = true } ck.classList.toggle('dodge', hitP) }
     $('#svc-clock').classList.toggle('late', t >= 21 * 60)
     $('#svc-clock').classList.toggle('away', $('#top').getBoundingClientRect().bottom > H * 0.5 || (!!end && end.getBoundingClientRect().top < H * 0.95))
     $('#svc-clock').classList.toggle('shut', t >= 23 * 60 + 58)
