@@ -377,3 +377,16 @@ What the critics keep asking for, beyond fixes:
 - a quieter hero left column (fewer labels, scattered on the tile)
 
 Scores move about 0.3 between critics on the same kind of change, so single-round deltas are noise. Best remains v13 and v6 at 7.80.
+
+## Fourth run: the three larger changes (v16 to v19)
+
+Asked for: a ceramic wall, a scroll that plays as one evening, and a quieter hero.
+
+| Version | Score | What changed |
+|---|---|---|
+| v16 | 7.80 | Crazed glaze, lamps warm the paper, each scene's lamp flickers off as it scrolls away, ticket No 01 turns over for the nutrition back, a service clock 18:00 to 23:58, six labels + more |
+| v17 | 7.75 | Shadows locked to paper, house lights dim with scroll, stronger key light, clock top-right, "28 of 30" explained, legend by the meters, ready ticket settles |
+| v18 | 7.80 | Evening dims in a long page gradient, the rail scene gets a lamp, one clock at the close, tapped lines stay put; Design reached 8.0 |
+| v19 | 7.75 | Dark first frame, clock steps aside, newest label always visible, clearer typo message, phone ticket bar with the clock, end-of-service tally |
+
+Creativity moved from 8 to 8.5 with the evening sequence and has held there. Design and Usability trade places round to round around 7.5 to 8. Still asked for, beyond fixes: the middle scenes (delivery, nutrition) staged as objects rather than heading-plus-paragraph; a light theme dark enough that each lamp owns a pool (critics keep preferring the night theme); a recipe sheet that is paper, not a drawer; a display face and hand of its own.
