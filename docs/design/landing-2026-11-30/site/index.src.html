@@ -26,6 +26,7 @@
       <div class="left">
         <h1 class="poster" id="title"><span>You already</span> <span>have dinner.</span></h1>
         <p class="lead">Put up what's in your kitchen. Every recipe goes on the rail, closest first, with what you'd still need marked.</p>
+        <p class="lead-short">Put up what you have. Tap a □ on a ticket when you have it.</p>
         <div class="kitchen" id="kitchen">
           <div class="kitchen-h"><span id="k-title">In your kitchen</span><output id="k-count" aria-live="off"></output></div>
           <div class="labels" id="labels">
@@ -52,7 +53,7 @@
     <div class="sec-head stack"><h2 id="rk-h">The whole rail.</h2><p>Every recipe that uses something in your kitchen goes on the rail. The one with the fewest things to buy comes first.</p></div>
     <p class="now" id="now" aria-live="off"></p>
     <div class="stubs" id="tally"></div>
-    <div class="legend" aria-hidden="true"><span><i class="h"></i>in your kitchen</span><span><i class="n"></i>to buy</span><span>One square for each ingredient on the card</span></div>
+    <div class="legend" aria-hidden="true"><span><i class="h"></i>share of the card in your kitchen</span><span><i class="n"></i>still to buy</span></div>
     <ol class="rules" aria-label="How the rail is ordered">
       <li><b>1. Fewest to buy</b>The recipe you can finish with the shortest shopping list goes first.</li>
       <li><b>2. Then most of yours</b>On a tie, the one that uses more of what you already have.</li>
@@ -106,17 +107,19 @@
 </section>
 
 <section class="close wrap" aria-labelledby="cl-h">
-  <div class="inner close-hang" aria-hidden="true"><div class="close-rail"></div><div class="close-tix" id="close-tix"></div></div>
-  <div class="inner close-in">
+  <div class="inner close-in close-top">
     <span class="clock" aria-hidden="true">Last orders · 23:40</span>
     <h2 id="cl-h">What's in your kitchen?</h2>
+  </div>
+  <div class="inner close-hang"><div class="close-rail" aria-hidden="true"></div><div class="close-tix" id="close-tix"></div></div>
+  <div class="inner close-in">
     <form class="close-form" id="close-form" autocomplete="off">
       <label class="vh" for="close-add">Something you have</label>
       <span class="close-tape"><input id="close-add" type="text" placeholder="Lentils" autocapitalize="none" spellcheck="false" enterkeyhint="go"></span>
-      <button class="tape-btn" type="submit">Put it up</button>
+      <button class="tape-btn" type="submit">Put it up on the rail</button>
     </form>
     <p class="promise"><span>No account</span><span>No tracking</span><span>No invented numbers</span></p>
-    <p class="preview-note">Cooker is in preview. This page runs its real ranking on the 30 USDA recipes it ships with.</p>
+    <p class="preview-note">Cooker is in preview. This page runs its real ranking on the 30 USDA recipes it ships with, and your kitchen stays on this device.</p>
   </div>
 </section>
 </main>
@@ -135,7 +138,7 @@
   <div id="sh-body"></div>
 </aside>
 
-<div class="tw" id="tw" role="dialog" aria-labelledby="tw-h" inert>
+<div class="tw" id="tw" role="dialog" aria-labelledby="tw-h" tabindex="-1" inert>
   <div class="tw-top"><h2 id="tw-h">Tweaks</h2><button type="button" id="tw-close" aria-label="Close tweaks">×</button></div>
   <fieldset><legend>Versions</legend><div class="vers" id="vers"></div></fieldset>
   <fieldset><legend>Wall</legend><div class="seg" data-key="wall"></div></fieldset>

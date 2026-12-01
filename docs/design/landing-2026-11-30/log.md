@@ -197,3 +197,26 @@ Fixed for v5:
 - After READY the lamp stays visibly hotter; the recipe sheet has a torn
   ticket edge and a printed header; the typo hint knows when the suggestion
   is already up and offers to take the misspelling down.
+
+### Round 5 — v5: 7.45
+
+Design 7 · Usability 7.5 · Creativity 8 · Content 8. Most wrong note: "the
+whole rail" was a ragged card grid (squares wrapping) and 2,000 px of stubs
+on a phone. The critic named the gap to 9 as materials and light ("a
+photographed pass, not a vector one") and one continuous camera.
+
+Fixed for v6:
+- Whole rail: each stub has one meter (share of the card you have) and a
+  fixed title box, so stubs line up; on phones it is one long rail you swipe.
+- Ticket titles reserve two lines, so the "to buy" counts share a baseline.
+- The wall has faint glazed tiles and stronger grain; the lamp is mounted to
+  a ceiling canopy where its cord is clear of the header.
+- Evening runs through darker orange, not rust; the dusk headline is cream.
+- Last orders: tag and headline first, then your three under the lamp, then
+  the label you put up on the rail. "28 of 30, 2 use nothing you have" in
+  the rail count.
+- Phone: a one-line instruction under the headline, five labels plus
+  "+6 more", tweak panel as a bottom sheet.
+- After READY, ticket No. 01 stays warm-tinted with a glow; stamp in true red.
+- Suggestions look like loose tape; with your own kitchen they're everyday
+  staples, not the example's two missing items.

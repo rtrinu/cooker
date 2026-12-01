@@ -131,6 +131,7 @@ function tick(now) {
       const st = motionAt(t, t1 - dt + (i + 1) * h)
       t.x = st.p
       if (st.done) t.m = null
+      if (t.hold && t1 - dt + (i + 1) * h >= t.hold && t.el.style.opacity === '0') { t.el.style.transition = 'opacity .18s ease'; t.el.style.opacity = '1' }
       if (!t.hold || t1 - dt + (i + 1) * h >= t.hold) {
         const ay = KY * (t.ty - t.y) - CY * t.vy
         t.vy += ay * h; t.y += t.vy * h
@@ -215,7 +216,7 @@ function renderRail(first) {
       t = { el, x: t0.x, tx: t0.x, m: null, y: t0.y, vy: 0, ty: 0, th: t0.th, w: 0, h: 400, no: i, hold: 0 }
       el.style.transform = `translate3d(${t0.x}px,${t0.y}px,0) rotate(${t0.th}rad)`
       tickets.set(k, t)
-      if (first && !rm) { t.hold = nowS() + Math.min(i, 7) * 0.11; t.ty = 0 }
+      if (first && !rm) { t.hold = nowS() + Math.min(i, 7) * 0.11; t.ty = 0; el.style.opacity = '0' }
       else if (!rm) moveTo(t, nx, Math.min(1.1, 0.5 + (t0.x - nx) / 2600), 0.05)
     }
     const el = t.el
@@ -295,10 +296,18 @@ function renderLabels() {
     box.insertBefore(b, writer)
   }
   const used = pantry.length - idle.size
+  const tapes = [...box.querySelectorAll('.tape')]
+  const extra = tapes.length - 5
+  tapes.forEach((t, i) => t.classList.toggle('extra', i >= 5))
+  let more = box.querySelector('.more-tape')
+  if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
+  more.hidden = extra <= 0
+  more.textContent = $('#kitchen').classList.contains('open') ? 'Fewer' : `+${extra} more`
   $('#k-count').textContent = `${used} ${plural(used, 'label', 'labels')}${idle.size ? ` · ${idle.size} not in any recipe` : ''}`
   const st = $('#staples')
   const have = new Set(pantry.map((p) => p.toLowerCase()))
-  st.innerHTML = STAPLES.filter((s) => !have.has(s)).slice(0, 6).map((s) => `<button type="button" class="tape" data-add="${esc(s)}" style="--r:${((hash(s) - 0.5) * 4).toFixed(2)}deg" aria-label="Put up ${esc(s)}">+ ${esc(s)}</button>`).join('')
+  const pool = isExample ? STAPLES : STAPLES.slice(2)
+  st.innerHTML = pool.filter((s) => !have.has(s)).slice(0, 6).map((s) => `<button type="button" class="tape" data-add="${esc(s)}" style="--r:${((hash(s) - 0.5) * 4).toFixed(2)}deg" aria-label="Put up ${esc(s)}">+ ${esc(s)}</button>`).join('')
   $('#hint').classList.toggle('example', isExample && !unmatched.length)
   const h = hintText()
   if (typeof h === 'string') $('#hint').textContent = h; else $('#hint').innerHTML = h.html
@@ -317,7 +326,8 @@ function hintText() {
 // The standings: the same rail, zoomed out. Every recipe is a stub on a hook,
 // its ingredients printed as squares (filled: in your kitchen).
 function stubHTML(h, i, small) {
-  const cells = h.have.map(() => '<i class="h"></i>').join('') + h.need.map(() => '<i class="n"></i>').join('')
+  const pct = Math.round((h.have.length / h.r.lines.length) * 100)
+  const cells = `<i class="meter"><i style="width:${pct}%"></i></i>`
   const tb = h.toBuy === 0 ? 'ready' : `${h.toBuy} to buy`
   return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ' mini'}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
 <span class="sno">No. ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
@@ -325,9 +335,9 @@ function stubHTML(h, i, small) {
 function renderTally() {
   const rows = hits
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-  const per = window.innerWidth < 640 ? 3 : window.innerWidth < 1000 ? 5 : 7
+  const per = window.innerWidth < 640 ? rows.length : window.innerWidth < 1000 ? 5 : 7
   let html = ''
-  for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
+  for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
   $('#tally').innerHTML = html
   renderClose()
 }
@@ -391,7 +401,8 @@ function update(first) {
   const res = findRecipes(RECIPES, pantry)
   hits = res.hits
   unmatched = res.unmatched
-  $('#r-count').textContent = hits.length ? `· ${hits.length} ${plural(hits.length, 'recipe', 'recipes')}` : ''
+  const off = RECIPES.length - hits.length
+  $('#r-count').textContent = hits.length ? `· ${hits.length} of ${RECIPES.length}${off ? `, ${off} use nothing you have` : ''}` : ''
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -575,8 +586,15 @@ function placeLamps() {
   lamp.style.visibility = cx < -lw || cx > pass.width + lw ? 'hidden' : ''
   // the cord only shows below whatever sits above it (the header, or the
   // labels on a phone), so it never crosses text
-  const above = narrow ? $('#kitchen').getBoundingClientRect().bottom : $('.top').getBoundingClientRect().bottom
-  const from = Math.max(0, above - pass.top + 10 - top)
+  const nav = $('.nav').getBoundingClientRect(), mark = $('.mark').getBoundingClientRect()
+  const absX = pass.left + cx
+  const clear = !narrow && !(absX > nav.left - 24 && absX < nav.right + 24) && !(absX > mark.left - 24 && absX < mark.right + 24) && !(absX > $('#tw-btn').getBoundingClientRect().left - 24)
+  let canopy = box.querySelector('.canopy')
+  if (!canopy) { canopy = document.createElement('div'); canopy.className = 'canopy'; box.appendChild(canopy) }
+  canopy.hidden = !clear
+  canopy.style.left = cx - 22 + 'px'
+  const above = narrow ? $('#kitchen').getBoundingClientRect().bottom : clear ? pass.top : $('.top').getBoundingClientRect().bottom
+  const from = Math.max(0, above - pass.top + (clear ? 0 : 10) - top)
   lamp.style.webkitMaskImage = lamp.style.maskImage = `linear-gradient(transparent ${from}px, #000 ${from + 28}px)`
   const cone = box.querySelector('.cone')
   const bulbY = top + 193 * sc
@@ -694,7 +712,7 @@ function toggleTweaks(on) {
   tw.classList.toggle('on', on)
   tw.inert = !on
   $('#tw-btn').setAttribute('aria-expanded', String(on))
-  if (on) setTimeout(() => tw.querySelector('input:checked,button')?.focus(), 30)
+  if (on) setTimeout(() => tw.focus({ preventScroll: true }), 30)
   else $('#tw-btn').focus()
 }
 $('#tw-btn').addEventListener('click', () => toggleTweaks(!$('#tw').classList.contains('on')))
