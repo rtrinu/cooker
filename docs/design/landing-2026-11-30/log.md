@@ -359,3 +359,21 @@ decide between; nutrition at the top of the recipe sheet; phone labels as one
 swipeable strip; versions near the top of the tweak panel; footer as
 "kitchen closed". Plus the camera: leaving the hero, the rail eases back
 (scale and lift), and the stubs drop onto their hooks in a cascade.
+
+## Third run: chasing 8 (v12 to v15)
+
+The tweak panel is the owner's tool, so critics were told to ignore it. Captures switched to real-time stills and scroll-stitched pages, so the WebGL wall shows as a visitor sees it.
+
+| Version | Score | What changed |
+|---|---|---|
+| v12 | 7.60 | Label-maker rail chip, phone first screen, "N of 30" count |
+| v13 | 7.80 | Glazed tile shader (no per-pixel grain), bevel speculars, staggered lights-off, richer lamp, soft cone |
+| v14 | 7.65 | Lights go off furthest from the lamps first, empty state, rail end-cap clear of the headline, phone kitchen folds to 5 + more |
+| v15 | 7.30 | Darker wall, smooth falloff, calm glaze under copy, top-twelve rail, "Kitchen closed" ending |
+
+What the critics keep asking for, beyond fixes:
+- a wall material that reads as ceramic at 1:1 (crisp specular, crazing), not soft vinyl; v15's darker, pillowed tile went the wrong way
+- a cinematic scroll: lamps switching off one by one, ticket No 01 carried down and flipped for the nutrition beat
+- a quieter hero left column (fewer labels, scattered on the tile)
+
+Scores move about 0.3 between critics on the same kind of change, so single-round deltas are noise. Best remains v13 and v6 at 7.80.
