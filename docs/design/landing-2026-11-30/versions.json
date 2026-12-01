@@ -38,6 +38,12 @@
  {
   "id": "v7",
   "href": "v7.html",
+  "note": "Seventh pass",
+  "score": 7.6
+ },
+ {
+  "id": "v8",
+  "href": "v8.html",
   "note": "Current",
   "score": null
  }

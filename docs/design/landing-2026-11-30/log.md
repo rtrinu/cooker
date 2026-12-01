@@ -244,3 +244,27 @@ Fixed for v7:
   closing input reads as empty tape with a solid button; versions moved to
   the bottom of the tweak panel; pools clipped so phones never scroll
   sideways.
+
+### Round 7 — v7: 7.60
+
+Design 7.5 · Usability 7 · Creativity 8.5 · Content 8. Regressions of my
+own: the darkening gradient put near-black text on mid-brown in the sources
+section (2.2:1), and removing the nutrition feature column moved the label
+under fixed-position arrows, so "nobody measured these" pointed at Fat and
+Fiber. Most wrong note: that misdirected honesty annotation.
+
+Fixed for v8:
+- Night falls by section, not by page percentage: the standings and the
+  docket stay on the day wall (dark text on orange), darkness ramps in at
+  the top of the nutrition section, last orders is night. No text sits on a
+  mid-tone.
+- The label's notes are placed in JS beside the row they describe
+  (Calories; the Sodium/Sugars gap; the source line), outside the label so
+  its torn-edge mask can't clip them; on phones they sit inline under each
+  row.
+- Lamps hang over the docket and the nutrition ticket; paper gets a warm
+  falloff; the hero cone is brighter in daylight.
+- Phone overview: 28 mini stubs four to a rail inside the gutter, rule notes
+  beneath. READY scrolls into view on phones. "Tab finishes a word" only
+  with a fine pointer. Nav shown from 768. Opaque ticket drops. Status line:
+  "2 use nothing you have". Warm scrim behind the recipe sheet.

@@ -158,14 +158,14 @@ function ticketHTML(hit, i, no) {
   let more = ''
   if (lines.length > max) { more = `<li class="more-lines"><i></i><span>+ ${lines.length - (max - 1)} more you have</span></li>`; lines = lines.slice(0, max - 1) }
   const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
-  return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No. ${no2(no)}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
+  return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
 <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
 <div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal a serving</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open" data-open="${r.slug}">Open the recipe <span aria-hidden="true">→</span></button></div></div>`
 }
 function emptyTicketHTML(kind) {
   const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
   const body = kind === 'none' ? 'Put up a label for something in your kitchen: eggs, rice, an onion.' : 'Try a staple from the labels, or check the spelling.'
-  return `<div class="clip"></div><div class="tp"><div class="row"><span>No. --</span><span>Waiting</span></div><div class="rule"></div><h3>${head}</h3><p>${body}</p></div>`
+  return `<div class="clip"></div><div class="tp"><div class="row"><span>No --</span><span>Waiting</span></div><div class="rule"></div><h3>${head}</h3><p>${body}</p></div>`
 }
 // Room on the left of the rail so the first ticket can swing without being cut.
 const PAD = () => (window.innerWidth < 520 ? 28 : 80)
@@ -216,7 +216,7 @@ function renderRail(first) {
       t = { el, x: t0.x, tx: t0.x, m: null, y: t0.y, vy: 0, ty: 0, th: t0.th, w: 0, h: 400, no: i, hold: 0 }
       el.style.transform = `translate3d(${t0.x}px,${t0.y}px,0) rotate(${t0.th}rad)`
       tickets.set(k, t)
-      if (first && !rm) { t.hold = nowS() + Math.min(i, 7) * 0.11; t.ty = 0; el.style.opacity = '0' }
+      if (first && !rm) { t.hold = nowS() + Math.min(i, 7) * 0.11; t.ty = 0 }
       else if (!rm) moveTo(t, nx, Math.min(1.1, 0.5 + (t0.x - nx) / 2600), 0.05)
     }
     const el = t.el
@@ -240,9 +240,10 @@ function renderRail(first) {
         setTimeout(() => { t.w += 2.4 * (tweaks.swing / 100); wake() }, 170)
         const pass = $('#top')
         pass.classList.remove('flare'); void pass.offsetWidth; pass.classList.add('flare')
+        if (window.innerWidth < 860) setTimeout(() => el.querySelector('.buy')?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' }), 120)
       }
     }
-    el.setAttribute('aria-label', hit ? `No. ${no2(i)}: ${title(hit.r.name)}, ${hit.toBuy === 0 ? 'nothing' : hit.toBuy} to buy` : 'No recipes yet')
+    el.setAttribute('aria-label', hit ? `No ${no2(i)}: ${title(hit.r.name)}, ${hit.toBuy === 0 ? 'nothing' : hit.toBuy} to buy` : 'No recipes yet')
     el.setAttribute('role', hit ? 'group' : 'note')
     if (!rm && !fresh) for (const li of el.querySelectorAll('li.need')) {
       if (!prevNeed.has(li.querySelector('span').textContent)) { li.style.setProperty('--hl', 0); requestAnimationFrame(() => requestAnimationFrame(() => li.style.setProperty('--hl', 1))) }
@@ -263,7 +264,7 @@ function renderRail(first) {
       t.land = setTimeout(() => {
         t.ty = 0; el.style.zIndex = ''; t.no = i
         const n = el.querySelector('.no')
-        if (n) { n.textContent = 'No. ' + no2(i); n.classList.remove('stamp'); void n.offsetWidth; n.classList.add('stamp') }
+        if (n) { n.textContent = 'No ' + no2(i); n.classList.remove('stamp'); void n.offsetWidth; n.classList.add('stamp') }
         wake()
       }, T * 1000)
     } else if (!fresh) t.no = i
@@ -320,7 +321,7 @@ function hintText() {
     if (c && pantry.some((p) => p.toLowerCase() === c)) return { html: `${esc(c)} is already up, so “${esc(w)}” isn't needed. <button type="button" data-drop="${esc(w)}">Take it down</button>` }
     return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in this preview uses “${w}” yet.`
   }
-  return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : 'Tap a label to take it down. Tab finishes a word. Tap a □ line on a ticket if you have it.'
+  return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : (matchMedia('(pointer: fine)').matches ? 'Click a label to take it down. Tab finishes a word. Click a □ line on a ticket if you have it.' : 'Tap a label to take it down. Tap a □ line on a ticket if you have it.')
 }
 
 // The standings: the same rail, zoomed out. Every recipe is a stub on a hook,
@@ -330,12 +331,12 @@ function stubHTML(h, i, small) {
   const cells = `<i class="meter"><i style="width:${pct}%"></i></i>`
   const tb = h.toBuy === 0 ? 'ready' : `${h.toBuy} to buy`
   return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ' mini'}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
-<span class="sno">No. ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
+<span class="sno">No ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
 }
 function renderTally() {
   const rows = hits
   if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-  const per = window.innerWidth < 640 ? rows.length : window.innerWidth < 1000 ? 5 : 7
+  const per = window.innerWidth <= 520 ? 4 : window.innerWidth < 1000 ? 5 : 7
   let html = ''
   for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
   $('#tally').innerHTML = html
@@ -391,14 +392,35 @@ function renderNow() {
 
 function renderPanel() {
   const r = hits[0] ? hits[0].r : BY_SLUG['stir-fried-green-rice-eggs-and-ham-turkey-ham'] || RECIPES[0]
-  $('#panel').innerHTML = `<div class="back">Back of ticket No. 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
-<div class="fact big"><span>Calories</span><span>${Math.round(r.kcal)}</span></div><div class="note-row">↑ straight off the card</div>
+  $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
+<div class="fact big"><span>Calories</span><span>${Math.round(r.kcal)}</span><div class="note-row n1" aria-hidden="true">straight off the card</div></div>
 <div class="fact"><span>Protein</span><b>${r.protein} g</b></div><div class="fact"><span>Carbohydrate</span><b>${r.carbs} g</b></div>
 <div class="fact"><span>Fat</span><b>${r.fat} g</b></div><div class="fact"><span>Fiber</span><b>${r.fiber} g</b></div>
-<div class="fact gap"><span>Sodium</span><span>not on the card</span></div><div class="fact gap"><span>Sugars</span><span>not on the card</span></div><div class="note-row">↑ nobody measured these, so no number</div>
-<p class="src">Printed on the USDA Team Nutrition card for this recipe. Public domain.</p>`
+<div class="gaps"><div class="fact gap"><span>Sodium</span><span>not on the card</span></div><div class="fact gap"><span>Sugars</span><span>not on the card</span></div><div class="note-row n2" aria-hidden="true">nobody measured these, so no number</div></div>
+<p class="src">Printed on the USDA Team Nutrition card for this recipe. Public domain.<span class="note-row n3" aria-hidden="true">every figure keeps its source and licence</span></p>`
 }
 
+// On wide screens the notes sit beside the label, each level with its row.
+// They live outside the label, whose torn-edge mask would cut them off.
+function placeSideNotes() {
+  const wrapEl = $('.label-wrap'), label = $('#panel')
+  if (!wrapEl || !label) return
+  wrapEl.querySelectorAll('.side-note').forEach((n) => n.remove())
+  if (window.innerWidth < 861) return
+  const w = wrapEl.getBoundingClientRect()
+  for (const [sel, text] of [['.fact.big', 'straight off the card'], ['.gaps', 'nobody measured these, so no number'], ['.src', 'every figure keeps its source and licence']]) {
+    const row = label.querySelector(sel)
+    if (!row) continue
+    const r = row.getBoundingClientRect()
+    const n = document.createElement('p')
+    n.className = 'side-note'
+    n.setAttribute('aria-hidden', 'true')
+    n.textContent = text
+    n.style.top = r.top - w.top + r.height / 2 + 'px'
+    n.style.left = r.right - w.left + 28 + 'px'
+    wrapEl.appendChild(n)
+  }
+}
 function renderPeek() {
   const h = hits[0]
   $('#peek-name').textContent = h ? title(h.r.name) : 'Nothing on the rail yet'
@@ -420,13 +442,14 @@ function update(first) {
   hits = res.hits
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
-  $('#r-count').textContent = hits.length ? `${hits.length} on the rail${off ? ` · ${off} left off` : ''}` : ''
+  $('#r-count').textContent = hits.length ? `${hits.length} on the rail${off ? ` · ${off} use nothing you have` : ''}` : ''
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
   renderTally()
   renderNow()
   renderPanel()
+  requestAnimationFrame(placeSideNotes)
   renderPeek()
   placeLamps()
   if (!first) announce()
@@ -586,6 +609,16 @@ function lampSVG() {
 <ellipse cx="75" cy="192" rx="55" ry="7.5" fill="#4a250d"/>
 <ellipse cx="75" cy="193" rx="44" ry="5.6" fill="url(#bulb)"/></svg>`
 }
+function hangSetLamps() {
+  for (const wrapEl of document.querySelectorAll('.paper-wrap, .label-wrap')) {
+    if (wrapEl.querySelector('.set-lamp')) continue
+    const l = document.createElement('div')
+    l.className = 'set-lamp'
+    l.setAttribute('aria-hidden', 'true')
+    l.innerHTML = lampSVG().replace(/id="(enamel|chrome|bulb)"/g, 'id="s$1"').replace(/url\(#(enamel|chrome|bulb)\)/g, 'url(#s$1)')
+    wrapEl.prepend(l)
+  }
+}
 function placeLamps() {
   const box = $('#lamps')
   if (!box.children.length) box.innerHTML = `<div class="cone"></div><div class="lamp">${lampSVG()}</div>`
@@ -652,7 +685,7 @@ function openSheet(slug) {
     return `<li class="${has ? 'have' : 'need'}"><i>${has ? '✓' : '□'}</i><span class="q">${l.q ? mendAmount(l.q) : ''}</span><span>${has ? esc(l.n) : `<mark>${esc(l.n)}</mark>`}</span></li>`
   }).join('')
   const steps = r.steps.map((st) => { GLYPH.lastIndex = 0; if (unclear(st)) lost = true; GLYPH.lastIndex = 0; return `<li>${mendAmount(st)}</li>` }).join('')
-  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No. ${no2(hits.indexOf(hit))} · off the rail` : 'Not on your rail yet'}</span><span class="sv">Serves ${r.serves}</span></div>
+  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No ${no2(hits.indexOf(hit))} · off the rail` : 'Not on your rail yet'}</span><span class="sv">Serves ${r.serves}</span></div>
 <h2 id="sh-title">${esc(title(r.name))}</h2>
 <div class="sh-buy">${need.length ? `<b>${need.length}</b> <span>To buy: ${esc(need.map((l) => l.n).join(', '))}</span>` : '<b>0</b> <span>To buy. You have everything on the card.</span>'}</div>
 ${need.length ? '<button type="button" class="copy" id="copy">Copy the shopping list</button>' : ''}
@@ -759,12 +792,13 @@ function start(saved) {
   $('#n-recipes').textContent = RECIPES.length
   $('#n-recipes-2').textContent = RECIPES.length
   update(true)
+  hangSetLamps()
   const lightUp = () => $('#top').classList.add('lit')
   if (reduced()) lightUp(); else setTimeout(lightUp, 380 + Math.min(hits.length, 7) * 110)
   routeHash()
   let rw = window.innerWidth
-  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps() })
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderRail(false); placeLamps() })
+  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderRail(false); placeLamps(); placeSideNotes() })
   window.claude?.hot?.snapshot?.(() => ({ pantry, isExample }))
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})
