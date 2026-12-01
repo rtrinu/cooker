@@ -220,3 +220,27 @@ Fixed for v6:
 - After READY, ticket No. 01 stays warm-tinted with a glow; stamp in true red.
 - Suggestions look like loose tape; with your own kitchen they're everyday
   staples, not the example's two missing items.
+
+### Round 6 — v6: 7.80 (best so far)
+
+Design 7.5 · Usability 7.5 · Creativity 8.5 · Content 8.5. Most wrong note:
+the ordering rules as three equal taped cards, a stock feature grid.
+
+Fixed for v7:
+- **Rules acted out:** each rule is handwritten under the stub where it
+  actually decides the order ("fewest to buy goes first" on No. 01, "tied
+  at 5: more of yours wins", "still tied: A to Z"), computed from the live
+  ranking; the rules stay as a list for screen readers.
+- **Nutrition:** the right-hand feature stack is gone; its claims are
+  handwritten notes on the back of ticket No. 01, which is larger.
+- **Night as light, not hue:** the orange wall stays orange while the ambient
+  light drops; the docket, the nutrition ticket and last orders each sit in
+  their own lamp pool. Tile grout is visible.
+- **Logotype:** the name printed on a small ticket hanging from a hook.
+- Fixes: a blank line on ticket 03 (hidden match notes wrapped; removed
+  from tickets); "+N more" now follows the labels and phones show the newest
+  five; status line reworded ("28 on the rail · 2 left off") and moved next
+  to the arrows, clear of the beam; sheet header on two lines on phones;
+  closing input reads as empty tape with a solid button; versions moved to
+  the bottom of the tweak panel; pools clipped so phones never scroll
+  sideways.

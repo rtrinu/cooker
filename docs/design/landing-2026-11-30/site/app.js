@@ -152,7 +152,7 @@ const no2 = (i) => String(i + 1).padStart(2, '0')
 function ticketHTML(hit, i, no) {
   const r = hit.r
   const need = hit.need.map((l) => `<li class="need"><button type="button" class="got" data-got="${esc(l.n)}" aria-label="I have ${esc(l.n)}"><i>□</i><span>${esc(l.n)}</span></button></li>`)
-  const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}${l.by.toLowerCase() !== l.n.toLowerCase() ? ` <em>← ${esc(l.by)}</em>` : ''}</span></li>`)
+  const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}</span></li>`)
   const max = 10
   let lines = [...need, ...have]
   let more = ''
@@ -293,12 +293,12 @@ function renderLabels() {
     b.innerHTML = `<span>${esc(item)}</span><span class="x" aria-hidden="true">×</span>`
     b.setAttribute('aria-label', `${item}, in your kitchen. Take it down.`)
     if (idle.has(item.toLowerCase())) b.dataset.note = 'no recipe uses this yet'
-    box.insertBefore(b, writer)
+    box.insertBefore(b, box.querySelector('.more-tape') || writer)
   }
   const used = pantry.length - idle.size
   const tapes = [...box.querySelectorAll('.tape')]
   const extra = tapes.length - 5
-  tapes.forEach((t, i) => t.classList.toggle('extra', i >= 5))
+  tapes.forEach((t, i) => t.classList.toggle('extra', i < tapes.length - 5))
   let more = box.querySelector('.more-tape')
   if (!more) { more = document.createElement('button'); more.type = 'button'; more.className = 'more-tape'; more.addEventListener('click', () => { $('#kitchen').classList.toggle('open'); renderLabels() }); box.insertBefore(more, writer) }
   more.hidden = extra <= 0
@@ -339,6 +339,24 @@ function renderTally() {
   let html = ''
   for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
   $('#tally').innerHTML = html
+  // pin each ordering rule to the stub where it actually decides the order
+  const notes = []
+  if (rows[1]) notes.push([0, rows[0].toBuy < rows[1].toBuy ? `fewest to buy goes first` : `fewest to buy goes first`])
+  const tie = rows.findIndex((h, i) => i > 0 && rows[i + 1] && h.toBuy === rows[i + 1].toBuy && h.cover !== rows[i + 1].cover)
+  if (tie > 0) notes.push([tie, `tied at ${rows[tie].toBuy}: more of yours wins`])
+  const az = rows.findIndex((h, i) => rows[i + 1] && h.toBuy === rows[i + 1].toBuy && h.cover === rows[i + 1].cover)
+  if (az >= 0 && az !== tie) notes.push([az, `still tied: A to Z`])
+  const stubs = $('#tally').querySelectorAll('.stub')
+  for (const [i, text] of notes) {
+    const st = stubs[i]
+    if (!st) continue
+    const n = document.createElement('span')
+    n.className = 'rule-note'
+    n.setAttribute('aria-hidden', 'true')
+    n.textContent = text
+    st.appendChild(n)
+    st.closest('.stub-rail').classList.add('noted')
+  }
   renderClose()
 }
 // The close: your top three, still on the rail after service.
@@ -402,7 +420,7 @@ function update(first) {
   hits = res.hits
   unmatched = res.unmatched
   const off = RECIPES.length - hits.length
-  $('#r-count').textContent = hits.length ? `· ${hits.length} of ${RECIPES.length}${off ? `, ${off} use nothing you have` : ''}` : ''
+  $('#r-count').textContent = hits.length ? `${hits.length} on the rail${off ? ` · ${off} left off` : ''}` : ''
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
@@ -634,9 +652,9 @@ function openSheet(slug) {
     return `<li class="${has ? 'have' : 'need'}"><i>${has ? '✓' : '□'}</i><span class="q">${l.q ? mendAmount(l.q) : ''}</span><span>${has ? esc(l.n) : `<mark>${esc(l.n)}</mark>`}</span></li>`
   }).join('')
   const steps = r.steps.map((st) => { GLYPH.lastIndex = 0; if (unclear(st)) lost = true; GLYPH.lastIndex = 0; return `<li>${mendAmount(st)}</li>` }).join('')
-  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No. ${no2(hits.indexOf(hit))} · off the rail` : 'Not on your rail yet'}</span><span>Serves ${r.serves}</span></div>
+  $('#sh-body').innerHTML = `<div class="sh-meta"><span>${hit ? `No. ${no2(hits.indexOf(hit))} · off the rail` : 'Not on your rail yet'}</span><span class="sv">Serves ${r.serves}</span></div>
 <h2 id="sh-title">${esc(title(r.name))}</h2>
-<div class="sh-buy">${need.length ? `<b>${need.length}</b> to buy: ${esc(need.map((l) => l.n).join(', '))}` : '<b>0</b> to buy. You have everything on the card.'}</div>
+<div class="sh-buy">${need.length ? `<b>${need.length}</b> <span>To buy: ${esc(need.map((l) => l.n).join(', '))}</span>` : '<b>0</b> <span>To buy. You have everything on the card.</span>'}</div>
 ${need.length ? '<button type="button" class="copy" id="copy">Copy the shopping list</button>' : ''}
 <h3>Ingredients</h3><ul class="ing">${lines}</ul>
 <h3>Method</h3><ol class="steps">${steps}</ol>
