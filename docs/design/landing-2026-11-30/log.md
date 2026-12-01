@@ -390,3 +390,11 @@ Asked for: a ceramic wall, a scroll that plays as one evening, and a quieter her
 | v19 | 7.75 | Dark first frame, clock steps aside, newest label always visible, clearer typo message, phone ticket bar with the clock, end-of-service tally |
 
 Creativity moved from 8 to 8.5 with the evening sequence and has held there. Design and Usability trade places round to round around 7.5 to 8. Still asked for, beyond fixes: the middle scenes (delivery, nutrition) staged as objects rather than heading-plus-paragraph; a light theme dark enough that each lamp owns a pool (critics keep preferring the night theme); a recipe sheet that is paper, not a drawer; a display face and hand of its own.
+
+## Fifth run: the four critic asks (v20)
+
+| Version | Score | What changed |
+|---|---|---|
+| v20 | 7.75 | Dusk default wall (low house light, cone-shaped lamp pools, cream text); delivery and nutrition staged beside their objects; recipe sheet pulled down as a hanging ticket; Big Shoulders Stencil display, Bricolage Grotesque condensed titles, Caveat Brush hand in mixed case |
+
+Design 7.5, Usability 7.5, Creativity 8.5, Content 8. The critic now names the wall material as the weakest thing on the page ("everything placed on the wall is better crafted than the wall"): crazing too faint to see, a diffuse wash rather than a cone, grout glints behind the hero's text, a hotspot on bare tile in the empty state. Eleven rounds since v6 have landed between 7.3 and 7.8.
