@@ -789,3 +789,20 @@ body:has(#sheet.on) .svc-clock,body:has(.tw.on) .svc-clock{opacity:0}
   .more-tape{min-height:34px;padding:6px 9px 4px;font-size:13px}
 }
 .kitchen.bare .more{display:block!important}
+
+/* ---------- v18 ---------- */
+.tally-wrap{position:relative;padding-top:150px;margin-top:-30px}
+.tally-wrap .ceiling-track.set{top:-6px}
+.ticket .open{font-size:13px;min-height:44px}
+.ticket li.got-now span{text-decoration:line-through;text-decoration-color:var(--mark);text-decoration-thickness:2px}
+.rail-bar{left:72px!important}
+.pass .ticket:not(.lead1) .tp{filter:saturate(.9) brightness(.96)}
+@media (max-width:860px){.sources{padding-bottom:var(--band)}}
+.ranking{padding-bottom:calc(var(--band)*.6)}
+@media (max-width:520px){
+  .labels .tape,.more-tape{min-height:40px;font-size:calc(14px*var(--scale))}
+  .sheet .sh-meta{flex-direction:row!important;flex-wrap:nowrap;font-size:13px;padding-right:44px}
+  .sheet .facts{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  .sheet .facts>*{grid-column:span 2}
+  .sheet .facts>*:nth-child(n+4){grid-column:span 3}
+}

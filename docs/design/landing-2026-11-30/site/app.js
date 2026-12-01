@@ -150,10 +150,12 @@ function tick(now) {
 
 // ---------- rendering ----------
 const no2 = (i) => String(i + 1).padStart(2, '0')
+const justGot = new Set()
 function ticketHTML(hit, i, no) {
   const r = hit.r
   const need = hit.need.map((l) => `<li class="need"><button type="button" class="got" data-got="${esc(l.n)}" aria-label="I have ${esc(l.n)}"><i>□</i><span>${esc(l.n)}</span></button></li>`)
-  const have = hit.have.map((l) => `<li><i>✓</i><span>${esc(l.n)}</span></li>`)
+  const haveSorted = [...hit.have].sort((a, b) => (justGot.has(b.n) ? 1 : 0) - (justGot.has(a.n) ? 1 : 0))
+  const have = haveSorted.map((l) => `<li${justGot.has(l.n) ? ' class="got-now"' : ''}><i>✓</i><span>${esc(l.n)}</span></li>`)
   const max = 10
   let lines = [...need, ...have]
   let more = ''
@@ -209,7 +211,7 @@ function renderRail(first) {
       let t0
       if (first && !rm) {
         // on load each ticket drops onto its hook from behind the rail and swings to rest
-        t0 = { x: nx, y: -(560 + i * 40), th: (hash(k) - 0.5) * 0.5 }
+        t0 = { x: nx, y: -(1000 + i * 40), th: (hash(k) - 0.5) * 0.5 }
       } else {
         const from = rm ? nx : Math.max(nx + 320, edge + 40 + i * 24)
         t0 = { x: from, y: 0, th: 0 }
@@ -609,7 +611,7 @@ $('#track').addEventListener('click', (e) => {
   if (dragged) { dragged = false; return }
   // tapping a "to buy" line says you have it after all: it goes up as a label
   const got = e.target.closest('[data-got]')
-  if (got) { addItems(got.dataset.got); return }
+  if (got) { justGot.add(got.dataset.got); addItems(got.dataset.got); return }
   const el = e.target.closest('.ticket')
   if (el && BY_SLUG[el.dataset.slug]) openSheet(el.dataset.slug)
 })
@@ -641,7 +643,7 @@ function lampSVG() {
 <ellipse cx="75" cy="193" rx="44" ry="5.6" fill="url(#bulb)"/></svg>`
 }
 function hangSetLamps() {
-  for (const wrapEl of document.querySelectorAll('.paper-wrap, .label-wrap')) {
+  for (const wrapEl of document.querySelectorAll('.paper-wrap, .label-wrap, .tally-wrap')) {
     if (wrapEl.querySelector('.set-lamp')) continue
     const l = document.createElement('div')
     l.className = 'set-lamp'
@@ -856,7 +858,7 @@ const Camera = (() => {
       const p = reduced() ? 1 : Math.min(1, Math.max(0, (H * 0.92 - r.top) / (H * 0.5)))
       const e = p * p * (3 - 2 * p)
       flip.style.setProperty('--turn', (e * 180).toFixed(2) + 'deg')
-      flip.style.setProperty('--lift', (Math.sin(e * Math.PI) * 18).toFixed(1) + 'px')
+      flip.style.setProperty('--lift', (-Math.sin(e * Math.PI) * 26).toFixed(1) + 'px')
       flip.parentElement.classList.toggle('turned', e > 0.92)
     }
     // the service clock: 18:00 at the top of the page, each section's tag on time, 23:58 at the close
@@ -872,7 +874,7 @@ const Camera = (() => {
     const sc = $('#svc-clock span'); const txt = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0')
     if (sc.textContent !== txt) sc.textContent = txt
     $('#svc-clock').classList.toggle('late', t >= 21 * 60)
-    $('#svc-clock').classList.toggle('away', $('#top').getBoundingClientRect().bottom > H * 0.5)
+    $('#svc-clock').classList.toggle('away', $('#top').getBoundingClientRect().bottom > H * 0.5 || (!!end && end.getBoundingClientRect().top < H * 0.95))
     $('#svc-clock').classList.toggle('shut', t >= 23 * 60 + 58)
   }
   // on a phone the clock rides in the sticky ticket bar instead of over the copy
