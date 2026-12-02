@@ -1,5 +1,5 @@
 import { type MouseEvent, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import '@fontsource/big-shoulders-stencil-display/900'
 import '@fontsource-variable/bricolage-grotesque/standard'
 import '@fontsource/caveat-brush'
@@ -36,7 +36,9 @@ export default function HomePage() {
         if (!life.signal.aborted) stop = mountLanding(el, api)
       },
       () => {
-        if (!life.signal.aborted) setFailed(true)
+        if (life.signal.aborted) return
+        el.classList.add('offline')
+        setFailed(true)
       },
     )
     return () => {
@@ -62,12 +64,10 @@ export default function HomePage() {
     <>
       <div ref={root} className="landing" onClick={onClick} />
       {failed && (
-        <p role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md bg-field p-4 text-ink shadow-lg">
-          The kitchen can't reach Cooker's recipes right now. Refresh to try again, or open{' '}
-          <a className="underline" href="/recipes">
-            all recipes
-          </a>
-          .
+        <p role="alert" className="landing-offline">
+          <b>The kitchen is closed for now</b>
+          Cooker's recipes didn't load. Refresh to try again, or browse{' '}
+          <Link to="/recipes">all recipes</Link>.
         </p>
       )}
     </>

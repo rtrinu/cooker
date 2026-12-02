@@ -176,7 +176,7 @@ export function mountLanding(ROOT, api) {
     const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
     return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>${r.serves ? 'Serves ' + r.serves : ''}</span></div><div class="rule"></div>
   <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-  <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured yet'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
+  <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
   }
   function emptyTicketHTML(kind) {
     const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
@@ -341,7 +341,7 @@ export function mountLanding(ROOT, api) {
       const w = unmatched[0]
       const c = closeWord(w.toLowerCase())
       if (c && pantry.some((p) => p.toLowerCase() === c)) return { html: `“${esc(w)}” matches nothing. Did you mean ${esc(c)}? It's already up. <button type="button" data-drop="${esc(w)}">Take “${esc(w)}” down</button>` }
-      return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in this preview uses “${w}” yet.`
+      return c && c !== w.toLowerCase() ? { html: `No recipe uses “${esc(w)}”. Did you mean <button type="button" data-swap="${esc(w)}" data-to="${esc(c)}">${esc(c)}</button>?` } : `No recipe in Cooker uses “${w}” yet.`
     }
     return isExample ? 'Example kitchen. Take a label down, write one, or tap □ on a ticket if you have it.' : (matchMedia('(pointer: fine)').matches && window.innerWidth > 860 ? 'Click a label to take it down. Tab finishes a word. Click a □ line on a ticket if you have it.' : 'Tap a label to take it down. Tap a □ line on a ticket if you have it.')
   }
@@ -417,7 +417,7 @@ export function mountLanding(ROOT, api) {
     const h = hits[0]
     const n = pantry.length
     if (!n) { $('#now').textContent = 'Nothing in your kitchen yet, so the rail is empty.'; return }
-    if (!h) { $('#now').textContent = `With ${n} ${plural(n, 'label', 'labels')} up, no recipe in this preview matches yet.`; return }
+    if (!h) { $('#now').textContent = `With ${n} ${plural(n, 'label', 'labels')} up, no recipe in Cooker matches yet.`; return }
     const needs = h.need.map((l) => l.n)
     const list = needs.length === 0 ? 'nothing at all' : needs.length === 1 ? needs[0] : needs.length === 2 ? needs.join(' and ') : `${needs.length} things, starting with ${needs[0]}`
     $('#now').innerHTML = `With your ${n} ${plural(n, 'label', 'labels')}, ${hits.length} of the ${TOTAL} recipes make the rail${TOTAL - hits.length ? ` (the other ${TOTAL - hits.length} use nothing you've put up)` : ''}. <b>${esc(title(h.r.name))}</b> leads: it needs ${esc(list)}.`
@@ -483,6 +483,7 @@ export function mountLanding(ROOT, api) {
   }
 
   let rankSeq = 0
+  let ranked = false
   function update(first) {
     const my = ++rankSeq
     store.set('cooker-kitchen', isExample ? null : pantry)
@@ -491,6 +492,7 @@ export function mountLanding(ROOT, api) {
       if (dead || my !== rankSeq) return
       hits = res.hits
       unmatched = res.unmatched
+      ranked = true
       paint(first)
       const tf = $('#to-finder')
       if (tf) tf.setAttribute('href', pantry.length ? '/finder?ingredients=' + encodeURIComponent(pantry.join(', ')) : '/finder')
@@ -1077,6 +1079,7 @@ export function mountLanding(ROOT, api) {
   // ---------- boot ----------
   function start() {
     applyTweaks()
+    $('#r-count').textContent = 'ranking…'
     for (const id of ['#n-recipes', '#n-recipes-2', '#n-recipes-3']) { const el = $(id); if (el) el.textContent = TOTAL }
     hangSetLamps()
     Wall.draw()
@@ -1088,8 +1091,8 @@ export function mountLanding(ROOT, api) {
       routeHash()
     })
     let rw = window.innerWidth
-    onWin('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dead) return; renderRail(false); placeLamps(); placeSideNotes() })
+    onWin('resize', () => { if (!ranked) return; if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dead || !ranked) return; renderRail(false); placeLamps(); placeSideNotes() })
   }
   start()
 

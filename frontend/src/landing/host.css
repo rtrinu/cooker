@@ -5,3 +5,16 @@
 .landing .sheet .sh-wait{margin-top:18px;font-style:italic}
 .landing .label .nm{opacity:.62;font-style:italic}
 .landing .preview-note a,.landing .foot-grid a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* the add label writes in the same mixed-case hand as the labels */
+.landing .labels .writer label,.landing .labels .writer input,.landing .labels .writer .ghost{text-transform:none;letter-spacing:0;font-size:calc(22px*var(--scale))}
+@media (max-width:860px){.landing .labels .writer{min-height:40px;min-width:150px}.landing .labels .writer label,.landing .labels .writer input,.landing .labels .writer .ghost{font-size:calc(18px*var(--scale))}}
+/* tablets: labels at a readable size, the add box beside them */
+@media (min-width:521px) and (max-width:860px){
+  .landing .labels .tape,.landing .more-tape{font-size:calc(19px*var(--scale));min-height:40px;padding:7px 12px 5px}
+}
+/* the kitchen can't reach the API: no dead controls, one clear note */
+.landing.offline .kitchen,.landing.offline .hint{display:none}
+.landing.offline .rail-meta{visibility:hidden}
+.landing-offline{position:fixed;left:50%;bottom:24px;z-index:50;width:min(420px,calc(100vw - 32px));transform:translateX(-50%) rotate(-.6deg);padding:18px 20px 22px;background:#fbf7ef;color:#16120c;font:400 14px/1.5 'Space Mono',ui-monospace,monospace;box-shadow:0 18px 30px -16px rgba(0,0,0,.7)}
+.landing-offline b{display:block;margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.landing-offline a{color:inherit;text-decoration:underline;text-underline-offset:3px}

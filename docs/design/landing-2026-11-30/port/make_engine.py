@@ -29,6 +29,7 @@ sub("""function update(first) {
   hits = res.hits
   unmatched = res.unmatched
 """, """let rankSeq = 0
+let ranked = false
 function update(first) {
   const my = ++rankSeq
   store.set('cooker-kitchen', isExample ? null : pantry)
@@ -37,6 +38,7 @@ function update(first) {
     if (dead || my !== rankSeq) return
     hits = res.hits
     unmatched = res.unmatched
+    ranked = true
     paint(first)
     const tf = $('#to-finder')
     if (tf) tf.setAttribute('href', pantry.length ? '/finder?ingredients=' + encodeURIComponent(pantry.join(', ')) : '/finder')
@@ -60,7 +62,8 @@ sub("const pct = Math.round((h.have.length / h.r.lines.length) * 100)", "const g
 sub('aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen"', 'aria-label="${got} of ${h.total} ingredients in your kitchen"')
 
 # nutrition may not be measured yet
-sub("${Math.round(r.kcal)} kcal a serving", "${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured yet'}")
+sub("${Math.round(r.kcal)} kcal a serving", "${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}")
+app = app.replace('No recipe in this preview uses', 'No recipe in Cooker uses').replace('no recipe in this preview matches yet', 'no recipe in Cooker matches yet')
 sub("<span>Serves ${r.serves}</span>", "<span>${r.serves ? 'Serves ' + r.serves : ''}</span>")
 
 # the sheet loads the card's lines and steps when it opens
@@ -138,6 +141,7 @@ sub("['.fact.big', 'straight off the card']", "['.fact.big', hits[0] && hits[0].
 a = app.index('function start(saved) {');
 app = app[:a] + r'''function start() {
   applyTweaks()
+  $('#r-count').textContent = 'ranking…'
   for (const id of ['#n-recipes', '#n-recipes-2', '#n-recipes-3']) { const el = $(id); if (el) el.textContent = TOTAL }
   hangSetLamps()
   Wall.draw()
@@ -149,8 +153,8 @@ app = app[:a] + r'''function start() {
     routeHash()
   })
   let rw = window.innerWidth
-  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dead) return; renderRail(false); placeLamps(); placeSideNotes() })
+  window.addEventListener('resize', () => { if (!ranked) return; if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dead || !ranked) return; renderRail(false); placeLamps(); placeSideNotes() })
 }
 start()
 '''
