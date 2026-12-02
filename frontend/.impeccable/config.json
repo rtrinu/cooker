@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/landing/landing.css"
+        ],
+        "createdAt": "2026-12-01T22:41:22.410Z",
+        "reason": "Claude triage: .sheet .facts div is square (border-radius:0 at L691); the 4px top rule is a nutrition-label divider, not an accent on a rounded card"
+      }
+    ]
+  }
+}
