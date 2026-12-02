@@ -8,6 +8,7 @@ out = Path(sys.argv[2])
 app = (site / 'app.js').read_text()
 wall = (site / 'wall.js').read_text()
 app = app.replace('<!--WALL-->', wall)
+app = app.replace('// ---------- boot ----------', (site / 'minirail.js').read_text() + '\n// ---------- boot ----------', 1)
 
 def sub(old, new, count=1):
     global app
@@ -40,7 +41,7 @@ function update(first) {
     unmatched = res.unmatched
     ranked = true
     paint(first)
-  }, () => { if (!dead && my === rankSeq) $('#now').textContent = "The rail can't reach the kitchen right now. Try again in a moment." })
+  }, () => { if (!dead && my === rankSeq) $('#hint').textContent = "The rail can't reach the kitchen right now. Try again in a moment." })
 }
 function paint(first) {
 """)
@@ -51,9 +52,6 @@ sub("""  if (!first) announce()
 app = app.replace('RECIPES.length', 'TOTAL')
 
 # ties: the finder breaks them by the share of the recipe you already have
-app = app.replace('h.cover !== rows[i + 1].cover', 'h.coverage !== rows[i + 1].coverage')
-app = app.replace('h.cover === rows[i + 1].cover', 'h.coverage === rows[i + 1].coverage')
-sub("`tied at ${rows[tie].toBuy}: more of yours wins`", "`tied at ${rows[tie].toBuy}: more of it already yours`")
 
 # meters: the finder's own count of the card's ingredients
 sub("const pct = Math.round((h.have.length / h.r.lines.length) * 100)", "const got = Math.max(0, h.total - h.toBuy)\n  const pct = Math.round((got / Math.max(1, h.total)) * 100)")
@@ -142,6 +140,7 @@ app = app[:a] + r'''function start() {
   $('#r-count').textContent = 'ranking…'
   for (const id of ['#n-recipes', '#n-recipes-2', '#n-recipes-3']) { const el = $(id); if (el) el.textContent = TOTAL }
   hangSetLamps()
+  MiniRail($('#ranking'), api.rankDemo, api.examples)
   Wall.draw()
   setTimeout(Wall.draw, 400)
   const lightUp = () => $('#top').classList.add('lit')
@@ -169,7 +168,7 @@ app = app.replace('document.body.appendChild(probe)', 'ROOT.appendChild(probe)')
 app = re.sub(r'(?<![.\w])addEventListener\(', 'window.addEventListener(', app)
 app = app.replace('window.addEventListener(', 'onWin(').replace('document.addEventListener(', 'onDoc(')
 
-header = r'''import { ctaText, finderHref } from './rules.ts'
+header = r'''import { DEMO, ctaText, decidingRule, finderHref, pickDemo, tieRules } from './rules.ts'
 // The homepage's kitchen pass: tickets on a rail ranked by the app's finder,
 // a WebGL tile wall lit by heat lamps, and one evening's service as you
 // scroll. Ported from the landing-page design (docs/design/landing-2026-11-30).

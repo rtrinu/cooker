@@ -11,6 +11,9 @@ export type DemoItem = {
   used: number
   total: number
   coverage: number
+  // What the example kitchen has for it and what it still needs, as labels.
+  have?: string[]
+  need?: string[]
 }
 
 export type DemoExample = { slug: string; name: string; total: number }

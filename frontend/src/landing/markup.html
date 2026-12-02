@@ -36,15 +36,21 @@
 <section class="ranking band wrap" id="ranking" aria-labelledby="rk-h">
   <div class="inner">
     <span class="clock" aria-hidden="true">Service · 18:30</span>
-    <div class="sec-head stack"><h2 id="rk-h">The whole rail.</h2></div>
-    <p class="now" id="now" aria-live="off"></p>
-    <div class="legend" aria-hidden="true"><span><i class="h"></i>what you have</span><span><i class="n"></i>still to buy</span></div>
-    <div class="tally-wrap"><div class="stubs" id="tally"></div></div>
-    <ol class="rules vh" aria-label="How the rail is ordered">
-      <li><b>1. Fewest to buy</b>The recipe you can finish with the shortest shopping list goes first.</li>
-      <li><b>2. Then most of yours</b>On a tie, the one where more of the recipe is already in your kitchen.</li>
-      <li><b>3. Then A to Z</b>Still tied, it's alphabetical. There's no other scoring.</li>
-    </ol>
+    <div class="sec-head stack"><h2 id="rk-h">How the rail ranks</h2><p>Put a label up or take one down, and every ticket moves to where it now belongs.</p></div>
+    <div class="tabs" role="group" aria-label="What you want from your kitchen"><button class="ptab" type="button" data-mode="any" aria-pressed="true">Any of my ingredients</button><button class="ptab" type="button" data-mode="most" aria-pressed="false">Most of my ingredients</button></div>
+    <p class="means" aria-live="polite"></p>
+    <div class="how">
+      <div class="mini tally-wrap">
+        <div class="mwriter"><span class="eg" aria-hidden="true">Example kitchen</span><label class="vh" for="mini-add">Add a label to the example kitchen</label><span class="mfield"><input id="mini-add" type="text" placeholder="+ Add" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></span></div>
+        <div class="dtapes" aria-label="Labels in the example kitchen"></div>
+        <div class="mrail" aria-label="The example rail, closest first"><div class="mbar"></div></div>
+        <div class="mrules"><span class="bracket" hidden></span><span class="rule"></span><span class="rule"></span><span class="rule"></span></div>
+      </div>
+      <div class="side">
+        <div><div class="fticket"><div class="hd"><span>The Finder</span><span>example</span></div><ol></ol></div><p class="cap">the whole rail, as a list you can page through</p></div>
+        <div><div class="slip"><b>To buy</b><div class="items"></div></div><p class="cap">only what's missing, ready to copy</p></div>
+      </div>
+    </div>
   </div>
 </section>
 

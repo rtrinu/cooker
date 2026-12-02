@@ -342,43 +342,6 @@ function stubHTML(h, i, small) {
   return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ' mini'}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
 <span class="sno">No ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
 }
-function renderTally() {
-  const phone = window.innerWidth <= 520
-  const showAll = $('#tally').dataset.all === '1'
-  const per0 = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
-  const cap = phone ? 12 : per0 * 2
-  const rows = !showAll ? hits.slice(0, cap) : hits
-  if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-  const per = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
-  let html = ''
-  for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--per:${per};--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
-  if (hits.length > cap) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? `Show the top ${cap}` : `${hits.length - cap} more down the rail`}</button>`
-  $('#tally').innerHTML = html
-  if (typeof Camera !== 'undefined') Camera.watch()
-  // pin each ordering rule to the stub where it actually decides the order
-  const notes = []
-  if (rows[1]) notes.push([0, rows[0].toBuy < rows[1].toBuy ? `fewest to buy goes first` : `fewest to buy goes first`])
-  const tie = rows.findIndex((h, i) => i > 0 && rows[i + 1] && h.toBuy === rows[i + 1].toBuy && h.cover !== rows[i + 1].cover)
-  if (tie > 0) notes.push([tie, `tied at ${rows[tie].toBuy}: more of yours wins`])
-  const az = rows.findIndex((h, i) => rows[i + 1] && h.toBuy === rows[i + 1].toBuy && h.cover === rows[i + 1].cover)
-  if (az >= 0 && az !== tie) notes.push([az, `still tied: A to Z`])
-  const stubs = $('#tally').querySelectorAll('.stub')
-  for (const [i, text] of notes) {
-    const st = stubs[i]
-    if (!st) continue
-    const n = document.createElement('span')
-    n.className = 'rule-note'
-    n.setAttribute('aria-hidden', 'true')
-    n.textContent = text
-    st.appendChild(n)
-    const nx = stubs[i + 1]
-    const span = nx && nx.parentElement === st.parentElement ? nx.getBoundingClientRect().right - st.getBoundingClientRect().left - 8 : st.offsetWidth - 8
-    n.style.setProperty('--rw', Math.max(60, span) + 'px')
-    n.style.maxWidth = Math.max(160, span) + 'px'
-    st.closest('.stub-rail').classList.add('noted')
-  }
-  renderClose()
-}
 // The close: your top three, still on the rail after service.
 function renderClose() {
   const box = $('#close-tix')
@@ -397,16 +360,6 @@ function renderClose() {
     lamp.style.left = box.offsetLeft + x + 'px'
     hang.closest('.close').style.setProperty('--cl-x', x + hang.offsetLeft + 'px')
   }
-}
-
-function renderNow() {
-  const h = hits[0]
-  const n = pantry.length
-  if (!n) { $('#now').textContent = 'Nothing in your kitchen yet, so the rail is empty.'; return }
-  if (!h) { $('#now').textContent = `With ${n} ${plural(n, 'label', 'labels')} up, no recipe in this preview matches yet.`; return }
-  const needs = h.need.map((l) => l.n)
-  const list = needs.length === 0 ? 'nothing at all' : needs.length === 1 ? needs[0] : needs.length === 2 ? needs.join(' and ') : `${needs.length} things, starting with ${needs[0]}`
-  $('#now').innerHTML = `With your ${n} ${plural(n, 'label', 'labels')}, ${hits.length} of the ${RECIPES.length} recipes make the rail${RECIPES.length - hits.length ? ` (the other ${RECIPES.length - hits.length} use nothing you've put up)` : ''}. <b>${esc(title(h.r.name))}</b> leads: it needs ${esc(list)}.`
 }
 
 function renderPanel() {
@@ -476,8 +429,7 @@ function update(first) {
   $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
   renderLabels()
   renderRail(first)
-  renderTally()
-  renderNow()
+  renderClose()
   renderPanel()
   requestAnimationFrame(placeSideNotes)
   renderPeek()
@@ -635,7 +587,6 @@ $('#track').addEventListener('click', (e) => {
   const el = e.target.closest('.ticket')
   if (el && BY_SLUG[el.dataset.slug]) openSheet(el.dataset.slug)
 })
-$('#tally').addEventListener('click', (e) => { const m = e.target.closest('.rail-more'); if (m) { $('#tally').dataset.all = m.dataset.all; renderTally(); return } const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 $('#close-tix').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 
 // One heat lamp hangs over the closest ticket, as it would over a plate at
@@ -865,19 +816,7 @@ const Camera = (() => {
   addEventListener('resize', () => requestAnimationFrame(scenes))
   requestAnimationFrame(scenes)
   addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(frame) } }, { passive: true })
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (!e.isIntersecting || reduced()) continue
-      io.unobserve(e.target)
-      e.target.querySelectorAll('.stub').forEach((st, i) => {
-        st.style.setProperty('--d', Math.min(i * 28, 520) + 'ms')
-        st.classList.remove('drop'); void st.offsetWidth; st.classList.add('drop')
-      })
-      if (typeof Wall !== 'undefined') { const until = performance.now() + 2600; const loop = () => { Wall.draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
-    }
-  }, { threshold: 0.25 })
-  function watch() { document.querySelectorAll('.stub-rail').forEach((r) => io.observe(r)) }
-  return { watch }
+  return {}
 })()
 
 // ---------- boot ----------
@@ -894,7 +833,7 @@ function start(saved) {
   if (reduced()) lightUp(); else setTimeout(lightUp, 380 + Math.min(hits.length, 7) * 110)
   routeHash()
   let rw = window.innerWidth
-  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
+  window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderClose() } placeLamps(); placeSideNotes() })
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderRail(false); placeLamps(); placeSideNotes() })
   window.claude?.hot?.snapshot?.(() => ({ pantry, isExample }))
 }

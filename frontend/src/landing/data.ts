@@ -207,8 +207,11 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
         p = getFinder({ ingredients: labels.join(', '), mode, pageSize: 100 }).then((res) =>
           pickDemo(
             res.items.map((item) => {
-              const toBuy = item.missing.flatMap((name) => cardParts(name)).length
+              const need = item.missing.flatMap((name) => cardParts(name).map(labelName))
+              const toBuy = need.length
               return {
+                have: item.matched,
+                need,
                 slug: item.recipe.slug ?? String(item.recipe.id),
                 name: cleanTitle(item.recipe.name),
                 toBuy,

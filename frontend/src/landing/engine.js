@@ -1,4 +1,4 @@
-import { ctaText, finderHref } from './rules.ts'
+import { DEMO, ctaText, decidingRule, finderHref, pickDemo, tieRules } from './rules.ts'
 // The homepage's kitchen pass: tickets on a rail ranked by the app's finder,
 // a WebGL tile wall lit by heat lamps, and one evening's service as you
 // scroll. Ported from the landing-page design (docs/design/landing-2026-11-30).
@@ -357,43 +357,6 @@ export function mountLanding(ROOT, api) {
     return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ' mini'}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
   <span class="sno">No ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${got} of ${h.total} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
   }
-  function renderTally() {
-    const phone = window.innerWidth <= 520
-    const showAll = $('#tally').dataset.all === '1'
-    const per0 = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
-    const cap = phone ? 12 : per0 * 2
-    const rows = !showAll ? hits.slice(0, cap) : hits
-    if (!rows.length) { $('#tally').innerHTML = '<p class="now">Put up a label and the rail fills in here.</p>'; renderClose(); return }
-    const per = phone ? 2 : window.innerWidth < 1000 ? 4 : 6
-    let html = ''
-    for (let i = 0; i < rows.length; i += per) html += `<div class="stub-rail" style="--per:${per};--n:${Math.min(per, rows.length - i)}"><div class="bar"></div>${rows.slice(i, i + per).map((h, j) => stubHTML(h, i + j)).join('')}</div>`
-    if (hits.length > cap) html += `<button type="button" class="rail-more" data-all="${showAll ? 0 : 1}">${showAll ? `Show the top ${cap}` : `${hits.length - cap} more down the rail`}</button>`
-    $('#tally').innerHTML = html
-    if (typeof Camera !== 'undefined') Camera.watch()
-    // pin each ordering rule to the stub where it actually decides the order
-    const notes = []
-    if (rows[1]) notes.push([0, rows[0].toBuy < rows[1].toBuy ? `fewest to buy goes first` : `fewest to buy goes first`])
-    const tie = rows.findIndex((h, i) => i > 0 && rows[i + 1] && h.toBuy === rows[i + 1].toBuy && h.coverage !== rows[i + 1].coverage)
-    if (tie > 0) notes.push([tie, `tied at ${rows[tie].toBuy}: more of it already yours`])
-    const az = rows.findIndex((h, i) => rows[i + 1] && h.toBuy === rows[i + 1].toBuy && h.coverage === rows[i + 1].coverage)
-    if (az >= 0 && az !== tie) notes.push([az, `still tied: A to Z`])
-    const stubs = $('#tally').querySelectorAll('.stub')
-    for (const [i, text] of notes) {
-      const st = stubs[i]
-      if (!st) continue
-      const n = document.createElement('span')
-      n.className = 'rule-note'
-      n.setAttribute('aria-hidden', 'true')
-      n.textContent = text
-      st.appendChild(n)
-      const nx = stubs[i + 1]
-      const span = nx && nx.parentElement === st.parentElement ? nx.getBoundingClientRect().right - st.getBoundingClientRect().left - 8 : st.offsetWidth - 8
-      n.style.setProperty('--rw', Math.max(60, span) + 'px')
-      n.style.maxWidth = Math.max(160, span) + 'px'
-      st.closest('.stub-rail').classList.add('noted')
-    }
-    renderClose()
-  }
   // The close: your top three, still on the rail after service.
   function renderClose() {
     const box = $('#close-tix')
@@ -412,16 +375,6 @@ export function mountLanding(ROOT, api) {
       lamp.style.left = box.offsetLeft + x + 'px'
       hang.closest('.close').style.setProperty('--cl-x', x + hang.offsetLeft + 'px')
     }
-  }
-
-  function renderNow() {
-    const h = hits[0]
-    const n = pantry.length
-    if (!n) { $('#now').textContent = 'Nothing in your kitchen yet, so the rail is empty.'; return }
-    if (!h) { $('#now').textContent = `With ${n} ${plural(n, 'label', 'labels')} up, no recipe in Cooker matches yet.`; return }
-    const needs = h.need.map((l) => l.n)
-    const list = needs.length === 0 ? 'nothing at all' : needs.length === 1 ? needs[0] : needs.length === 2 ? needs.join(' and ') : `${needs.length} things, starting with ${needs[0]}`
-    $('#now').innerHTML = `With your ${n} ${plural(n, 'label', 'labels')}, ${hits.length} of the ${TOTAL} recipes make the rail${TOTAL - hits.length ? ` (the other ${TOTAL - hits.length} use nothing you've put up)` : ''}. <b>${esc(title(h.r.name))}</b> leads: it needs ${esc(list)}.`
   }
 
   function renderPanel() {
@@ -495,7 +448,7 @@ export function mountLanding(ROOT, api) {
       unmatched = res.unmatched
       ranked = true
       paint(first)
-    }, () => { if (!dead && my === rankSeq) $('#now').textContent = "The rail can't reach the kitchen right now. Try again in a moment." })
+    }, () => { if (!dead && my === rankSeq) $('#hint').textContent = "The rail can't reach the kitchen right now. Try again in a moment." })
   }
   function paint(first) {
     const off = TOTAL - hits.length
@@ -504,8 +457,7 @@ export function mountLanding(ROOT, api) {
     $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
     renderLabels()
     renderRail(first)
-    renderTally()
-    renderNow()
+    renderClose()
     renderPanel()
     requestAnimationFrame(placeSideNotes)
     renderPeek()
@@ -662,7 +614,6 @@ export function mountLanding(ROOT, api) {
     const el = e.target.closest('.ticket')
     if (el && BY_SLUG[el.dataset.slug]) openSheet(el.dataset.slug)
   })
-  $('#tally').addEventListener('click', (e) => { const m = e.target.closest('.rail-more'); if (m) { $('#tally').dataset.all = m.dataset.all; renderTally(); return } const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
   $('#close-tix').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openSheet(b.dataset.open) })
 
   // One heat lamp hangs over the closest ticket, as it would over a plate at
@@ -1074,20 +1025,174 @@ export function mountLanding(ROOT, api) {
     onWin('resize', () => requestAnimationFrame(scenes))
     requestAnimationFrame(scenes)
     onWin('scroll', () => { if (!q) { q = true; requestAnimationFrame(frame) } }, { passive: true })
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) {
-        if (!e.isIntersecting || reduced()) continue
-        io.unobserve(e.target)
-        e.target.querySelectorAll('.stub').forEach((st, i) => {
-          st.style.setProperty('--d', Math.min(i * 28, 520) + 'ms')
-          st.classList.remove('drop'); void st.offsetWidth; st.classList.add('drop')
-        })
-        if (typeof Wall !== 'undefined') { const until = performance.now() + 2600; const loop = () => { Wall.draw(); if (performance.now() < until) requestAnimationFrame(loop) }; requestAnimationFrame(loop) }
-      }
-    }, { threshold: 0.25 })
-    function watch() { ROOT.querySelectorAll('.stub-rail').forEach((r) => io.observe(r)) }
-    return { watch }
+    return {}
   })()
+
+  // ---------- the mini rail: how the rail ranks, on an example kitchen ----------
+  // Four stub tickets on a short chrome rail, ranked by the real finder for an
+  // example kitchen. It plays a short script (a tab switch, labels going up,
+  // one ticket reaching READY) until the visitor touches it, then it's theirs.
+  // `rank(labels, mode)` resolves to the four examples in finder order (see
+  // rules.ts: pickDemo); `examples` are those four with their card lengths.
+  function MiniRail(section, rank, examples) {
+    const stage = section.querySelector('.mini')
+    const railEl = stage.querySelector('.mrail')
+    const tapesEl = stage.querySelector('.dtapes')
+    const input = stage.querySelector('#mini-add')
+    const tabs = [...section.querySelectorAll('.ptab')]
+    const means = section.querySelector('.means')
+    const fticket = section.querySelector('.fticket ol')
+    const slip = section.querySelector('.slip .items')
+    const rules = [...section.querySelectorAll('.rule')]
+    const bracket = section.querySelector('.bracket')
+    const MEANS = { any: 'lots of recipes from what you have, fewest to buy first', most: 'one recipe that uses up as much of your kitchen as possible' }
+    let labels = [...DEMO.start], mode = 'any', items = [], stopped = false, broken = false
+    const still = () => reduced()
+
+    // ---- stubs: same clip-and-pendulum as the hero tickets ----
+    const stubs = new Map()
+    for (const ex of examples) {
+      const el = document.createElement('article')
+      el.className = 'st'
+      el.innerHTML = `<span class="clip"></span><div class="p"><span class="no">No --</span><h4>${esc(title(ex.name))}</h4><span class="meter"><i></i></span><span class="tb"></span><span class="stamp" aria-hidden="true">Ready</span></div>`
+      railEl.appendChild(el)
+      stubs.set(ex.slug, { el, x: 0, tx: 0, m: null, y: 0, th: 0, w: 0, h: 160, rank: -1, rest: (hash(ex.slug) - 0.5) * 0.05 })
+    }
+    const GAP = 18
+    const stubW = () => (railEl.clientWidth - GAP * 3) / 4
+    const slot = (i) => i * (stubW() + GAP)
+    let running = false, last = 0
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      let busy = false
+      const steps = Math.max(1, Math.ceil(dt / (1 / 240))), h = dt / steps, gain = swingGain()
+      for (const t of stubs.values()) {
+        for (let i = 0; i < steps; i++) {
+          const s = motionAt(t, nowS() - dt + (i + 1) * h)
+          t.x = s.p; if (s.done) t.m = null
+          const L = 120
+          const al = -(G / L) * Math.sin(t.th - t.rest) - DAMP * t.w + gain * (s.a / L) * Math.cos(t.th)
+          t.w += al * h; t.th = Math.max(-0.45, Math.min(0.45, t.th + t.w * h))
+        }
+        t.el.style.width = stubW() + 'px'
+        t.el.style.transform = `translate3d(${t.x.toFixed(2)}px,${t.y}px,0) rotate(${t.th.toFixed(4)}rad)`
+        if (t.m || Math.abs(t.th - t.rest) > 0.0008 || Math.abs(t.w) > 0.002) busy = true
+      }
+      if (busy) requestAnimationFrame(loop); else running = false
+    }
+    const go = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop) } }
+
+    // ---- drawing ----
+    function render(next, animate) {
+      items = next
+      next.forEach((d, i) => {
+        const t = stubs.get(d.slug)
+        if (!t) return
+        const up = t.rank >= 0 && i < t.rank
+        t.el.querySelector('.no').textContent = 'No ' + no2(i)
+        t.el.querySelector('.meter i').style.width = Math.round((d.used ? (d.total - d.toBuy) / Math.max(1, d.total) : 0) * 100) + '%'
+        t.el.querySelector('.tb').textContent = d.toBuy === 0 ? 'nothing to buy' : `${d.toBuy} to buy`
+        const wasReady = t.el.classList.contains('ready')
+        t.el.classList.toggle('ready', d.toBuy === 0)
+        if (!animate || still() || t.rank < 0) { t.m = null; t.x = t.tx = slot(i); t.th = t.rest; t.w = 0 }
+        else if (t.rank !== i) {
+          t.el.classList.toggle('lift', up); t.el.style.zIndex = up ? 3 : 1
+          moveTo(t, slot(i), 0.85, up ? 0 : 0.12)
+          setTimeout(() => t.el.classList.remove('lift'), 700)
+        }
+        if (animate && !still() && d.toBuy === 0 && !wasReady) t.w += 2.2
+        t.rank = i
+      })
+      go()
+      // the Finder ticket and the to-buy slip print from the same order
+      const lead = next[0]
+      fticket.innerHTML = next.map((d, i) => `<li><b>${esc(title(d.name))}</b>${i === 0 && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}</li>`).join('')
+      slip.innerHTML = lead.need && lead.need.length ? lead.need.map((n) => `<span>${esc(n)}</span>`).join('') : '<span>nothing: it\'s ready</span>'
+      for (const el of [fticket.closest('.fticket'), slip.closest('.slip')]) { el.classList.remove('feed'); void el.offsetWidth; if (animate && !still()) el.classList.add('feed') }
+      // the rules for this tab, the bracket under the pair a rule decided
+      const text = tieRules(mode)
+      const used = new Set([0])
+      let pair = -1
+      for (let i = 0; i < next.length - 1; i++) { const r = decidingRule(next[i], next[i + 1], mode); used.add(r); if (pair < 0 && r > 0) pair = i }
+      rules.forEach((r, i) => { r.textContent = text[i]; r.classList.toggle('off', !used.has(i)) })
+      if (pair >= 0) { bracket.hidden = false; bracket.style.left = slot(pair) + 'px'; bracket.style.width = stubW() * 2 + GAP + 'px' } else bracket.hidden = true
+      const live = $('#live'); if (live && animate) live.textContent = `Example rail: No 01 is ${title(lead.name)}, ${lead.toBuy === 0 ? 'nothing' : lead.toBuy} to buy.`
+    }
+    function drawTapes(fresh) {
+      tapesEl.innerHTML = labels.map((t) => `<button type="button" class="tape${t === fresh ? ' sticking' : ''}" data-t="${esc(t)}" style="--r:${((hash(t) - 0.5) * 6).toFixed(2)}deg" aria-label="${esc(t)}, take it down">${esc(t)}</button>`).join('')
+    }
+    function showMode(m) {
+      mode = m
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.mode === m)))
+      means.textContent = MEANS[m]
+      demoMode = m
+      renderCtas()
+    }
+
+    // ---- the script, until someone takes over ----
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    function stop() {
+      if (stopped) return
+      stopped = true
+      input.value = ''
+      stage.classList.add('yours')
+    }
+    for (const t of ['pointerdown', 'focusin', 'keydown']) section.addEventListener(t, stop)
+    async function step(s) {
+      if (s.mode) showMode(s.mode)
+      if (s.add) {
+        if (!still()) { input.value = ''; for (const ch of s.add) { if (stopped) return; input.value += ch; await wait(120) } await wait(380) }
+        if (stopped) return
+        input.value = ''; labels = [...labels, s.add]; drawTapes(s.add)
+      }
+      if (s.drop) {
+        const el = tapesEl.querySelector(`[data-t="${CSS.escape(s.drop)}"]`); if (el) el.classList.add('peeling')
+        await wait(still() ? 0 : 300); if (stopped) return
+        labels = labels.filter((x) => x !== s.drop); drawTapes()
+      }
+      const next = await rank(labels, mode)
+      if (!stopped) render(next, true)
+    }
+    async function play() {
+      while (!stopped) {
+        await wait(1600)
+        for (const s of DEMO.script) { if (stopped) return; await step(s); if (stopped) return; await wait(2600) }
+        await wait(1400); if (stopped) return
+        labels = [...DEMO.start]; showMode('any'); drawTapes()
+        const first = await rank(labels, mode); if (!stopped) render(first, true)
+      }
+    }
+
+    // ---- the visitor's turn ----
+    async function rerank() { if (broken) return; try { render(await rank(labels, mode), true) } catch { /* keep the last good order */ } }
+    tabs.forEach((t) => t.addEventListener('click', () => { if (broken || t.dataset.mode === mode) return; stop(); showMode(t.dataset.mode); rerank() }))
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || broken) return
+      e.preventDefault()
+      const v = input.value.trim().toLowerCase()
+      input.value = ''
+      if (!v || labels.includes(v)) return
+      labels = [...labels, v]; drawTapes(v); rerank()
+    })
+    tapesEl.addEventListener('click', (e) => {
+      const b = e.target.closest('.tape'); if (!b || broken) return
+      labels = labels.filter((x) => x !== b.dataset.t); drawTapes(); rerank()
+    })
+
+    // ---- start: fetch every state of the script first, so playback never waits ----
+    showMode('any'); drawTapes()
+    render(pickDemo([], examples), false)
+    const states = [[...DEMO.start]]
+    for (const s of DEMO.script) { const prev = states[states.length - 1]; states.push(s.add ? [...prev, s.add] : s.drop ? prev.filter((x) => x !== s.drop) : prev) }
+    Promise.all(states.flatMap((l) => [rank(l, 'any'), rank(l, 'most')])).then(async () => {
+      render(await rank(labels, mode), false)
+      if (!still() && !stopped) play()
+    }, () => {
+      broken = true
+      stage.classList.add('broken')
+      for (const el of [...tabs, input]) el.setAttribute('aria-disabled', 'true')
+    })
+  }
 
   // ---------- boot ----------
   function start() {
@@ -1095,6 +1200,7 @@ export function mountLanding(ROOT, api) {
     $('#r-count').textContent = 'ranking…'
     for (const id of ['#n-recipes', '#n-recipes-2', '#n-recipes-3']) { const el = $(id); if (el) el.textContent = TOTAL }
     hangSetLamps()
+    MiniRail($('#ranking'), api.rankDemo, api.examples)
     Wall.draw()
     setTimeout(Wall.draw, 400)
     const lightUp = () => $('#top').classList.add('lit')
