@@ -57,7 +57,6 @@ Visual reference: the approved mock, `https://claude.ai/artifact/9ozRWwo5E7YLfgS
 - **Primary:** an orange slab with a torn print edge along the bottom, Work Sans 700, at least 48px tall (62px for the hero and last-orders versions). It lifts slightly on hover, and has a visible focus ring.
 - **Secondary:** a mono (Space Mono) underlined uppercase link, like today's "Open the recipe →".
 - Everything else is re-skinned to one of these two, or is a tape label:
-  - "16 more down the rail" becomes a secondary link.
   - "Copy the shopping list" in the recipe sheet becomes a secondary link.
   - "Put it up ↑" stays tape, since it is a label being put up.
 - No green anywhere. "Ready" is always the red READY stamp.
@@ -81,7 +80,7 @@ Visual reference: the approved mock, `https://claude.ai/artifact/9ozRWwo5E7YLfgS
 
 ### "How the rail ranks" (18:30)
 
-This replaces today's "The whole rail" scene. The heading, a one-line lede and the time tag stay.
+This replaces today's "The whole rail" scene entirely. **Owner's decision: the full stub list of every recipe (`#tally`, `renderTally`, "N more down the rail", and its CSS) is dropped from the homepage.** The hero rail, which scrolls through every recipe with its arrows, and the Finder button cover seeing them all. Remove the code rather than hiding it, so the dead-code check stays clean. Anything else that read `#tally` (the camera's stub-drop observer, the close's top three) must keep working from `hits`. Keep the section's heading, a one-line lede and its time tag.
 
 - **Tabs:** "Any of my ingredients" / "Most of my ingredients", as tape labels.
   - The selected tab is marked with a grease-pencil underline and a slight tilt, not an orange fill (orange discipline).
