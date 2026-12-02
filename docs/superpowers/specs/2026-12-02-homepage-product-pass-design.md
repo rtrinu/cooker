@@ -6,7 +6,7 @@ Branch: `buttons`. Surface: the homepage at `/` (`frontend/src/pages/HomePage.ts
 
 The owner's read: visitors don't click through to the Finder, and the page feels like a concept piece rather than a product. Every critic round agreed: the call to action is weak, buttons and tabs are quiet, and the middle sections repeat a template. The fix must make the page read as a product without giving up its world (the WebGL tile wall, ticket rail, lamps, evening scroll). A first plan that added SaaS-style cards and a stat band scored lower than today (7.65) because it lost identity. A second plan, built from kitchen objects, scored 7.8 and kept identity. This design is that second plan plus the critic's fixes.
 
-Visual reference: the approved mock, `https://claude.ai/artifact/9ozRWwo5E7YLfgStmEaW4Y` (source in the session scratchpad, not in the repo; this document is the spec, the mock is the look).
+Visual reference (with the old stencil headings; see Typography): the approved mock, `https://claude.ai/artifact/9ozRWwo5E7YLfgStmEaW4Y` (source in the session scratchpad, not in the repo; this document is the spec, the mock is the look).
 
 ## Goals
 
@@ -135,6 +135,20 @@ Plain first, kitchen second. The time tag (LED chip) stays above each heading, a
 - "Where the recipes come from"
 - "Only numbers someone measured."
 - "What's in your kitchen?"
+
+### Typography (owner's decision: Fraunces, "A3")
+
+The stencil gives way to a restaurant serif. Reference rendering: `https://claude.ai/artifact/3TXbu4RSEwKp93kFX4zE7M`, band A3.
+- **Hero headline:** Fraunces at weight 350, `SOFT` 30, optical size 144, letter-spacing −0.035em, about 100px at 1440. Sentence case, not capitals.
+- **Section headings** ("How the rail ranks", "Where the recipes come from", "Only numbers someone measured.", "What's in your kitchen?", "Kitchen closed."): Fraunces at weight 400, optical size 96, letter-spacing −0.02em, sentence case.
+- **Ticket and stub titles:** Fraunces at weight 600, replacing the condensed Bricolage Grotesque. This applies to the recipe sheet's title too.
+- **Large figures** (the tickets' "2 to buy" number, the docket's counting figures, the 23:58 beside "Kitchen closed"): Fraunces at weight 600 with tabular figures. The LED clock and time tags stay in their dot-matrix face.
+- **Unchanged:**
+  - Space Mono for ticket text;
+  - Caveat Brush for tape and handwriting;
+  - Work Sans for body copy and buttons;
+  - the white "COOKER" logo tag (Claude's call: it is the brand mark, not a heading).
+- **Font package:** load the font from `@fontsource-variable/fraunces`, using the file that carries the `SOFT` and `opsz` axes. Remove packages for faces that are no longer used (Big Shoulders Stencil, Bricolage Grotesque) if nothing else needs them.
 
 ### Orange discipline
 
