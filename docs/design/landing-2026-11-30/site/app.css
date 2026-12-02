@@ -942,3 +942,8 @@ h1.poster{font-family:var(--f-serif);font-weight:350;font-variation-settings:'SO
 .mini.broken .mfield,.mini.broken .dtapes{opacity:.5}
 @media (max-width:860px){.how{grid-template-columns:minmax(0,1fr)}.how .side{padding-top:0}}
 @media (prefers-reduced-motion:reduce){.st,.st .meter i,.bracket,.rule,.dtapes .tape{transition:none}.feed{animation:none}}
+/* the docket's figures */
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:2px dashed var(--print);margin:0 0 16px}
+.figs div{padding:12px 0}.figs div+div{border-left:2px dashed var(--print);padding-left:18px}
+.figs b{display:block;font-size:clamp(48px,5vw,72px);line-height:1}
+.figs span{display:block;margin-top:4px;font:700 12px/1.2 var(--f-print);text-transform:uppercase;letter-spacing:.04em}

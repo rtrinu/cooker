@@ -417,7 +417,8 @@ export function mountLanding(ROOT, api) {
   function renderTallyReceipt() {
     const z = $('#zreport'); if (!z) return
     const ready = hits.filter((h) => h.toBuy === 0).length
-    z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${hits.length}</b><span>Ready to cook</span><b>${ready}</b><span>Numbers invented</span><b>0</b>`
+    const list = hits[0] ? hits[0].need.length : 0
+    z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${hits.length}</b><span>Ready to cook</span><b>${ready}</b><span>Shopping list</span><b>${list} ${plural(list, 'item', 'items')}</b><span>Accounts made</span><b>0</b><span>Numbers invented</span><b>0</b>`
   }
   function renderPeek() {
     renderTallyReceipt()
@@ -465,6 +466,24 @@ export function mountLanding(ROOT, api) {
     placeLamps()
     if (!first) announce()
   }
+
+  // ---------- the docket's figures ----------
+  // The kitchen's recipe and ingredient counts from the API, counted up once
+  // when the docket comes into view (the standalone page has no API).
+  const STATS = typeof api !== 'undefined' ? api.stats : null
+  if (STATS) new IntersectionObserver((es, io) => {
+    for (const e of es) {
+      if (!e.isIntersecting) continue
+      io.disconnect()
+      for (const el of $('.figs').querySelectorAll('[data-count]')) {
+        const to = STATS[el.dataset.count]
+        if (reduced()) { el.textContent = to; continue }
+        const t0 = performance.now()
+        const step = (now) => { const t = Math.min(1, (now - t0) / 2000); el.textContent = Math.round((1 - (1 - t) ** 3) * to); if (t < 1) requestAnimationFrame(step) }
+        requestAnimationFrame(step)
+      }
+    }
+  }, { threshold: 0.5 }).observe($('.figs'))
 
   // ---------- calls to action ----------
   // One way into the Finder, with your labels and the tab you chose. The
