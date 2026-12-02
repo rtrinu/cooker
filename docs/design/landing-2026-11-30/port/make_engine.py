@@ -40,8 +40,6 @@ function update(first) {
     unmatched = res.unmatched
     ranked = true
     paint(first)
-    const tf = $('#to-finder')
-    if (tf) tf.setAttribute('href', pantry.length ? '/finder?ingredients=' + encodeURIComponent(pantry.join(', ')) : '/finder')
   }, () => { if (!dead && my === rankSeq) $('#now').textContent = "The rail can't reach the kitchen right now. Try again in a moment." })
 }
 function paint(first) {
@@ -102,7 +100,7 @@ function openSheet(slug) {
     const steps = d.steps.map((st) => { GLYPH.lastIndex = 0; if (unclear(st)) lost = true; GLYPH.lastIndex = 0; return `<li>${mendAmount(st)}</li>` }).join('')
     $('#sh-body').innerHTML = `${head}
 <div class="sh-buy">${need.length ? `<b>${need.length}</b> <span>To buy: ${esc(need.map((l) => l.n).join(', '))}</span>` : '<b>0</b> <span>To buy. You have everything on the card.</span>'}</div>
-${need.length ? '<button type="button" class="copy" id="copy">Copy the shopping list</button>' : ''}
+${need.length ? '<button type="button" class="copy link" id="copy">Copy the shopping list</button>' : ''}
 <div class="facts top">${factsHTML(r)}</div>
 <h3>Ingredients</h3><ul class="ing">${lines}</ul>
 <h3>Method</h3><ol class="steps">${steps}</ol>
@@ -171,7 +169,8 @@ app = app.replace('document.body.appendChild(probe)', 'ROOT.appendChild(probe)')
 app = re.sub(r'(?<![.\w])addEventListener\(', 'window.addEventListener(', app)
 app = app.replace('window.addEventListener(', 'onWin(').replace('document.addEventListener(', 'onDoc(')
 
-header = r'''// The homepage's kitchen pass: tickets on a rail ranked by the app's finder,
+header = r'''import { ctaText, finderHref } from './rules.ts'
+// The homepage's kitchen pass: tickets on a rail ranked by the app's finder,
 // a WebGL tile wall lit by heat lamps, and one evening's service as you
 // scroll. Ported from the landing-page design (docs/design/landing-2026-11-30).
 // It owns everything inside `ROOT` and draws from `api`; the returned

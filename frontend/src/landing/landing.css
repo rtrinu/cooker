@@ -760,7 +760,7 @@
 .landing .label-wrap.turned .side-note{opacity:1}
 /* the service clock, running late as you scroll */
 .landing .svc-clock{position:fixed;left:max(16px,var(--gut-l));bottom:16px;z-index:30;display:flex;align-items:center;gap:8px;padding:7px 11px 6px;border-radius:3px;background:linear-gradient(180deg,#1b1410,#0c0806);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 8px 16px -8px rgba(0,0,0,.6);font:900 18px/1 'Doto Variable',var(--f-print);letter-spacing:.12em;color:#ffb26b;text-shadow:0 0 10px rgba(255,140,60,.7);pointer-events:none;transition:color .6s,opacity .6s}
-.landing .svc-clock i{width:7px;height:7px;border-radius:50%;background:#7bd35a;box-shadow:0 0 8px #7bd35a;transition:background .6s,box-shadow .6s}
+.landing .svc-clock i{width:7px;height:7px;border-radius:50%;background:#ffb26b;box-shadow:0 0 8px #ffb26b;transition:background .6s,box-shadow .6s}
 .landing .svc-clock.late i{background:#ff9a3d;box-shadow:0 0 8px #ff9a3d}
 .landing .svc-clock.shut i{background:#e0442a;box-shadow:0 0 8px #e0442a}
 .landing .svc-clock.shut{color:#ff6b4a}
@@ -916,3 +916,9 @@
 .landing{--f-display:var(--f-serif)}
 .landing .stamp-ready,.landing .st .stamp{font-family:'Big Shoulders Stencil Display','Anton',Impact,sans-serif}
 .landing .docket .paper h3,.landing .label h3{font-family:var(--f-serif);font-weight:600;text-transform:none}
+
+.landing .hero-cta{margin-top:var(--s3)}
+.landing .nav .btn{min-height:44px;padding:0 16px;font-size:14px;margin-left:8px}
+.landing .nav .btn.quiet{color:var(--wall-ink)}
+.landing #cta-close{margin:22px auto 0}
+.landing .close-in{text-align:center}

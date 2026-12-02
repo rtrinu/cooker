@@ -163,7 +163,7 @@ function ticketHTML(hit, i, no) {
   const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
   return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>Serves ${r.serves}</span></div><div class="rule"></div>
 <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal a serving</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
+<div class="foot"><div class="rule"></div><div class="row"><span>${Math.round(r.kcal)} kcal a serving</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="link open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
 }
 function emptyTicketHTML(kind) {
   const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
@@ -481,10 +481,24 @@ function update(first) {
   renderPanel()
   requestAnimationFrame(placeSideNotes)
   renderPeek()
+  renderCtas()
   placeLamps()
   if (!first) announce()
   store.set('cooker-kitchen', isExample ? null : pantry)
 }
+
+// ---------- calls to action ----------
+// One way into the Finder, with your labels and the tab you chose. The
+// rules come from rules.ts in the app; the standalone page has no Finder.
+let demoMode = 'any'
+function renderCtas() {
+  if (typeof finderHref !== 'function') return
+  const href = finderHref(pantry, demoMode)
+  for (const id of ['#cta-hero', '#cta-close']) { const a = $(id); if (a) { a.setAttribute('href', href); a.textContent = ctaText(hits.length) } }
+  const nav = $('#nav-cta'); if (nav) nav.setAttribute('href', href)
+}
+// the nav button stays quiet while the hero's button is on screen
+if ($('#cta-hero') && $('#nav-cta')) new IntersectionObserver((es) => { for (const e of es) $('#nav-cta').classList.toggle('quiet', e.isIntersecting) }, { threshold: 0 }).observe($('#cta-hero'))
 
 // ---------- the kitchen labels ----------
 function addItems(text) {
