@@ -10,6 +10,7 @@ import {
   type Nutrition,
   type RecipeList,
 } from '../api/client'
+import { DEMO, pickDemo, type DemoExample, type DemoItem, type Mode } from './rules'
 
 export type LandingRecipe = {
   slug: string
@@ -47,6 +48,9 @@ export type LandingDetail = {
 
 export type LandingApi = {
   total: number
+  stats: { recipes: number; ingredients: number }
+  examples: DemoExample[]
+  rankDemo(labels: string[], mode: Mode): Promise<DemoItem[]>
   recipes: LandingRecipe[]
   vocab: string[]
   rank(pantry: string[]): Promise<{ hits: LandingHit[]; unmatched: string[] }>
@@ -182,9 +186,45 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
   const recipes = list.map(toRecipe)
   const bySlug = new Map(recipes.map((r) => [r.slug, r]))
   const details = new Map<string, Promise<LandingDetail>>()
+  const demoRanks = new Map<string, Promise<DemoItem[]>>()
+  // The example recipes' card lengths, for an example the finder leaves out.
+  const examples: DemoExample[] = await Promise.all(
+    DEMO.slugs.map(async (slug) => {
+      const d = await getRecipeBySlug(slug)
+      const total = d.ingredients.flatMap((line) => cardParts(line.ingredient.name)).length
+      return { slug, name: cleanTitle(d.name), total }
+    }),
+  )
 
   return {
     total: stats.recipes,
+    stats: { recipes: stats.recipes, ingredients: stats.ingredients_total },
+    examples,
+    rankDemo(labels, mode) {
+      const key = mode + '|' + [...labels].sort().join(',')
+      let p = demoRanks.get(key)
+      if (!p) {
+        p = getFinder({ ingredients: labels.join(', '), mode, pageSize: 100 }).then((res) =>
+          pickDemo(
+            res.items.map((item) => {
+              const toBuy = item.missing.flatMap((name) => cardParts(name)).length
+              return {
+                slug: item.recipe.slug ?? String(item.recipe.id),
+                name: cleanTitle(item.recipe.name),
+                toBuy,
+                used: item.matched.length,
+                total: Math.max(item.total_ingredients, toBuy),
+                coverage: item.pantry_coverage,
+              }
+            }),
+            examples,
+          ),
+        )
+        p.catch(() => demoRanks.delete(key))
+        demoRanks.set(key, p)
+      }
+      return p
+    },
     recipes,
     vocab: vocabulary(
       ingredients.items.map((i) => i.name),

@@ -35,3 +35,12 @@ test('the deciding rule names why a ticket is ahead', () => {
   assert.equal(decidingRule(item('a', 4, 5, 9), item('b', 1, 3, 4), 'most'), 0)
   assert.equal(decidingRule(item('a', 1, 3, 4), item('b', 2, 3, 5), 'most'), 1)
 })
+
+test('the demo script is four recipes and ends on a label, not a tab switch', async () => {
+  const { DEMO } = await import('../src/landing/rules.ts')
+  assert.equal(DEMO.slugs.length, 4)
+  assert.ok(DEMO.start.length > 0)
+  const last = DEMO.script[DEMO.script.length - 1]
+  assert.ok(last.add || last.drop, 'last step must change the kitchen')
+  assert.ok(DEMO.script.some((s) => s.mode === 'most'), 'the loop shows Most once')
+})
