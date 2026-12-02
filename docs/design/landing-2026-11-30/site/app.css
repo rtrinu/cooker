@@ -885,3 +885,33 @@ h1.poster,.sec-head h2,.close h2,.closed-big{letter-spacing:.005em}
 .docket .why .hand{font-size:calc(32px*var(--scale))}
 @media (max-width:520px){.labels .tape,.more-tape{font-size:calc(18px*var(--scale))}.rule-note{font-size:20px}}
 .more-tape{font-family:var(--f-hand);font-size:calc(22px*var(--scale))}@media (max-width:520px){.more-tape{font-size:18px}}
+
+/* ---------- product pass ---------- */
+/* headings: a restaurant serif (Fraunces), sentence case */
+:root{--f-serif:'Fraunces',Georgia,'Times New Roman',serif}
+h1.poster{font-family:var(--f-serif);font-weight:350;font-variation-settings:'SOFT' 30,'opsz' 144;letter-spacing:-.035em;text-transform:none;line-height:.95;font-size:min(104px,calc((100cqi - var(--cg)) * var(--lf) / 4.3 * var(--scale)))}
+.sec-head h2,.close h2,footer .foot-grid .closed-big{font-family:var(--f-serif);font-weight:400;font-variation-settings:'opsz' 96;letter-spacing:-.02em;text-transform:none;line-height:1}
+.ticket h3,.stub .sname,.st h4,.sheet h2,.paper h3,#panel h3{font-family:var(--f-serif);font-weight:600;font-stretch:normal;text-transform:none;letter-spacing:-.01em;line-height:1.02}
+.ticket .buy b,.figs b,footer .foot-grid .closed-big time{font-family:var(--f-serif);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* controls, tier one: an orange slab with a torn print edge */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px 4px;border:0;background:var(--heat);color:#1b0e05;font:700 15px/1 var(--f-text);text-decoration:none;cursor:pointer;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,100% 100%,96% 92%,92% 100%,88% 92%,84% 100%,80% 92%,76% 100%,72% 92%,68% 100%,64% 92%,60% 100%,56% 92%,52% 100%,48% 92%,44% 100%,40% 92%,36% 100%,32% 92%,28% 100%,24% 92%,20% 100%,16% 92%,12% 100%,8% 92%,4% 100%,0 92%);
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));transition:background-color .2s,color .2s,transform .25s cubic-bezier(.2,1.4,.4,1)}
+.btn:hover{background:#ffa055;color:#1b0e05;box-shadow:none;transform:translateY(-2px) rotate(-.6deg)}
+.btn:focus-visible{outline:3px solid var(--wall-ink);outline-offset:4px}
+.btn.big{min-height:62px;padding:0 28px 4px;font-size:18px}
+.btn.quiet{background:transparent;color:var(--wall-ink);clip-path:none;filter:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--wall-ink) 70%,transparent)}
+.btn.quiet:hover{background:color-mix(in srgb,var(--wall-ink) 12%,transparent);color:var(--wall-ink)}
+/* tier two: a printed link */
+.link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;font:700 13px/1 var(--f-print);text-transform:uppercase;letter-spacing:.04em;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.link:hover{text-decoration-thickness:3px}
+/* tabs: tape; the selected one orange with a grease-pencil underline */
+.ptab{position:relative;min-height:48px;padding:11px 18px 12px;border:0;background:var(--tape);color:var(--tape-ink);font:400 calc(22px*var(--scale))/1 var(--f-hand);cursor:pointer;opacity:.78;transition:background-color .25s,transform .3s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+.ptab:hover{opacity:1}
+.ptab:focus-visible{outline:3px solid var(--wall-ink);outline-offset:3px}
+.ptab[aria-pressed=true]{background:var(--heat);color:#1b0e05;opacity:1;transform:rotate(-1.5deg) translateY(-2px);box-shadow:0 8px 12px -8px rgba(0,0,0,.7)}
+.ptab[aria-pressed=true]::after{content:'';position:absolute;left:12px;right:14px;bottom:5px;height:3px;border-radius:2px;background:#1b0e05;transform:rotate(-1deg)}
+/* every other display use follows the serif; the READY rubber stamp keeps its stencil */
+:root{--f-display:var(--f-serif)}
+.stamp-ready,.st .stamp{font-family:'Big Shoulders Stencil','Anton',Impact,sans-serif}
+.docket .paper h3,.label h3{font-family:var(--f-serif);font-weight:600;text-transform:none}

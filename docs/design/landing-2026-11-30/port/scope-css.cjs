@@ -12,6 +12,7 @@ css = css
   .replaceAll("'Bricolage Grotesque'", "'Bricolage Grotesque Variable'")
   .replaceAll("'Doto'", "'Doto Variable'")
   .replaceAll("'Work Sans'", "'Work Sans Variable'")
+  .replaceAll("'Fraunces'", "'Fraunces Variable'")
 function scope(sel) {
   sel = sel.trim()
   if (/^(:root|html|body)\b/.test(sel)) return sel.replace(/^(:root|html|body)/, S)

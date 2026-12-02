@@ -1,5 +1,6 @@
 import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import '@fontsource-variable/fraunces/full'
 import '@fontsource/big-shoulders-stencil-display/900'
 import '@fontsource-variable/bricolage-grotesque/standard'
 import '@fontsource/caveat-brush'

@@ -18,6 +18,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/doto": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/work-sans": "^5.3.0",
     "@fontsource/anton": "^5.3.0",
     "@fontsource/big-shoulders-stencil-display": "^5.3.0",
