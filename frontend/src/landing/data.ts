@@ -53,7 +53,8 @@ export type LandingApi = {
   rankDemo(labels: string[], mode: Mode): Promise<DemoItem[]>
   recipes: LandingRecipe[]
   vocab: string[]
-  rank(pantry: string[]): Promise<{ hits: LandingHit[]; unmatched: string[] }>
+  // `count` is every recipe the finder matched; `hits` is the first page of them.
+  rank(pantry: string[]): Promise<{ hits: LandingHit[]; unmatched: string[]; count: number }>
   detail(slug: string): Promise<LandingDetail>
 }
 
@@ -181,10 +182,38 @@ function vocabulary(names: string[], extra: string[]) {
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).map(([w]) => w)
 }
 
+// Every page of a finder query, until the wanted recipes have all turned up
+// (the finder answers at most 50 a page).
+async function finderAll(ingredients: string, mode: Mode, wanted: Set<string>) {
+  const first = await getFinder({ ingredients, mode, pageSize: 50 })
+  const items = [...first.items]
+  const missing = () => [...wanted].some((slug) => !items.some((i) => (i.recipe.slug ?? String(i.recipe.id)) === slug))
+  const pages = Math.ceil(first.count / 50)
+  for (let page = 2; page <= pages && missing(); page++) items.push(...(await getFinder({ ingredients, mode, pageSize: 50, page })).items)
+  return items
+}
+
 export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
-  const [stats, list, ingredients] = await Promise.all([getStats(), allRecipes(), getAllIngredients()])
-  const recipes = list.map(toRecipe)
-  const bySlug = new Map(recipes.map((r) => [r.slug, r]))
+  // Only what the hero needs is awaited. The full recipe list and the label
+  // writer's vocabulary fill in behind it, into the same arrays and map.
+  const stats = await getStats()
+  const recipes: LandingRecipe[] = []
+  const bySlug = new Map<string, LandingRecipe>()
+  const vocab: string[] = [...staples]
+  allRecipes().then(
+    (list) => {
+      for (const r of list.map(toRecipe)) if (!bySlug.has(r.slug)) { bySlug.set(r.slug, r); recipes.push(r) }
+    },
+    () => {},
+  )
+  getAllIngredients().then(
+    (ingredients) => vocab.splice(0, vocab.length, ...vocabulary(ingredients.items.map((i) => i.name), staples)),
+    () => {},
+  )
+  const know = (r: LandingRecipe) => {
+    if (!bySlug.has(r.slug)) { bySlug.set(r.slug, r); recipes.push(r) }
+    return bySlug.get(r.slug) as LandingRecipe
+  }
   const details = new Map<string, Promise<LandingDetail>>()
   const demoRanks = new Map<string, Promise<DemoItem[]>>()
   // The example recipes' card lengths, for an example the finder leaves out.
@@ -207,9 +236,9 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
       const key = mode + '|' + [...labels].sort().join(',')
       let p = demoRanks.get(key)
       if (!p) {
-        p = getFinder({ ingredients: labels.join(', '), mode, pageSize: 100 }).then((res) =>
+        p = finderAll(labels.join(', '), mode, new Set(examples.map((e) => e.slug))).then((items) =>
           pickDemo(
-            res.items.map((item) => {
+            items.map((item) => {
               const need = item.missing.flatMap((name) => cardParts(name).map(labelName))
               const toBuy = need.length
               return {
@@ -232,18 +261,15 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
       return p
     },
     recipes,
-    vocab: vocabulary(
-      ingredients.items.map((i) => i.name),
-      staples,
-    ),
+    vocab,
     async rank(pantry) {
-      if (!pantry.length) return { hits: [], unmatched: [] }
-      const res = await getFinder({ ingredients: pantry.join(', '), mode: 'any', pageSize: 100 })
+      if (!pantry.length) return { hits: [], unmatched: [], count: 0 }
+      const res = await getFinder({ ingredients: pantry.join(', '), mode: 'any', pageSize: 50 })
       const hits = res.items.map((item): LandingHit => {
         const slug = item.recipe.slug ?? String(item.recipe.id)
         const need = item.missing.flatMap((name) => cardParts(name).map((part) => ({ n: labelName(part) })))
         return {
-          r: bySlug.get(slug) ?? toRecipe(item.recipe),
+          r: know(bySlug.get(slug) ?? toRecipe(item.recipe)),
           have: item.matched.map((n) => ({ n })),
           need,
           toBuy: need.length,
@@ -251,7 +277,7 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
           coverage: item.pantry_coverage,
         }
       })
-      return { hits, unmatched: res.unmatched }
+      return { hits, unmatched: res.unmatched, count: res.count }
     },
     detail(slug) {
       let p = details.get(slug)

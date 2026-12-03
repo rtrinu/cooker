@@ -166,9 +166,12 @@ function MiniRail(section, rank, examples) {
   render(pickDemo([], examples), false, true)
   const states = [[...DEMO.start]]
   for (const s of DEMO.script) { const prev = states[states.length - 1]; states.push(s.add ? [...prev, s.add] : s.drop ? prev.filter((x) => x !== s.drop) : prev) }
-  Promise.all(states.flatMap((l) => [rank(l, 'any'), rank(l, 'most')])).then(async () => {
+  // one at a time: the finder is shared with the hero, which asks first
+  ;(async () => {
     render(await rank(labels, mode), false)
     ranked = true
+    for (const l of states) for (const m of ['any', 'most']) await rank(l, m)
+  })().then(() => {
     if (still()) return
     const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen.disconnect(); if (!stopped) play() } }, { threshold: 0.35 })
     seen.observe(section)

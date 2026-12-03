@@ -35,7 +35,8 @@ export function mountLanding(ROOT, api) {
 
   const RECIPES = api.recipes
   const TOTAL = api.total
-  const BY_SLUG = Object.fromEntries(RECIPES.map((r) => [r.slug, r]))
+  // the recipe list fills in after the hero; look recipes up as they arrive
+  const BY_SLUG = new Proxy({}, { get: (_, slug) => RECIPES.find((r) => r.slug === slug) })
   const EXAMPLE = ['olive oil', 'garlic', 'onion', 'paprika', 'cumin', 'spinach', 'chickpeas', 'tomatoes', 'chicken stock', 'salt', 'black pepper']
   const STAPLES = ['golden raisins', 'red wine vinegar', 'eggs', 'rice', 'chicken', 'black beans', 'pasta', 'carrots', 'sweet potatoes', 'cheese', 'lentils', 'quinoa', 'corn', 'lime', 'tortillas', 'celery']
 
@@ -88,6 +89,8 @@ export function mountLanding(ROOT, api) {
   let pantry = store.get('cooker-kitchen', null) || [...EXAMPLE]
   let isExample = !store.get('cooker-kitchen', null)
   let hits = []
+  // How many recipes the finder matched; the rail shows the first of them.
+  let onRail = 0
   let unmatched = []
 
   // ---------- ticket physics ----------
@@ -418,7 +421,7 @@ export function mountLanding(ROOT, api) {
     const z = $('#zreport'); if (!z) return
     const ready = hits.filter((h) => h.toBuy === 0).length
     const list = hits[0] ? hits[0].need.length : 0
-    z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${hits.length}</b><span>Ready to cook</span><b>${ready}</b><span>Shopping list</span><b>${list} ${plural(list, 'item', 'items')}</b><span>Accounts made</span><b>0</b><span>Numbers invented</span><b>0</b>`
+    z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${onRail}</b><span>Ready to cook</span><b>${ready}</b><span>Shopping list</span><b>${list} ${plural(list, 'item', 'items')}</b><span>Accounts made</span><b>0</b><span>Numbers invented</span><b>0</b>`
   }
   function renderPeek() {
     renderTallyReceipt()
@@ -433,7 +436,7 @@ export function mountLanding(ROOT, api) {
     clearTimeout(liveT)
     liveT = setTimeout(() => {
       const h = hits[0]
-      $('#live').textContent = h ? `Closest: ${title(h.r.name)}, ${h.toBuy === 0 ? 'nothing' : h.toBuy} to buy. ${hits.length} recipes on the rail.` : 'No recipes on the rail.'
+      $('#live').textContent = h ? `Closest: ${title(h.r.name)}, ${h.toBuy === 0 ? 'nothing' : h.toBuy} to buy. ${onRail} recipes on the rail.` : 'No recipes on the rail.'
     }, 400)
   }
 
@@ -446,6 +449,7 @@ export function mountLanding(ROOT, api) {
     return api.rank([...pantry]).then((res) => {
       if (dead || my !== rankSeq) return
       hits = res.hits
+      onRail = res.count
       unmatched = res.unmatched
       ranked = true
       paint(first)
@@ -454,8 +458,8 @@ export function mountLanding(ROOT, api) {
   function paint(first) {
     const off = TOTAL - hits.length
     const ready = hits.filter((h) => h.toBuy === 0).length
-    $('#r-count').textContent = hits.length ? `${hits.length} of ${TOTAL} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
-    $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
+    $('#r-count').textContent = hits.length ? `${onRail} of ${TOTAL} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
+    $('#k-count').dataset.rail = hits.length ? ` · ${onRail} on the rail` : ''
     renderLabels()
     renderRail(first)
     renderClose()
@@ -492,7 +496,7 @@ export function mountLanding(ROOT, api) {
   function renderCtas() {
     if (typeof finderHref !== 'function') return
     const href = finderHref(pantry, demoMode)
-    for (const id of ['#cta-hero', '#cta-close']) { const a = $(id); if (a) { a.setAttribute('href', href); a.textContent = ctaText(hits.length) } }
+    for (const id of ['#cta-hero', '#cta-close']) { const a = $(id); if (a) { a.setAttribute('href', href); a.textContent = ctaText(onRail) } }
     const nav = $('#nav-cta'); if (nav) nav.setAttribute('href', href)
   }
   // the nav button stays quiet while the hero's button is on screen
@@ -1215,9 +1219,12 @@ export function mountLanding(ROOT, api) {
     render(pickDemo([], examples), false, true)
     const states = [[...DEMO.start]]
     for (const s of DEMO.script) { const prev = states[states.length - 1]; states.push(s.add ? [...prev, s.add] : s.drop ? prev.filter((x) => x !== s.drop) : prev) }
-    Promise.all(states.flatMap((l) => [rank(l, 'any'), rank(l, 'most')])).then(async () => {
+    // one at a time: the finder is shared with the hero, which asks first
+    ;(async () => {
       render(await rank(labels, mode), false)
       ranked = true
+      for (const l of states) for (const m of ['any', 'most']) await rank(l, m)
+    })().then(() => {
       if (still()) return
       const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen.disconnect(); if (!stopped) play() } }, { threshold: 0.35 })
       seen.observe(section)
@@ -1235,11 +1242,14 @@ export function mountLanding(ROOT, api) {
     $('#r-count').textContent = 'ranking…'
     for (const id of ['#n-recipes', '#n-recipes-2', '#n-recipes-3']) { const el = $(id); if (el) el.textContent = TOTAL }
     hangSetLamps()
-    MiniRail($('#ranking'), api.rankDemo, api.examples)
+    // the hero's ranking goes first; the example rail waits its turn
+    const first = update(true)
+    const afterHero = first.catch(() => {})
+    MiniRail($('#ranking'), (l, m) => afterHero.then(() => api.rankDemo(l, m)), api.examples)
     Wall.draw()
     setTimeout(Wall.draw, 400)
     const lightUp = () => $('#top').classList.add('lit')
-    update(true).then(() => {
+    first.then(() => {
       if (dead) return
       if (reduced()) lightUp(); else setTimeout(lightUp, 380 + Math.min(hits.length, 7) * 110)
       routeHash()

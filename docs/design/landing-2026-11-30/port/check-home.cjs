@@ -23,6 +23,36 @@ async function page(b, w) {
 ;(async () => {
   const b = await chromium.launch()
   const stats = await (await fetch(BASE + '/api/stats')).json()
+  // the counts match the finder at any database size; the hero is quick
+  {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage()
+    const t0 = Date.now(); await p.goto(BASE + '/')
+    await p.waitForFunction(() => document.querySelectorAll('#track .ticket h3').length > 0, null, { timeout: 30000 }).catch(() => {})
+    const secs = (Date.now() - t0) / 1000
+    if (secs > 5) fail(`hero took ${secs.toFixed(1)}s to show tickets`)
+    await p.waitForTimeout(1500)
+    const c = await p.evaluate(async () => {
+      const labels = [...document.querySelectorAll('#labels .tape[data-item]')].map((t) => t.dataset.item)
+      const all = JSON.parse(localStorage.getItem('cooker-kitchen') || 'null') || labels
+      const res = await (await fetch('/api/recipes/finder?' + new URLSearchParams({ ingredients: all.join(', '), page_size: '1' }))).json()
+      return { cta: document.querySelector('#cta-hero').textContent, count: res.count }
+    })
+    if (c.cta !== `See all ${c.count}, ranked for my kitchen →`) fail(`cta "${c.cta}" but the finder matches ${c.count}`)
+    await p.evaluate(() => document.querySelector('#ranking').scrollIntoView()); await p.waitForTimeout(1200)
+    await p.dispatchEvent('#ranking .mini', 'pointerdown'); await p.waitForTimeout(800)
+    const d = await p.evaluate(async () => {
+      const tapes = [...document.querySelectorAll('#ranking .dtapes .tape')].map((t) => t.dataset.t)
+      const want = {}
+      for (let page = 1; ; page++) {
+        const r = await (await fetch('/api/recipes/finder?' + new URLSearchParams({ ingredients: tapes.join(', '), page_size: '50', page: String(page) }))).json()
+        for (const it of r.items) want[it.recipe.slug] = it.missing.length
+        if (page * 50 >= r.count) break
+      }
+      return [...document.querySelectorAll('#ranking .st')].map((s) => ({ slug: s.dataset.slug, shown: s.querySelector('.tb').textContent, want: want[s.dataset.slug] }))
+    })
+    for (const x of d) if (x.want != null && x.shown !== (x.want === 0 ? 'nothing to buy' : `${x.want} to buy`)) fail(`demo ${x.slug}: shows "${x.shown}", finder says ${x.want}`)
+    await ctx.close()
+  }
   // 1, 2, 8: every desktop width
   for (const w of [1024, 1280, 1440, 1920]) {
     const { ctx, p, errs } = await page(b, w)
@@ -32,7 +62,7 @@ async function page(b, w) {
       return { sw: document.documentElement.scrollWidth, iw: innerWidth, n: document.querySelectorAll('#track .ticket').length, cta: document.querySelector('#cta-hero').textContent, lines: h.getBoundingClientRect().height / lh, low, next: document.querySelector('#rk-h').getBoundingClientRect().top }
     })
     if (s.sw > s.iw) fail(`${w}: sideways scroll ${s.sw}`)
-    if (s.cta !== `See all ${s.n}, ranked for my kitchen →`) fail(`${w}: cta "${s.cta}" for ${s.n} tickets`)
+    if (!/^See all \d+, ranked for my kitchen →$/.test(s.cta)) fail(`${w}: cta "${s.cta}"`)
     if (w === 1440 && s.lines > 2.2) fail(`1440: headline ${s.lines.toFixed(1)} lines`)
     if (s.low >= s.next) fail(`${w}: hero ticket reaches the next heading`)
     if (errs.length) fail(`${w}: ${errs.join(' | ')}`)

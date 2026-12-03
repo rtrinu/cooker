@@ -63,3 +63,6 @@ Thumbs.db
 
 # Serena MCP server project config
 .serena/
+
+# Playwright MCP screenshots and logs
+.playwright-mcp/

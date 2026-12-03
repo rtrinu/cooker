@@ -18,11 +18,14 @@ def sub(old, new, count=1):
 
 # ---- data from the API ----
 sub("const RECIPES = DATA.recipes\nconst BY_SLUG = Object.fromEntries(RECIPES.map((r) => [r.slug, r]))",
-    "const RECIPES = api.recipes\nconst TOTAL = api.total\nconst BY_SLUG = Object.fromEntries(RECIPES.map((r) => [r.slug, r]))")
+    "const RECIPES = api.recipes\nconst TOTAL = api.total\n// the recipe list fills in after the hero; look recipes up as they arrive\nconst BY_SLUG = new Proxy({}, { get: (_, slug) => RECIPES.find((r) => r.slug === slug) })")
 a = app.index('const VOCAB = (() => {'); b = app.index('})()', a) + 4
 app = app[:a] + 'const VOCAB = api.vocab' + app[b:]
 sub("let tweaks = { ...TWEAK_DEFAULTS }", "const tweaks = { ...TWEAK_DEFAULTS }")
 sub("  store.set('cooker-tweaks', tweaks)\n", "")
+
+# the engine's count comes from the finder's total, not the page it shows
+app = app.replace('  unmatched = res.unmatched\n  onRail = hits.length\n', '  unmatched = res.unmatched\n', 1)
 
 # ranking is a request now: labels answer at once, the rail when the finder does
 sub("""function update(first) {
@@ -38,6 +41,7 @@ function update(first) {
   return api.rank([...pantry]).then((res) => {
     if (dead || my !== rankSeq) return
     hits = res.hits
+    onRail = res.count
     unmatched = res.unmatched
     ranked = true
     paint(first)
@@ -140,11 +144,14 @@ app = app[:a] + r'''function start() {
   $('#r-count').textContent = 'ranking…'
   for (const id of ['#n-recipes', '#n-recipes-2', '#n-recipes-3']) { const el = $(id); if (el) el.textContent = TOTAL }
   hangSetLamps()
-  MiniRail($('#ranking'), api.rankDemo, api.examples)
+  // the hero's ranking goes first; the example rail waits its turn
+  const first = update(true)
+  const afterHero = first.catch(() => {})
+  MiniRail($('#ranking'), (l, m) => afterHero.then(() => api.rankDemo(l, m)), api.examples)
   Wall.draw()
   setTimeout(Wall.draw, 400)
   const lightUp = () => $('#top').classList.add('lit')
-  update(true).then(() => {
+  first.then(() => {
     if (dead) return
     if (reduced()) lightUp(); else setTimeout(lightUp, 380 + Math.min(hits.length, 7) * 110)
     routeHash()

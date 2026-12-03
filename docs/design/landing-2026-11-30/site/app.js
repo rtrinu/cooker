@@ -74,6 +74,8 @@ function applyTweaks() {
 let pantry = store.get('cooker-kitchen', null) || [...EXAMPLE]
 let isExample = !store.get('cooker-kitchen', null)
 let hits = []
+// How many recipes the finder matched; the rail shows the first of them.
+let onRail = 0
 let unmatched = []
 
 // ---------- ticket physics ----------
@@ -401,7 +403,7 @@ function renderTallyReceipt() {
   const z = $('#zreport'); if (!z) return
   const ready = hits.filter((h) => h.toBuy === 0).length
   const list = hits[0] ? hits[0].need.length : 0
-  z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${hits.length}</b><span>Ready to cook</span><b>${ready}</b><span>Shopping list</span><b>${list} ${plural(list, 'item', 'items')}</b><span>Accounts made</span><b>0</b><span>Numbers invented</span><b>0</b>`
+  z.innerHTML = `<span>End of service</span><span>Labels up</span><b>${pantry.length}</b><span>Tickets on the rail</span><b>${onRail}</b><span>Ready to cook</span><b>${ready}</b><span>Shopping list</span><b>${list} ${plural(list, 'item', 'items')}</b><span>Accounts made</span><b>0</b><span>Numbers invented</span><b>0</b>`
 }
 function renderPeek() {
   renderTallyReceipt()
@@ -416,7 +418,7 @@ function announce() {
   clearTimeout(liveT)
   liveT = setTimeout(() => {
     const h = hits[0]
-    $('#live').textContent = h ? `Closest: ${title(h.r.name)}, ${h.toBuy === 0 ? 'nothing' : h.toBuy} to buy. ${hits.length} recipes on the rail.` : 'No recipes on the rail.'
+    $('#live').textContent = h ? `Closest: ${title(h.r.name)}, ${h.toBuy === 0 ? 'nothing' : h.toBuy} to buy. ${onRail} recipes on the rail.` : 'No recipes on the rail.'
   }, 400)
 }
 
@@ -424,10 +426,11 @@ function update(first) {
   const res = findRecipes(RECIPES, pantry)
   hits = res.hits
   unmatched = res.unmatched
+  onRail = hits.length
   const off = RECIPES.length - hits.length
   const ready = hits.filter((h) => h.toBuy === 0).length
-  $('#r-count').textContent = hits.length ? `${hits.length} of ${RECIPES.length} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
-  $('#k-count').dataset.rail = hits.length ? ` · ${hits.length} on the rail` : ''
+  $('#r-count').textContent = hits.length ? `${onRail} of ${RECIPES.length} recipes${ready ? ` · ${ready} ready` : ''}` : 'none yet'
+  $('#k-count').dataset.rail = hits.length ? ` · ${onRail} on the rail` : ''
   renderLabels()
   renderRail(first)
   renderClose()
@@ -465,7 +468,7 @@ let demoMode = 'any'
 function renderCtas() {
   if (typeof finderHref !== 'function') return
   const href = finderHref(pantry, demoMode)
-  for (const id of ['#cta-hero', '#cta-close']) { const a = $(id); if (a) { a.setAttribute('href', href); a.textContent = ctaText(hits.length) } }
+  for (const id of ['#cta-hero', '#cta-close']) { const a = $(id); if (a) { a.setAttribute('href', href); a.textContent = ctaText(onRail) } }
   const nav = $('#nav-cta'); if (nav) nav.setAttribute('href', href)
 }
 // the nav button stays quiet while the hero's button is on screen
