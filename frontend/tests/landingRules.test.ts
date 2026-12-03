@@ -44,3 +44,9 @@ test('the demo script is four recipes and ends on a label, not a tab switch', as
   assert.ok(last.add || last.drop, 'last step must change the kitchen')
   assert.ok(DEMO.script.some((s) => s.mode === 'most'), 'the loop shows Most once')
 })
+
+test('the demo script peels a label off before it ends', async () => {
+  const { DEMO } = await import('../src/landing/rules.ts')
+  assert.ok(DEMO.script.some((s) => s.drop), 'one label comes down')
+  assert.ok(DEMO.script.findIndex((s) => s.drop) > DEMO.script.findIndex((s) => s.add), 'after a label goes up')
+})
