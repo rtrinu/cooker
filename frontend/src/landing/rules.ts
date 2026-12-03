@@ -66,9 +66,10 @@ export type DemoStep = { add?: string; drop?: string; mode?: Mode }
 // The mini rail's example kitchen, checked against the finder: switching to
 // Most puts Harvest Delight first (it uses 10 labels to the bake's 9), and
 // adding the bake's last three ingredients takes it to 0 to buy (READY);
-// on the way Rainbow Rice overtakes Chicken Curry Casserole.
+// on the way Rainbow Rice overtakes Chicken Curry Casserole, and peeling
+// "sage" off costs Harvest Delight one more thing to buy.
 export const DEMO: { slugs: string[]; start: string[]; script: DemoStep[] } = {
   slugs: ['central-valley-harvest-bake', 'harvest-delight', 'chicken-curry-casserole', 'rainbow-rice'],
   start: ['butternut squash', 'olive oil', 'red onions', 'black beans', 'oregano', 'applesauce', 'salt', 'lime juice', 'granola', 'green apples', 'carrots', 'sweet potatoes', 'thyme', 'sage'],
-  script: [{ mode: 'most' }, { mode: 'any' }, { add: 'jalapeno pepper' }, { add: 'red bell pepper' }, { add: 'red quinoa' }],
+  script: [{ mode: 'most' }, { mode: 'any' }, { add: 'jalapeno pepper' }, { add: 'red bell pepper' }, { drop: 'sage' }, { add: 'red quinoa' }],
 }

@@ -1073,6 +1073,7 @@ export function mountLanding(ROOT, api) {
     for (const ex of examples) {
       const el = document.createElement('article')
       el.className = 'st'
+      el.dataset.slug = ex.slug
       el.innerHTML = `<span class="clip"></span><div class="p"><span class="no">No --</span><h4>${esc(title(ex.name))}</h4><span class="meter"><i></i></span><span class="tb"></span><span class="stamp" aria-hidden="true">Ready</span></div>`
       railEl.appendChild(el)
       stubs.set(ex.slug, { el, x: 0, tx: 0, m: null, y: 0, th: 0, w: 0, h: 160, rank: -1, rest: (hash(ex.slug) - 0.5) * 0.05 })
@@ -1102,17 +1103,17 @@ export function mountLanding(ROOT, api) {
     const go = () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop) } }
 
     // ---- drawing ----
-    function render(next, animate) {
+    function render(next, animate, provisional = false) {
       items = next
       next.forEach((d, i) => {
         const t = stubs.get(d.slug)
         if (!t) return
         const up = t.rank >= 0 && i < t.rank
         t.el.querySelector('.no').textContent = 'No ' + no2(i)
-        t.el.querySelector('.meter i').style.width = Math.round((d.used ? (d.total - d.toBuy) / Math.max(1, d.total) : 0) * 100) + '%'
-        t.el.querySelector('.tb').textContent = d.toBuy === 0 ? 'nothing to buy' : `${d.toBuy} to buy`
+        t.el.querySelector('.meter i').style.width = provisional ? '0%' : Math.round((d.used ? (d.total - d.toBuy) / Math.max(1, d.total) : 0) * 100) + '%'
+        t.el.querySelector('.tb').textContent = provisional ? '—' : d.toBuy === 0 ? 'nothing to buy' : `${d.toBuy} to buy`
         const wasReady = t.el.classList.contains('ready')
-        t.el.classList.toggle('ready', d.toBuy === 0)
+        t.el.classList.toggle('ready', !provisional && d.toBuy === 0)
         if (!animate || still() || t.rank < 0) { t.m = null; t.x = t.tx = slot(i); t.th = t.rest; t.w = 0 }
         else if (t.rank !== i) {
           t.el.classList.toggle('lift', up); t.el.style.zIndex = up ? 3 : 1
@@ -1125,8 +1126,8 @@ export function mountLanding(ROOT, api) {
       go()
       // the Finder ticket and the to-buy slip print from the same order
       const lead = next[0]
-      fticket.innerHTML = next.map((d, i) => `<li><b>${esc(title(d.name))}</b>${i === 0 && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}</li>`).join('')
-      slip.innerHTML = lead.need && lead.need.length ? lead.need.map((n) => `<span>${esc(n)}</span>`).join('') : '<span>nothing: it\'s ready</span>'
+      fticket.innerHTML = next.map((d, i) => `<li><b>${esc(title(d.name))}</b>${i === 0 && !provisional && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}</li>`).join('')
+      slip.innerHTML = provisional || !lead.need ? `<span>${broken ? '—' : 'ranking…'}</span>` : lead.need.length ? lead.need.map((n) => `<span>${esc(n)}</span>`).join('') : '<span>nothing: it\'s ready</span>'
       for (const el of [fticket.closest('.fticket'), slip.closest('.slip')]) { el.classList.remove('feed'); void el.offsetWidth; if (animate && !still()) el.classList.add('feed') }
       // the rules for this tab, the bracket under the pair a rule decided
       const text = tieRules(mode)
@@ -1135,17 +1136,16 @@ export function mountLanding(ROOT, api) {
       for (let i = 0; i < next.length - 1; i++) { const r = decidingRule(next[i], next[i + 1], mode); used.add(r); if (pair < 0 && r > 0) pair = i }
       rules.forEach((r, i) => { r.textContent = text[i]; r.classList.toggle('off', !used.has(i)) })
       if (pair >= 0) { bracket.hidden = false; bracket.style.left = slot(pair) + 'px'; bracket.style.width = stubW() * 2 + GAP + 'px' } else bracket.hidden = true
-      const live = $('#live'); if (live && animate) live.textContent = `Example rail: No 01 is ${title(lead.name)}, ${lead.toBuy === 0 ? 'nothing' : lead.toBuy} to buy.`
+      const live = $('#live'); if (live && animate && stopped && !provisional) live.textContent = `Example rail: No 01 is ${title(lead.name)}, ${lead.toBuy === 0 ? 'nothing' : lead.toBuy} to buy.`
     }
     function drawTapes(fresh) {
       tapesEl.innerHTML = labels.map((t) => `<button type="button" class="tape${t === fresh ? ' sticking' : ''}" data-t="${esc(t)}" style="--r:${((hash(t) - 0.5) * 6).toFixed(2)}deg" aria-label="${esc(t)}, take it down">${esc(t)}</button>`).join('')
     }
-    function showMode(m) {
+    function showMode(m, chosen = false) {
       mode = m
       tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.mode === m)))
       means.textContent = MEANS[m]
-      demoMode = m
-      renderCtas()
+      if (chosen) { demoMode = m; renderCtas() }
     }
 
     // ---- the script, until someone takes over ----
@@ -1183,8 +1183,13 @@ export function mountLanding(ROOT, api) {
     }
 
     // ---- the visitor's turn ----
-    async function rerank() { if (broken) return; try { render(await rank(labels, mode), true) } catch { /* keep the last good order */ } }
-    tabs.forEach((t) => t.addEventListener('click', () => { if (broken || t.dataset.mode === mode) return; stop(); showMode(t.dataset.mode); rerank() }))
+    let seq = 0
+    async function rerank() {
+      if (broken) return
+      const my = ++seq
+      try { const next = await rank(labels, mode); if (my === seq) render(next, true) } catch { /* keep the last good order */ }
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => { if (broken || t.dataset.mode === mode) return; stop(); showMode(t.dataset.mode, true); rerank() }))
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || broken) return
       e.preventDefault()
@@ -1198,16 +1203,27 @@ export function mountLanding(ROOT, api) {
       labels = labels.filter((x) => x !== b.dataset.t); drawTapes(); rerank()
     })
 
+    onWin('resize', () => {
+      for (const t of stubs.values()) if (t.rank >= 0) { t.m = null; t.x = t.tx = slot(t.rank) }
+      if (items.length) render(items, false, !ranked)
+      go()
+    })
+
     // ---- start: fetch every state of the script first, so playback never waits ----
+    let ranked = false
     showMode('any'); drawTapes()
-    render(pickDemo([], examples), false)
+    render(pickDemo([], examples), false, true)
     const states = [[...DEMO.start]]
     for (const s of DEMO.script) { const prev = states[states.length - 1]; states.push(s.add ? [...prev, s.add] : s.drop ? prev.filter((x) => x !== s.drop) : prev) }
     Promise.all(states.flatMap((l) => [rank(l, 'any'), rank(l, 'most')])).then(async () => {
       render(await rank(labels, mode), false)
-      if (!still() && !stopped) play()
+      ranked = true
+      if (still()) return
+      const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen.disconnect(); if (!stopped) play() } }, { threshold: 0.35 })
+      seen.observe(section)
     }, () => {
       broken = true
+      render(items, false, true)
       stage.classList.add('broken')
       for (const el of [...tabs, input]) el.setAttribute('aria-disabled', 'true')
     })

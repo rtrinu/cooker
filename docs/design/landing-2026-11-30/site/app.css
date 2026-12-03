@@ -908,7 +908,7 @@ h1.poster{font-family:var(--f-serif);font-weight:350;font-variation-settings:'SO
 .mfield:focus-within{border-style:solid;background:var(--tape)}
 .mfield:focus-within input{color:var(--tape-ink)}
 .dtapes{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin-bottom:28px}
-.dtapes .tape{font-size:calc(18px*var(--scale));min-height:38px;padding:6px 11px 5px}
+.dtapes .tape{font-size:calc(18px*var(--scale));min-height:44px;padding:8px 12px 7px}
 .dtapes .tape.peeling{transform:translateY(-14px) rotate(-12deg) scaleY(.6);transform-origin:0 0;opacity:0;transition:transform .3s,opacity .3s}
 .mrail{position:relative;height:210px}
 .mbar{position:absolute;left:-24px;right:-24px;top:0;height:12px;border-radius:3px;background:linear-gradient(180deg,#f7f8f9,#c9ced3 45%,#eef0f2 58%,#7c858d);box-shadow:0 8px 10px -6px var(--shadow)}

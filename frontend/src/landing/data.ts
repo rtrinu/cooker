@@ -188,13 +188,16 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
   const details = new Map<string, Promise<LandingDetail>>()
   const demoRanks = new Map<string, Promise<DemoItem[]>>()
   // The example recipes' card lengths, for an example the finder leaves out.
-  const examples: DemoExample[] = await Promise.all(
+  // An example that fails to load is left off the mini rail; it never takes
+  // the rest of the page down with it.
+  const settled = await Promise.allSettled(
     DEMO.slugs.map(async (slug) => {
       const d = await getRecipeBySlug(slug)
       const total = d.ingredients.flatMap((line) => cardParts(line.ingredient.name)).length
       return { slug, name: cleanTitle(d.name), total }
     }),
   )
+  const examples: DemoExample[] = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
 
   return {
     total: stats.recipes,
