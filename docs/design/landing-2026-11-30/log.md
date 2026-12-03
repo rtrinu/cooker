@@ -402,3 +402,19 @@ Design 7.5, Usability 7.5, Creativity 8.5, Content 8. The critic now names the w
 ## Final
 
 v20 kept as the final page. The tweak panel (versions, colours, fonts, sizes) was the owner's tool during the rounds and is removed: no button, no panel, no stored tweak settings; the page runs on the v20 defaults (dusk wall, stencil display, Bricolage titles, Caveat Brush hand).
+
+## Product pass (December 2026, branch `buttons`)
+
+Added or changed:
+- **Calls to action:** one into the Finder ("See all N, ranked for my kitchen →"), plus the quiet-then-solid nav button.
+- **Controls:** two tiers, a torn-edge orange slab and a mono link.
+- **Headings:** Fraunces.
+- **"How the rail ranks":** a mini rail on an example kitchen, with Any/Most tabs, tie-break notes, a Finder ticket and a to-buy slip, replacing the full stub list.
+- **Delivery docket:** counts up the database totals.
+- **Receipt:** itemised.
+- **Check:** a desktop browser check (`port/check-home.cjs`).
+
+Critic round (desktop only): **7.25**. Design 7.5, Usability 6.5, Creativity 8, Content 7. It reads as a product above the fold, and the identity is fully kept. Top problems:
+1. The ranking demo's payoff (READY, the rules, the slip) sits below the 900px fold. Autoplay also starts at page load, so a visitor who scrolls down arrives mid-script and can miss the Most switch.
+2. With no measured nutrition in the database, the 21:10 scene spotlights "Calories —" and six "not measured" rows. Tickets and the recipe sheet also spend space on empty nutrition.
+3. The inactive tab reads as disabled.
