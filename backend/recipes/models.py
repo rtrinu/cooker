@@ -161,6 +161,50 @@ class IngredientMeasure(models.Model):
         return f"{self.amount:g} {label} = {self.gram_weight:g} g"
 
 
+LINK_STATUSES = (
+    ("auto", "auto"),
+    ("reviewed", "reviewed"),
+    ("rejected", "rejected"),
+    ("negligible", "negligible"),
+)
+
+
+class IngredientLink(models.Model):
+    """Which USDA food a recipe ingredient means, and who said so.
+
+    ``source`` is the ingredient row recipe lines point at: a card-named row
+    such as "Cheddar Cheese", or a USDA row a curated alias already pointed
+    the lines at. ``auto`` links come from the matcher and only ever count
+    as estimates; ``reviewed`` links were confirmed by a person and may
+    produce calculated figures. ``candidates`` keeps the matcher's top picks
+    so an unconfirmed link can show the spread between them.
+    """
+
+    source = models.OneToOneField(
+        Ingredient, on_delete=models.CASCADE, related_name="link"
+    )
+    target = models.ForeignKey(
+        Ingredient,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="linked_from",
+    )
+    status = models.CharField(
+        max_length=20, choices=LINK_STATUSES, default="auto", db_index=True
+    )
+    score = models.FloatField(default=0.0)
+    candidates = models.JSONField(default=list, blank=True)
+    # Estimated kcal across every recipe line that uses ``source``; the
+    # review queue works through the biggest first.
+    kcal_impact = models.FloatField(default=0.0, db_index=True)
+    reviewed_by = models.CharField(max_length=150, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.source} -> {self.target or '?'} ({self.status})"
+
+
 class Recipe(models.Model):
     slug = models.CharField(max_length=200, unique=True, null=True, blank=True)
     name = models.CharField(max_length=200)

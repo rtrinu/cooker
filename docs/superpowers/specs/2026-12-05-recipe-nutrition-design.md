@@ -90,6 +90,11 @@ known. A wrong number is worse than no number: reliability beats coverage.
   USDA `Ingredient`, status, score, reviewer, date) holds links; recipe lines
   keep pointing at USDA rows as now. A data migration seeds links from
   existing aliases.
+- **Builder change (planning):** links are keyed by the `Ingredient` row the
+  lines point at, not by card-name text: unlinked card rows still exist, and
+  alias-linked lines already sit on USDA rows (their link starts `auto` to
+  itself). Reviews export to `data/reviewed_links.json`, not `aliases.json`,
+  because `rematch_ingredients` deletes rows named in `aliases.json`.
 - **The database is the source of truth for reviews.** Review runs in the
   owner's admin (local or server). An `export_links` command writes reviewed
   links to `data/aliases.json` for committing; import/rematch read it, so
