@@ -1,1 +1,807 @@
-[]
+[
+  {
+    "source": "Andouille Sausage",
+    "target": "Sausage, smoked link sausage, pork",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "Bacon, pre-sliced, reduced/low sodium, unprepared",
+    "target": "Bacon, pre-sliced, reduced/low sodium, unprepared",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Beans, black, mature seeds, canned, low sodium",
+    "target": "Beans, black, mature seeds, canned, low sodium",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Beef, ground, 80% lean meat / 20% fat, raw",
+    "target": "Beef, ground, 80% lean meat / 20% fat, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "target": "Beef, ground, 90% lean meat / 10% fat, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Beef, variety meats and by-products, suet, raw",
+    "target": "Beef, variety meats and by-products, suet, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Bread, crumbs, dry, grated, plain",
+    "target": "Bread, crumbs, dry, grated, plain",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Bread, white, commercially prepared (includes soft bread crumbs)",
+    "target": "Bread, white, commercially prepared (includes soft bread crumbs)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Buckwheat flour, whole-groat",
+    "target": "Buckwheat flour, whole-groat",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Butter, salted",
+    "target": "Butter, salted",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Butter, without salt",
+    "target": "Butter, without salt",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Cannellini beans, drained and rinsed",
+    "target": "Beans, cannellini, dry",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Carrots, raw",
+    "target": "Carrots, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Cereals, oats, regular and quick, not fortified, dry",
+    "target": "Cereals, oats, regular and quick, not fortified, dry",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Cheddar Cheese",
+    "target": "Cheese, cheddar",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+    "target": "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Chicken Thighs",
+    "target": "Chicken, thigh, meat and skin, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Chicken, broilers or fryers, breast, meat and skin, raw",
+    "target": "Chicken, broilers or fryers, breast, meat and skin, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+    "target": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Chicken, broilers or fryers, breast, skinless, boneless, meat only, with added solution, raw",
+    "target": "Chicken, broilers or fryers, breast, skinless, boneless, meat only, with added solution, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water",
+    "target": "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Corn flour, whole-grain, white",
+    "target": "Corn flour, whole-grain, white",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Cream, fluid, heavy whipping",
+    "target": "Cream, fluid, heavy whipping",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Cream, sour, cultured",
+    "target": "Cream, sour, cultured",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Currants, zante, dried",
+    "target": "Currants, zante, dried",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Egg, whole, raw, fresh",
+    "target": "Egg, whole, raw, fresh",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Egg, yolk, raw, fresh",
+    "target": "Egg, yolk, raw, fresh",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Honey",
+    "target": "Honey",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Kidney Beans",
+    "target": "Beans, kidney, red, mature seeds, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Lamb, ground, raw",
+    "target": "Lamb, ground, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+    "target": "Lamb, shoulder, arm, separable lean and fat, trimmed to 1/4\" fat, choice, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Lentils",
+    "target": "Lentils, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Lentils, pink or red, raw",
+    "target": "Lentils, pink or red, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Milk, whole, 3.25% milkfat, with added vitamin D",
+    "target": "Milk, low sodium, fluid",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Neutral Oil",
+    "target": "Oil, canola",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+    "target": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Oil, olive, salad or cooking",
+    "target": "Oil, olive, salad or cooking",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Oil, vegetable, soybean, refined",
+    "target": "Oil, vegetable, soybean, refined",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Onions, raw",
+    "target": "Onions, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Pasta, dry, enriched",
+    "target": "Pasta, dry, enriched, spaghetti",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)",
+    "target": "Pasta, whole-wheat, dry (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Peanut butter, smooth style, without salt",
+    "target": "Peanut butter, smooth style, without salt",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Pork, Shoulder breast, boneless, separable lean and fat, raw",
+    "target": "Pork, Shoulder breast, boneless, separable lean and fat, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Pork, cured, bacon, unprepared",
+    "target": "Pork, cured, bacon, unprepared",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Pork, fresh, belly, raw",
+    "target": "Pork, fresh, belly, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Potatoes, boiled, cooked in skin, flesh, without salt",
+    "target": "Potatoes, boiled, cooked in skin, flesh, without salt",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Quinoa, uncooked",
+    "target": "Quinoa, uncooked",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+    "target": "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Red Kidney Beans",
+    "target": "Beans, kidney, red, mature seeds, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+    "target": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Rice, white, long-grain, regular, raw, enriched",
+    "target": "Rice, white, long-grain, regular, raw, enriched",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Rice, white, short-grain, enriched, uncooked",
+    "target": "Rice, white, short-grain, enriched, uncooked",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Salad dressing, mayonnaise, regular",
+    "target": "Salad dressing, mayonnaise, regular",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Soup, stock, chicken, home-prepared",
+    "target": "Soup, stock, chicken, home-prepared",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Sugars, brown",
+    "target": "Sugars, brown",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Sugars, granulated",
+    "target": "Sugars, granulated",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Sugars, powdered",
+    "target": "Sugars, powdered",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "target": "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Syrup, maple, Canadian",
+    "target": "Syrup, maple, Canadian",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Tilapia fish filets, raw",
+    "target": "Fish, tilapia, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+    "target": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Wheat flour, white, all-purpose, enriched, bleached",
+    "target": "Wheat flour, white, all-purpose, enriched, bleached",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Wheat flour, white, all-purpose, enriched, unbleached",
+    "target": "Wheat flour, white, all-purpose, enriched, unbleached",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+    "target": "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Wheat flours, bread, unenriched",
+    "target": "Wheat flours, bread, unenriched",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "Whole-wheat tortillas",
+    "target": "Tortillas, ready-to-bake or -fry, whole wheat",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "allspice berries, coarsely ground",
+    "target": "Spices, allspice, ground",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "bacon slices, cooked and crumbled",
+    "target": "Pork, cured, bacon, cooked, baked",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "beef",
+    "target": "Beef, tenderloin steak, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "beef (chuck, brisket, oxtail...)",
+    "target": "Beef, tenderloin steak, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "cannellini beans, rinsed",
+    "target": "Beans, cannellini, dry",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "celery ribs",
+    "target": "Celery, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "chicken thighs (skin on)",
+    "target": "Chicken, thigh, meat and skin, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "chickpeas / garbanzo beans, drained",
+    "target": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "chips Low-sodium tortilla chips",
+    "target": "Snacks, tortilla chips, low fat, unsalted",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "chuck roast",
+    "target": "Beef, chuck, roast, boneless, choice, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "chuck roast, cut in bite-sized pieces",
+    "target": "Beef, chuck, roast, boneless, choice, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "cleaned rabbits",
+    "target": "Game meat, rabbit, wild, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "condensed milk",
+    "target": "Sweetened condensed milk",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "condensed milk (370g)",
+    "target": "Sweetened condensed milk",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "cubes Chicken Bouillon",
+    "target": "Soup, chicken broth cubes, dry",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "garbanzo beans (chickpeas) OR a cup of dry garbanzo beans",
+    "target": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "gm Mutton / Lamb (Boneless)",
+    "target": "Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/8\" fat, choice, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "gm of Cucumber",
+    "target": "Cucumber, with peel, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "gr of Cheese",
+    "target": "Cheese, cheddar",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "grated stale bread, or, half a pound of flour and half a pound of bread",
+    "target": "Bread, wheat",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "ground pork",
+    "target": "Pork, fresh, ground, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "ham or smoked rolled roast",
+    "target": "Pork, cured, ham, whole, separable lean and fat, unheated",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "heavy whipping cream",
+    "target": "Cream, fluid, heavy whipping",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "jalapeño or serrano chilies",
+    "target": "Peppers, jalapeno, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "juniper berries",
+    "target": null,
+    "status": "negligible",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "macaroni (elbow, penne)",
+    "target": "Macaroni, vegetable, enriched, dry",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "mealy/floury potatoes",
+    "target": "Potatoes, raw, skin",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "meat",
+    "target": "Meat extender",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "oil (to fry)",
+    "target": "Oil, sunflower, linoleic",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "pineapple chunks",
+    "target": "Pineapple, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "pineapple chunks, drained",
+    "target": "Pineapple, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "pork loin or ribs cut into 5 cm pieces, it can be mixture of the two",
+    "target": "Pork loin, fresh, backribs, bone-in, raw, lean only",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "pork shoulder",
+    "target": "Pork, fresh, shoulder, whole, separable lean only, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "porkchops",
+    "target": "Pork, fresh, loin, top loin (chops), boneless, separable lean only, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "potatoes (firm/waxy)",
+    "target": "Potatoes, raw, skin",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "powdered white sugar",
+    "target": "Sugars, powdered",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "raw pre-shelled peanuts",
+    "target": "Peanuts, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "risotto rice",
+    "target": "Rice, white, short-grain, enriched, uncooked",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "sausage (chopped rookworst, smoked sausage)",
+    "target": "Sausage, smoked link sausage, pork",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "servings shortcrust pastry",
+    "target": null,
+    "status": "rejected",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "sunflower oil for frying",
+    "target": "Oil, sunflower, linoleic",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "sweetened condensed milk (395g)",
+    "target": "Sweetened condensed milk",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "swiss cheese",
+    "target": "Cheese, swiss",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "total of ground beef chuck, veal, and pork",
+    "target": "Beef, chuck, roast, boneless, choice, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "tubular dried pasta",
+    "target": "Pasta, dry, enriched",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "veal cutlets",
+    "target": "Veal, leg, top round, cap off, cutlet, boneless, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "whipped butter (room temperature)",
+    "target": "Butter, whipped, with salt",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "white cannelini beans",
+    "target": "Beans, white, mature seeds, canned",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "whole or diced tomatoes",
+    "target": "Tomatoes, red, ripe, canned, packed in tomato juice",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  }
+]
