@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { NutritionLimits, RecipeList } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition, nutritionFlagLabel } from '../lib/nutrition'
+import { kcalLabel, rangesLive, spanText } from '../lib/nutritionRanges'
 
 export default function RecipeListItem({
   recipe,
@@ -14,7 +15,9 @@ export default function RecipeListItem({
 }) {
   const target = recipe.slug ? `/recipes/${recipe.slug}` : `/recipes/${recipe.id}`
   const partial = recipe.nutrition ? isPartialNutrition(recipe.nutrition) : false
-  const flags = limits
+  const ranges = rangesLive(recipe.nutrition_ranges) ? recipe.nutrition_ranges : null
+  const protein = ranges?.status !== 'insufficient' ? ranges?.serving?.protein_g : undefined
+  const flags = limits && !rangesLive(recipe.nutrition_ranges)
     ? recipe.nutrition_flags
         .map((code) => nutritionFlagLabel(code, limits))
         .filter((label): label is string => label !== null)
@@ -30,7 +33,13 @@ export default function RecipeListItem({
     >
       <h3 className="min-w-0 font-display text-title">{recipe.name}</h3>
       <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 md:justify-end">
-        {recipe.nutrition && (
+        {ranges && (
+          <span className="text-small tabular-nums text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
+            {kcalLabel(ranges)}
+            {protein && protein.length === 2 ? ` · ${spanText([protein[0], protein[1]], 'g')} protein` : ''}
+          </span>
+        )}
+        {!ranges && recipe.nutrition && (
           <span className="text-small tabular-nums text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
             {partial ? '≥ ' : ''}
             {Math.round(recipe.nutrition.kcal)} kcal ·{' '}

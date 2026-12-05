@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition } from '../lib/nutrition'
+import { rangesLive, spanText } from '../lib/nutritionRanges'
 
 const MACROS = [
   ['Calories', 'kcal', 'kcal'],
@@ -27,6 +28,7 @@ export default function FinderResultCard({
   const missing = hit.missing.slice(0, 4)
   const remaining = hit.missing.length - missing.length
   const filled = Math.round(hit.pantry_coverage * 10)
+  const ranges = rangesLive(recipe.nutrition_ranges) ? recipe.nutrition_ranges : null
   const partial = recipe.nutrition
     ? isPartialNutrition(recipe.nutrition)
     : false
@@ -98,7 +100,29 @@ export default function FinderResultCard({
             ))}
           </div>
 
-          {recipe.nutrition ? (
+          {ranges ? (
+            ranges.status === 'insufficient' ? (
+              <p className="mt-6 text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
+                Nutrition: not enough data
+              </p>
+            ) : (
+              <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {MACROS.map(([label, field, unit]) => {
+                  const value = ranges.serving?.[field]
+                  return (
+                    <div key={label}>
+                      <dt className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
+                        {label}{ranges.status === 'estimated' ? ' (est.)' : ''}
+                      </dt>
+                      <dd className="font-display text-title tabular-nums">
+                        {value && value.length === 2 ? spanText([value[0], value[1]], unit) : '—'}
+                      </dd>
+                    </div>
+                  )
+                })}
+              </dl>
+            )
+          ) : recipe.nutrition ? (
             <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {MACROS.map(([label, field, unit]) => (
                 <div key={label}>

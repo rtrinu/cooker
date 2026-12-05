@@ -4,6 +4,8 @@ import { getRecipeBySlug } from '../api/client'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, LoadingRows } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
+import NutritionRangeFacts from '../components/NutritionRangeFacts'
+import { rangesLive } from '../lib/nutritionRanges'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
@@ -263,7 +265,9 @@ export default function RecipeDetailPage() {
                 className="on-ink mt-4 bg-ink p-6 text-field md:p-8"
               >
                 <h2 className="font-display text-title text-heat">Nutrition</h2>
-                {data.nutrition ? (
+                {data.nutrition_ranges && rangesLive(data.nutrition_ranges) ? (
+                  <NutritionRangeFacts ranges={data.nutrition_ranges} lines={data.ingredients} />
+                ) : data.nutrition ? (
                   <>
                     <div className="mt-6">
                       <NutritionFacts

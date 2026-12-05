@@ -6,7 +6,9 @@ const api = createClient<paths>({
 })
 
 export type RecipeList = components['schemas']['RecipeListOut']
+export type RecipeDetail = components['schemas']['RecipeDetailOut']
 export type Nutrition = components['schemas']['NutritionOut']
+export type NutritionRanges = components['schemas']['NutritionRangesOut']
 export type FinderRecipe = components['schemas']['FinderRecipeOut']
 export type Ingredient = components['schemas']['IngredientOut']
 
@@ -165,6 +167,25 @@ export async function getAllIngredients() {
     ...first,
     items: [...first.items, ...rest.flatMap((page) => page.items)],
   }
+}
+
+export async function getNutritionHidden(query: RecipeQuery) {
+  // How many recipes a nutrition filter drops only for having no figure.
+  return unwrap(
+    await api.GET('/api/recipes/nutrition-hidden', {
+      params: {
+        query: {
+          q: query.q || undefined,
+          category: query.category || undefined,
+          cuisine: query.cuisine || undefined,
+          kcal_min: query.kcalMin,
+          kcal_max: query.kcalMax,
+          protein_min: query.proteinMin,
+          protein_max: query.proteinMax,
+        },
+      },
+    }),
+  )
 }
 
 export async function getStats() {

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { getRecipes, getStats, type NutritionLimits } from '../api/client'
+import { getNutritionHidden, getRecipes, getStats, type NutritionLimits } from '../api/client'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
 import Pagination from '../components/Pagination'
 import RangeSlider, { type RangeValue } from '../components/RangeSlider'
@@ -116,6 +116,13 @@ export default function RecipesPage() {
   }
 
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
+  const limited = Object.values(limits).some((v) => v !== undefined)
+  const hidden = useQuery({
+    queryKey: ['nutrition-hidden', { q, category, cuisine, kcalMin, kcalMax, proteinMin, proteinMax }],
+    queryFn: () => getNutritionHidden({ q, category, cuisine, ...limits }),
+    enabled: limited && stats.data?.nutrition_live === true,
+  })
+  const hiddenCount = limited && stats.data?.nutrition_live ? (hidden.data?.count ?? 0) : 0
   const recipes = useQuery({
     queryKey: [
       'recipes',
@@ -306,7 +313,12 @@ export default function RecipesPage() {
               />
             </div>
             <p className="mt-4 text-small text-muted-field">
-              Narrowing a range only includes recipes that have nutrition data.
+              {stats.data?.nutrition_live
+                ? 'Narrowing a range only includes recipes whose whole range fits.'
+                : 'Narrowing a range only includes recipes that have nutrition data.'}
+              {hiddenCount > 0
+                ? ` ${hiddenCount} ${hiddenCount === 1 ? 'recipe' : 'recipes'} hidden: not enough data.`
+                : ''}
             </p>
           </div>
 
