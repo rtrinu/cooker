@@ -1,0 +1,159 @@
+"""Coverage fixes: better ingredient matching and more gram conversions."""
+
+from django.test import TestCase
+
+from .fixtures_nutrition import card, food
+from .links import rank_candidates
+from .matching import IngredientIndex, card_terms
+from .models import IngredientLink
+from .nutrition_ranges import line_range
+from .units import parse_quantity
+
+
+def top(name):
+    ranked = rank_candidates(name, IngredientIndex())
+    return ranked[0].ingredient.name if ranked else None
+
+
+class CardTermsTests(TestCase):
+    def test_food_word_is_the_last_word_before_comma_paren_or_alternative(self):
+        self.assertEqual(card_terms("Fresh red bell peppers")[0], "pepper")
+        self.assertEqual(card_terms("potatoes (firm/waxy)")[0], "potato")
+        self.assertEqual(card_terms("Chicken breast or similar")[0], "breast")
+        self.assertEqual(card_terms("Onions, chopped")[0], "onion")
+        self.assertEqual(card_terms("cinnamon powder")[0], "cinnamon")
+
+    def test_synonyms(self):
+        self.assertEqual(card_terms("Beef Stock")[0], "broth")
+        self.assertEqual(card_terms("cornflour")[0], "cornstarch")
+        self.assertEqual(card_terms("Panko Breadcrumbs")[0], "crumb")
+        self.assertEqual(card_terms("Bayleaf")[0], "bay")
+        self.assertEqual(card_terms("scallions")[0], "onion")
+
+
+class MatcherTests(TestCase):
+    def setUp(self):
+        food("Yellow rice with seasoning, dry packet mix, unprepared")
+        food("Onions, raw")
+        food("Onions, yellow, sauteed")
+        food("Low-carb light beer")
+        food("Tomatoes, red, ripe, raw")
+        food("Tomatoes, red, ripe, canned, packed in tomato juice")
+        food("Red wine")
+        food("Peppers, sweet, red, raw")
+        food("Peppers, hot chili, red, raw")
+        food("Beef, cured, pastrami")
+        food("Soup, beef broth, canned")
+        food("Dry dessert wine")
+        food("Leavening agents, yeast, baker's, active dry")
+        food("Yeast extract spread")
+        food("Leeks, (bulb and lower leaf-portion), raw")
+        food("Parmesan cheese topping, fat free")
+        food("Cheese, parmesan, hard")
+        food("SMART SOUP, Indian Bean Masala")
+        food("Spices, bay leaf")
+        food("Cornstarch")
+        food("Bread crumbs, dry, grated, plain")
+
+    def test_matches_the_plain_food(self):
+        cases = {
+            "yellow onion": "Onions, raw",
+            "Canned low-sodium diced tomatoes": "Tomatoes, red, ripe, canned, packed in tomato juice",
+            "Fresh red bell peppers": "Peppers, sweet, red, raw",
+            "Beef Stock": "Soup, beef broth, canned",
+            "dry yeast": "Leavening agents, yeast, baker's, active dry",
+            "leek": "Leeks, (bulb and lower leaf-portion), raw",
+            "parmesan": "Cheese, parmesan, hard",
+            "Bayleaf": "Spices, bay leaf",
+            "cornflour": "Cornstarch",
+            "Panko Breadcrumbs": "Bread crumbs, dry, grated, plain",
+        }
+        for card_name, expected in cases.items():
+            self.assertEqual(top(card_name), expected, card_name)
+
+    def test_plain_food_scores_above_the_launch_cutoff(self):
+        for name in ("yellow onion", "leek", "Fresh red bell peppers", "dry yeast"):
+            self.assertGreaterEqual(rank_candidates(name, IngredientIndex())[0].score, 0.6, name)
+
+    def test_unrelated_food_scores_below_cutoff(self):
+        ranked = rank_candidates("garam masala", IngredientIndex())
+        self.assertTrue(all(c.score < 0.3 for c in ranked), ranked)
+
+
+class SiblingMeasureTests(TestCase):
+    """A food with no measures borrows those of a same-named row."""
+
+    def setUp(self):
+        self.bare = food("Garlic, raw", kcal=149)
+        food("Garlic, raw (FDC 169230)", kcal=149, measures=[("tsp", 2.8), ("clove", 3)])
+        self.garlic = card("Fresh garlic")
+        IngredientLink.objects.create(source=self.garlic, target=self.bare, status="reviewed", score=1.0)
+
+    def test_borrows_sibling_measure_and_widens(self):
+        line = line_range(self.garlic, "2 tsp", "2 tsp fresh garlic")
+        self.assertEqual(line.state, "estimated")
+        self.assertEqual(tuple(round(g, 2) for g in line.grams), (4.76, 6.44))
+
+    def test_bare_count_uses_sibling_count_measure(self):
+        line = line_range(self.garlic, "3", "3 garlic")
+        self.assertEqual(tuple(round(g, 2) for g in line.grams), (7.65, 10.35))
+
+
+def self_linked(name, **kwargs):
+    row = food(name, **kwargs)
+    IngredientLink.objects.create(source=row, target=row, status="reviewed", score=1.0)
+    return row
+
+
+class CanTests(TestCase):
+    def test_can_without_measure_uses_standard_can(self):
+        milk = self_linked("Nuts, coconut milk, canned", kcal=200)
+        line = line_range(milk, "1 can", "1 can coconut milk")
+        self.assertEqual(line.state, "estimated")
+        self.assertEqual(tuple(round(g) for g in line.grams), (340, 460))
+
+    def test_tuna_can_is_not_guessed(self):
+        tuna = self_linked("Fish, tuna, light, canned in water", kcal=100)
+        self.assertEqual(line_range(tuna, "1 can", "1 can tuna").rule, "no weight")
+
+
+class LostFractionOnlyTests(TestCase):
+    def test_lone_glyph_is_a_fraction_of_one(self):
+        quantity = parse_quantity("V cup")
+        self.assertEqual((quantity.low, quantity.amount, quantity.high, quantity.unit), (0.25, 0.5, 0.75, "cup"))
+        self.assertTrue(quantity.lost_fraction)
+        self.assertIsNone(parse_quantity("cup").amount)
+
+
+class SelfLinkTests(TestCase):
+    def test_usda_row_named_on_the_line_is_not_widened_by_namesakes(self):
+        milk = food("Milk, whole, 3.25% milkfat", kcal=61, measures=[("cup", 244)])
+        powder = food("Milk, dry, whole", kcal=496)
+        IngredientLink.objects.create(source=milk, target=milk, status="auto", score=1.0, candidates=[
+            {"id": milk.pk, "name": milk.name, "score": 1.0},
+            {"id": powder.pk, "name": powder.name, "score": 0.9},
+        ])
+        line = line_range(milk, "1 cup", "1 cup milk")
+        self.assertEqual(tuple(round(v) for v in line.nutrients["kcal"]), (149, 149))
+
+
+class StateWordTests(TestCase):
+    def test_canned_card_prefers_canned_row(self):
+        food("Beans, kidney, all types, mature seeds, raw")
+        food("Beans, kidney, red, mature seeds, canned")
+        self.assertEqual(top("canned kidney beans"), "Beans, kidney, red, mature seeds, canned")
+
+
+
+class SpiceRowTests(TestCase):
+    def test_spice_row_is_not_an_alternative_for_a_fresh_vegetable(self):
+        food("Peppers, bell, red, raw")
+        food("Spices, pepper, red or cayenne")
+        ranked = rank_candidates("Fresh red bell pepper", IngredientIndex())
+        self.assertEqual(ranked[0].ingredient.name, "Peppers, bell, red, raw")
+        self.assertLess(ranked[1].score, ranked[0].score - 0.15)
+
+    def test_spice_card_still_finds_the_spice(self):
+        food("Peppers, sweet, red, raw")
+        food("Spices, pepper, red or cayenne")
+        self.assertEqual(top("cayenne pepper"), "Spices, pepper, red or cayenne")

@@ -15,7 +15,7 @@ from pathlib import Path
 
 from django.utils import timezone
 
-from .matching import head_noun, jaccard, significant, tokenize
+from .matching import COOKING_WORDS, STATE_WORDS, card_terms, food_terms
 from .models import Ingredient, IngredientLink, RecipeIngredient
 from .nutrition import best_nutrition
 from .units import parse_quantity, resolve_grams
@@ -26,35 +26,70 @@ REVIEWED_LINKS = Path(__file__).resolve().parent / "data" / "reviewed_links.json
 KEPT_STATUSES = ("reviewed", "rejected", "negligible")
 
 # Words that change what a food is. A candidate carrying one the card lacks is
-# almost always the wrong food ("meatless" chicken, "babyfood" carrots).
+# almost always the wrong food ("meatless" chicken, "fat free" topping).
 TRAP_WORDS = frozenset({
     "meatless", "babyfood", "imitation", "substitute", "dehydrated", "dried",
-    "powder", "frozen", "flour", "infant", "formula", "restaurant",
+    "powder", "frozen", "flour", "infant", "formula", "restaurant", "free",
+    "topping",
 })
 TRAP_PENALTY = 0.2
-HEAD_BONUS = 1.1
+COOKING_PENALTY = 0.6
+BRANDED_PENALTY = 0.3
+# Per state word ("canned", "dried", "frozen", "cooked") one side has and the
+# other lacks: canned beans are not dry beans.
+STATE_PENALTY = 0.8
+# A "Spices, ..." row for a card that names no spice form ("red bell pepper"
+# is not cayenne) unless the row matches every word the card gives.
+SPICE_PENALTY = 0.7
+SPICE_CARD_WORDS = frozenset({"spice", "ground", "powder", "dried", "seed", "seeds"})
+NOT_LEAD_PENALTY = 0.9
+EXTRA_WORD_PENALTY = 0.97
+# A candidate without the card's food word can only be a related food.
+RELATED_BASE = 0.4
 
 
-def _score(card_tokens, card_head, candidate, card_raw=None):
-    raw = set(tokenize(candidate.name))
-    tokens = set(significant(raw))
-    if not tokens:
+def _score(card, candidate, terms=None):
+    """How well a USDA food fits a card: 1.0 is the food exactly, plainly.
+
+    The card's food word must be in the candidate. Matching its modifier words
+    raises the score from 0.85 to 1.0, a state word only one side has lowers
+    it, and each extra word the candidate
+    carries ("bulb", "packed") lowers it a little, so the plainest row of the
+    right food wins. Trap words, cooking the card didn't ask for, branded
+    products and a food that is not the candidate's lead are penalised.
+    """
+    terms = terms or food_terms(candidate.name)
+    if not terms.tokens or not card.food:
         return 0.0
-    if card_tokens <= tokens:
-        score = len(card_tokens) / len(tokens)
+    mods = card.mods - STATE_WORDS
+    if card.food in terms.tokens:
+        score = 1.0
+    elif card.mods & terms.tokens:
+        score = RELATED_BASE
     else:
-        score = jaccard(card_tokens, tokens)
-    # Trap words are checked on raw tokens: "frozen" and "dried" are also
-    # matching stopwords, so the significant tokens never carry them.
-    if (raw & TRAP_WORDS) - (card_raw if card_raw is not None else card_tokens):
+        return 0.0
+    coverage = len(mods & terms.tokens) / len(mods) if mods else 1.0
+    score *= 0.85 + 0.15 * coverage
+    score *= EXTRA_WORD_PENALTY ** len(terms.tokens - card.mods - {card.food} - STATE_WORDS)
+    score *= STATE_PENALTY ** len((card.raw & STATE_WORDS) ^ (terms.raw & STATE_WORDS))
+    if card.food not in terms.lead:
+        score *= NOT_LEAD_PENALTY
+    if (terms.raw & TRAP_WORDS) - card.raw:
         score *= TRAP_PENALTY
-    if card_head and head_noun(candidate.name) == card_head:
-        score = min(1.0, score * HEAD_BONUS)
+    if (terms.raw & COOKING_WORDS) - card.raw:
+        score *= COOKING_PENALTY
+    if terms.branded:
+        score *= BRANDED_PENALTY
+    if terms.spice and coverage < 1.0 and not (card.raw & SPICE_CARD_WORDS):
+        score *= SPICE_PENALTY
     return score
 
 
 def rank_candidates(name, index, limit=5):
-    """The best nutrition-bearing foods for ``name``, best first."""
+    """The best nutrition-bearing foods for ``name``, best first.
+
+    Ties go to a food with household measures, then the shorter name.
+    """
     normalized = " ".join(str(name or "").split())
     if not normalized:
         return []
@@ -62,18 +97,21 @@ def rank_candidates(name, index, limit=5):
     certain = index.match(normalized, threshold=1.1)
     if certain is not None and certain.ingredient.pk in index.nutrition_ids:
         ranked[certain.ingredient.pk] = Candidate(certain.ingredient, 1.0)
-    card_raw = set(tokenize(normalized))
-    card_tokens = set(significant(card_raw))
-    if card_tokens:
-        head = head_noun(normalized)
-        pool = index.by_head.get(head) or index.fuzzy
-        for candidate in pool:
-            if candidate.pk in ranked:
-                continue
-            score = _score(card_tokens, head, candidate, card_raw)
-            if score > 0:
-                ranked[candidate.pk] = Candidate(candidate, round(score, 4))
-    best = sorted(ranked.values(), key=lambda c: (-c.score, len(c.ingredient.name), c.ingredient.name))
+    card = card_terms(normalized)
+    pool = {}
+    for token in {card.food, *card.mods} - {""}:
+        for candidate in index.by_token.get(token, ()):
+            pool[candidate.pk] = candidate
+    for candidate in pool.values():
+        if candidate.pk in ranked:
+            continue
+        score = _score(card, candidate, index.terms.get(candidate.pk))
+        if score > 0:
+            ranked[candidate.pk] = Candidate(candidate, round(score, 4))
+    has_measures = index.measure_ids
+    best = sorted(ranked.values(), key=lambda c: (
+        -c.score, c.ingredient.pk not in has_measures, len(c.ingredient.name), c.ingredient.name,
+    ))
     return best[:limit]
 
 

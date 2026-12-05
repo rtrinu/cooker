@@ -14,6 +14,7 @@ from django.test import RequestFactory, SimpleTestCase, TestCase
 from .estimate_rules import is_negligible
 from .fixtures_nutrition import card, food
 from .links import _score, import_reviewed
+from .matching import card_terms
 from .models import IngredientLink
 from .nutrition_ranges import line_range
 from .units import parse_quantity
@@ -80,12 +81,11 @@ class TrapWordTests(SimpleTestCase):
     """I1: trap words that are also stopwords ("frozen", "dried") must still bite."""
 
     def test_frozen_and_dried_candidates_are_penalised(self):
-        self.assertLess(_score({"yogurt"}, "yogurt", Named("Frozen yogurts, chocolate"), {"yogurt"}), 0.25)
-        self.assertLess(_score({"beef"}, "beef", Named("Beef, cured, dried"), {"beef"}), 0.25)
+        self.assertLess(_score(card_terms("yogurt"), Named("Frozen yogurts, chocolate")), 0.25)
+        self.assertLess(_score(card_terms("beef"), Named("Beef, cured, dried")), 0.25)
 
     def test_card_with_the_word_is_not_penalised(self):
-        card_raw = {"frozen", "pea"}
-        self.assertGreater(_score({"pea"}, "pea", Named("Peas, green, frozen"), card_raw), 0.4)
+        self.assertGreater(_score(card_terms("frozen peas"), Named("Peas, green, frozen")), 0.4)
 
 
 class MatchScoreTests(TestCase):

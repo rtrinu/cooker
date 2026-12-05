@@ -90,6 +90,10 @@ def _foods(link):
     """The food(s) a link may mean: the reviewed target, or close candidates."""
     if link.status == "reviewed":
         return [link.target] if link.target else []
+    # A line that names a USDA food itself means exactly that food; its
+    # near-namesakes are suggestions for review, not alternatives.
+    if link.target_id is not None and link.target_id == link.source_id:
+        return [link.target]
     rows = sorted(link.candidates or [], key=lambda c: -c["score"])
     if not rows:
         return [link.target] if link.target else []
@@ -176,7 +180,7 @@ def _measured_line(ingredient, quantity_text, context, link):
             low *= quantity.low / quantity.amount
             high *= quantity.high / quantity.amount
             estimated = True
-            rules.append("printed range")
+            rules.append("lost fraction" if quantity.lost_fraction else "printed range")
         elif quantity.lost_fraction and quantity.amount:
             high *= (quantity.amount + 1) / quantity.amount
             estimated = True

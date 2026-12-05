@@ -398,6 +398,59 @@ def grams_for(measures, unit, amount):
     return conversion.grams if conversion is not None else None
 
 
+# Most cans a recipe names (tomatoes, beans, coconut milk, condensed milk)
+# hold 390-425 g. Small cans are left unguessed.
+STANDARD_CAN_GRAMS = 400
+SMALL_CAN = re.compile(
+    r"\b(?:tuna|salmon|sardines?|anchov\w*|crab|paste|chipotles?|evaporated|soda|beer|cola)\b",
+    re.I,
+)
+FDC_SUFFIX = re.compile(r"\s*\(FDC \d+\)$")
+SIGNATURE_WORDS = frozenset({
+    "raw", "canned", "dried", "frozen", "cooked", "boiled", "sauteed", "fried",
+    "roasted", "baked", "braised", "stewed", "grilled", "broiled", "steamed",
+    "microwaved", "toasted", "dehydrated", "powder", "flake", "flakes",
+    "freeze", "juice", "paste", "sauce", "concentrate",
+})
+
+
+def _signature(name):
+    return frozenset(_tokens(name)) & SIGNATURE_WORDS
+
+
+def sibling_foods(ingredient):
+    """Other rows for the same food that have portions, closest first.
+
+    First the same name with or without an ``(FDC n)`` suffix; then rows that
+    share the first comma segment and the same state words, so "Shallots,
+    bulb, peeled, raw" may borrow from "Shallots, raw" but never from
+    "Shallots, freeze-dried".
+    """
+    from .models import Ingredient
+
+    name = ingredient.name
+    base = FDC_SUFFIX.sub("", name)
+    first = base.split(",")[0].strip()
+    rows = (
+        Ingredient.objects.filter(name__istartswith=first, measures__isnull=False)
+        .exclude(pk=ingredient.pk)
+        .distinct()
+        .prefetch_related("measures")
+    )
+    same, related = [], []
+    signature = _signature(base)
+    for row in rows:
+        other = FDC_SUFFIX.sub("", row.name)
+        if other == base:
+            same.append(row)
+        elif other.split(",")[0].strip().casefold() == first.casefold() and (
+            _signature(other) == signature
+        ):
+            related.append(row)
+    related.sort(key=lambda row: (-len(row.measures.all()), len(row.name)))
+    return same + related
+
+
 def resolve_grams(ingredient, quantity, context=""):
     """Grams for ``quantity`` of ``ingredient``, with confidence and method.
 
@@ -422,8 +475,27 @@ def resolve_grams(ingredient, quantity, context=""):
     if conversion is not None:
         return conversion
 
+    # USDA often lists one food twice, and only one row carries portions
+    # ("Garlic, raw" has none, "Garlic, raw (FDC 169230)" has cloves). The
+    # sibling's portion is measured data for the same food, used as a
+    # standard weight because it is not this row's own.
+    for sibling in sibling_foods(ingredient):
+        found = _convert_measures(sibling.measures.all(), quantity.unit, amount, context)
+        if found is not None:
+            return Conversion(
+                found.grams,
+                found.confidence * 0.9,
+                "standard-sibling",
+                f"{sibling.name}: {found.detail}",
+                found.ambiguous,
+            )
+
     unit = quantity.unit
     name = ingredient.name
+    if unit == "can" and not SMALL_CAN.search(f"{name} {context}"):
+        return Conversion(
+            amount * STANDARD_CAN_GRAMS, 0.45, "standard-can", "standard can weight"
+        )
     if unit in VOLUME_UNITS:
         grams = grams_for_volume(name, context, amount * VOLUME_IN_ML[unit])
         if grams is not None:
@@ -519,6 +591,7 @@ CONTAINER_AFTER_MASS = re.compile(
 
 # Things a recipe uses to connect an amount to an ingredient, not measures.
 ARTICLES = frozenset({"of", "a", "an"})
+LONE_GLYPH = re.compile(r"^([A-Z])\s+([A-Za-z]+)\b")
 
 
 def _number(token):
@@ -656,6 +729,19 @@ def parse_quantity(text):
 
     match = QUANTITY.match(expanded)
     if not match:
+        lone = LONE_GLYPH.match(expanded)
+        if lone and MEASURE_SYNONYMS.get(lone.group(2).lower()):
+            # "V cup": the PDF lost a fraction glyph and no whole number was
+            # printed, so the amount is a fraction of one, ¼ to ¾.
+            return Quantity(
+                0.5,
+                MEASURE_SYNONYMS[lone.group(2).lower()],
+                expanded[lone.end():].strip(),
+                low=0.25,
+                high=0.75,
+                note="lost fraction",
+                lost_fraction=True,
+            )
         return Quantity(None, None, expanded)
 
     low = _number(match.group("number"))

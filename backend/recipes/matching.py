@@ -96,6 +96,86 @@ def jaccard(left, right):
     return len(left & right) / len(union) if union else 0.0
 
 
+# Card wordings the USDA names spell differently. Applied to the lowercased
+# card name before tokenising, so "Beef Stock" is looked up as beef broth.
+SYNONYMS = tuple((re.compile(pattern), replacement) for pattern, replacement in (
+    (r"\bpanko\b", "bread crumbs"),
+    (r"\bbread ?crumbs?\b", "bread crumbs"),
+    (r"\bstocks?\b|\bbouillon\b", "broth"),
+    (r"\bcorn ?flour\b", "cornstarch"),
+    (r"\bbay ?lea(?:f|ves)\b", "bay leaf"),
+    (r"\bpork ?chops?\b", "pork chop"),
+    (r"\bscallions?\b|\bspring onions?\b", "green onion"),
+    (r"\bcilantro\b", "coriander"),
+    (r"\bcourgettes?\b", "zucchini"),
+    (r"\baubergines?\b", "eggplant"),
+    (r"\bcapsicums?\b", "bell pepper"),
+    (r"\bicing sugar\b", "powdered sugar"),
+    (r"\bcaster sugar\b", "sugar"),
+    (r"\bplain flour\b", "all-purpose flour"),
+    (r"\bdouble cream\b", "heavy cream"),
+    (r"\bprawns?\b", "shrimp"),
+))
+# Words naming a food's state. They are matching stopwords, but between two
+# rows of the same food "canned" against "raw" is the difference that counts.
+STATE_WORDS = frozenset({"canned", "dried", "frozen", "cooked"})
+# Cooking a card doesn't ask for changes the food's weight and calories.
+COOKING_WORDS = frozenset({
+    "cooked", "boiled", "sauteed", "fried", "roasted", "baked", "braised",
+    "stewed", "grilled", "broiled", "steamed", "microwaved", "toasted",
+})
+# A trailing form word is not the food: "cinnamon powder" is cinnamon.
+FORM_TAIL = frozenset({"powder", "flake", "granule"})
+# USDA group names put before the food: "Spices, bay leaf".
+WRAPPER_SEGMENTS = frozenset({
+    "spice", "leavening agent", "alcoholic beverage", "beverage", "game meat",
+})
+CUT = re.compile(r"[,(]| or ")
+
+CardTerms = namedtuple("CardTerms", ("food", "mods", "raw"))
+FoodTerms = namedtuple("FoodTerms", ("tokens", "raw", "lead", "branded", "spice"))
+
+
+def card_terms(name):
+    """A card name as ``(food word, modifier words, all raw tokens)``.
+
+    Cards put the food last ("fresh red bell peppers"), so the food word is the
+    last significant word before any comma, parenthesis or "or".
+    """
+    text = str(name or "").casefold()
+    for pattern, replacement in SYNONYMS:
+        text = pattern.sub(replacement, text)
+    raw = tokenize(text)
+    head = CUT.split(text, maxsplit=1)[0]
+    words = significant(tokenize(head)) or significant(raw)
+    if not words:
+        return CardTerms("", frozenset(), frozenset(raw))
+    foods = [w for w in words if w not in FORM_TAIL] or words
+    food = foods[-1]
+    mods = (set(words) | (set(tokenize(head)) & STATE_WORDS)) - {food}
+    return CardTerms(food, frozenset(mods), frozenset(raw))
+
+
+def food_terms(name):
+    """A USDA name's tokens, raw tokens, lead words and whether it is branded."""
+    raw = set(tokenize(name))
+    tokens = set(significant(raw)) | (raw & STATE_WORDS)
+    segments = [s.strip() for s in str(name).split(",")]
+    lead = set()
+    for segment in segments:
+        words = significant(tokenize(segment))
+        if not words:
+            continue
+        if " ".join(words) in WRAPPER_SEGMENTS:
+            continue
+        lead = set(words)
+        break
+    first = segments[0] if segments else ""
+    branded = len(first) > 2 and first.isupper()
+    spice = significant(tokenize(first)) == ["spice"]
+    return FoodTerms(frozenset(tokens), frozenset(raw), frozenset(lead), branded, spice)
+
+
 class IngredientIndex:
     """Ingredient names indexed for the match strategies.
 
@@ -107,14 +187,17 @@ class IngredientIndex:
 
     def __init__(self, ingredients=None):
         if ingredients is None:
-            ingredients = Ingredient.objects.all().prefetch_related("nutrition")
+            ingredients = Ingredient.objects.all().prefetch_related("nutrition", "measures")
         self.ingredients = list(ingredients)
         self.by_name = {}
         self.by_casefold = {}
         self.by_alias = {}
         self.by_head = {}
         self.token_sets = {}
+        self.terms = {}
+        self.by_token = {}
         self.nutrition_ids = set()
+        self.measure_ids = set()
         for ingredient in self.ingredients:
             name = ingredient.name
             self.by_name.setdefault(name, ingredient)
@@ -127,10 +210,16 @@ class IngredientIndex:
             if not ingredient.nutrition.all():
                 continue
             self.nutrition_ids.add(ingredient.pk)
+            if ingredient.measures.all():
+                self.measure_ids.add(ingredient.pk)
             head = head_noun(name)
             if head:
                 self.by_head.setdefault(head, []).append(ingredient)
             self.token_sets[ingredient.pk] = set(significant(tokenize(name)))
+            terms = food_terms(name)
+            self.terms[ingredient.pk] = terms
+            for token in terms.tokens:
+                self.by_token.setdefault(token, []).append(ingredient)
 
         self.fuzzy = [i for i in self.ingredients if i.pk in self.nutrition_ids]
 
