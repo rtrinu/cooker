@@ -16,6 +16,7 @@ from .config import (
     ALLOWED_HOSTS,
     CSRF_TRUSTED_ORIGINS,
     DEBUG,
+    NUTRITION_RANGES_LIVE,
     SECRET_KEY,
     USDA_API_KEY,
     env_list,

@@ -33,3 +33,6 @@ DEBUG = env_bool("DJANGO_DEBUG")
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 USDA_API_KEY = os.getenv("USDA_API_KEY")
+# Serve nutrition as calculated/estimated ranges. Off until the review queue
+# and the accuracy check pass `manage.py nutrition_launch_check`.
+NUTRITION_RANGES_LIVE = env_bool("NUTRITION_RANGES_LIVE")

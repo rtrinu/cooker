@@ -1,6 +1,9 @@
 from datetime import date, datetime
 
+from django.conf import settings
 from ninja import Schema
+
+from .models import NutritionRange
 
 from .nutrition_filters import nutrition_flags, nutrition_tier
 
@@ -66,6 +69,9 @@ class RecipeIngredientOut(Schema):
     grams_method: str = ""
     grams_detail: str = ""
     grams_confidence: float | None = None
+    # How the range engine treated the line and the rule it used.
+    range_state: str = ""
+    range_rule: str = ""
 
 
 class NutritionOut(Schema):
@@ -80,6 +86,33 @@ class NutritionOut(Schema):
     weight_g: float = 0
     confidence: float | None = None
     warnings: list[str] = []
+
+
+class NutritionRangesOut(Schema):
+    # Whether these ranges are the published figures yet (NUTRITION_RANGES_LIVE).
+    live: bool
+    status: str
+    dish: dict[str, list[float]]
+    serving: dict[str, list[float]]
+    servings: list[float]
+    servings_estimated: bool
+
+
+def nutrition_ranges_for(recipe):
+    """``NutritionRangesOut`` data for ``recipe``, or None before any run."""
+    try:
+        row = recipe.nutrition_range
+    except NutritionRange.DoesNotExist:
+        return None
+    ranges = row.ranges or {}
+    return {
+        "live": bool(settings.NUTRITION_RANGES_LIVE),
+        "status": row.status,
+        "dish": ranges.get("dish", {}),
+        "serving": ranges.get("serving", {}),
+        "servings": ranges.get("servings", []),
+        "servings_estimated": bool(ranges.get("servings_estimated")),
+    }
 
 
 class RecipeListOut(Schema):
@@ -102,10 +135,15 @@ class RecipeListOut(Schema):
     collection: str
     license: str
     nutrition: NutritionOut | None = None
+    nutrition_ranges: NutritionRangesOut | None = None
     # How complete the panel is (full, lower_bound, unknown), and which
     # active nutrition filters this recipe only might meet.
     nutrition_tier: str
     nutrition_flags: list[str]
+
+    @staticmethod
+    def resolve_nutrition_ranges(obj):
+        return nutrition_ranges_for(obj)
 
     @staticmethod
     def resolve_nutrition_tier(obj):
@@ -155,3 +193,4 @@ class StatsOut(Schema):
     collections: int
     categories: list[CategoryCountOut]
     cuisines: list[CuisineCountOut]
+    nutrition_live: bool = False

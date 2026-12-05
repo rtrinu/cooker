@@ -56,6 +56,46 @@ def _flag(condition):
     )
 
 
+def _range_limits(kcal_min, kcal_max, protein_min, protein_max):
+    """Filter terms on ``NutritionRange``: maxima test the top, minima the bottom."""
+    terms = {}
+    for name, minimum, maximum in (
+        ("kcal", kcal_min, kcal_max),
+        ("protein", protein_min, protein_max),
+    ):
+        if maximum is not None:
+            terms[f"nutrition_range__{name}_high__lte"] = maximum
+        if minimum is not None:
+            terms[f"nutrition_range__{name}_low__gte"] = minimum
+    return terms
+
+
+def apply_range_filters(
+    recipes, *, kcal_min=None, kcal_max=None, protein_min=None, protein_max=None
+):
+    """Filter by per-serving ranges so no result can break a limit.
+
+    A recipe whose range straddles a limit is left out, and so is any recipe
+    without a usable range (``insufficient`` or never ranged) once a limit is
+    set: "not enough data" can't promise anything.
+    """
+    terms = _range_limits(kcal_min, kcal_max, protein_min, protein_max)
+    if not terms:
+        return recipes.order_by("name")
+    return recipes.filter(
+        nutrition_range__status__in=("calculated", "estimated"), **terms
+    ).order_by("name")
+
+
+def hidden_for_lack_of_data(
+    recipes, *, kcal_min=None, kcal_max=None, protein_min=None, protein_max=None
+):
+    """How many recipes a range filter drops only because they have no figure."""
+    if not _range_limits(kcal_min, kcal_max, protein_min, protein_max):
+        return 0
+    return recipes.exclude(nutrition_range__status__in=("calculated", "estimated")).count()
+
+
 def apply_nutrition_filters(
     recipes, *, kcal_min=None, kcal_max=None, protein_min=None, protein_max=None
 ):

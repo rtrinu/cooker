@@ -55,6 +55,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/recipes/nutrition-hidden": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nutrition Hidden
+         * @description Recipes a nutrition filter leaves out only for having no figure.
+         */
+        get: operations["recipes_routers_recipes_nutrition_hidden"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recipes/finder": {
         parameters: {
             query?: never;
@@ -196,6 +216,11 @@ export interface components {
             categories: components["schemas"]["CategoryCountOut"][];
             /** Cuisines */
             cuisines: components["schemas"]["CuisineCountOut"][];
+            /**
+             * Nutrition Live
+             * @default false
+             */
+            nutrition_live: boolean;
         };
         /** Input */
         Input: {
@@ -244,6 +269,25 @@ export interface components {
              */
             warnings: string[];
         };
+        /** NutritionRangesOut */
+        NutritionRangesOut: {
+            /** Live */
+            live: boolean;
+            /** Status */
+            status: string;
+            /** Dish */
+            dish: {
+                [key: string]: number[];
+            };
+            /** Serving */
+            serving: {
+                [key: string]: number[];
+            };
+            /** Servings */
+            servings: number[];
+            /** Servings Estimated */
+            servings_estimated: boolean;
+        };
         /** PagedRecipeListOut */
         PagedRecipeListOut: {
             /** Items */
@@ -290,6 +334,7 @@ export interface components {
             /** License */
             license: string;
             nutrition?: components["schemas"]["NutritionOut"] | null;
+            nutrition_ranges?: components["schemas"]["NutritionRangesOut"] | null;
             /** Nutrition Tier */
             nutrition_tier: string;
             /** Nutrition Flags */
@@ -370,6 +415,7 @@ export interface components {
             /** License */
             license: string;
             nutrition?: components["schemas"]["NutritionOut"] | null;
+            nutrition_ranges?: components["schemas"]["NutritionRangesOut"] | null;
             /** Nutrition Tier */
             nutrition_tier: string;
             /** Nutrition Flags */
@@ -406,6 +452,16 @@ export interface components {
             grams_detail: string;
             /** Grams Confidence */
             grams_confidence?: number | null;
+            /**
+             * Range State
+             * @default
+             */
+            range_state: string;
+            /**
+             * Range Rule
+             * @default
+             */
+            range_rule: string;
         };
         /** PagedIngredientOut */
         PagedIngredientOut: {
@@ -572,6 +628,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedRecipeListOut"];
+                };
+            };
+        };
+    };
+    recipes_routers_recipes_nutrition_hidden: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category?: string | null;
+                cuisine?: string | null;
+                contributor?: string | null;
+                tag?: string | null;
+                kcal_min?: number | null;
+                kcal_max?: number | null;
+                protein_min?: number | null;
+                protein_max?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: number;
+                    };
                 };
             };
         };

@@ -238,6 +238,178 @@
         ]
       }
     },
+    "/api/recipes/nutrition-hidden": {
+      "get": {
+        "operationId": "recipes_routers_recipes_nutrition_hidden",
+        "summary": "Nutrition Hidden",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "cuisine",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cuisine"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "contributor",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Contributor"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "kcal_min",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kcal Min"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "kcal_max",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kcal Max"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "protein_min",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Protein Min"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "protein_max",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Protein Max"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "integer"
+                  },
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "description": "Recipes a nutrition filter leaves out only for having no figure.",
+        "tags": [
+          "recipes"
+        ]
+      }
+    },
     "/api/recipes/finder": {
       "get": {
         "operationId": "recipes_routers_recipes_find_by_ingredients",
@@ -611,6 +783,11 @@
             },
             "title": "Cuisines",
             "type": "array"
+          },
+          "nutrition_live": {
+            "default": false,
+            "title": "Nutrition Live",
+            "type": "boolean"
           }
         },
         "required": [
@@ -718,6 +895,59 @@
           "method"
         ],
         "title": "NutritionOut",
+        "type": "object"
+      },
+      "NutritionRangesOut": {
+        "properties": {
+          "live": {
+            "title": "Live",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "dish": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Dish",
+            "type": "object"
+          },
+          "serving": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Serving",
+            "type": "object"
+          },
+          "servings": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Servings",
+            "type": "array"
+          },
+          "servings_estimated": {
+            "title": "Servings Estimated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "live",
+          "status",
+          "dish",
+          "serving",
+          "servings",
+          "servings_estimated"
+        ],
+        "title": "NutritionRangesOut",
         "type": "object"
       },
       "PagedRecipeListOut": {
@@ -850,6 +1080,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/NutritionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nutrition_ranges": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutritionRangesOut"
               },
               {
                 "type": "null"
@@ -1112,6 +1352,16 @@
               }
             ]
           },
+          "nutrition_ranges": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutritionRangesOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "nutrition_tier": {
             "title": "Nutrition Tier",
             "type": "string"
@@ -1215,6 +1465,16 @@
               }
             ],
             "title": "Grams Confidence"
+          },
+          "range_state": {
+            "default": "",
+            "title": "Range State",
+            "type": "string"
+          },
+          "range_rule": {
+            "default": "",
+            "title": "Range Rule",
+            "type": "string"
           }
         },
         "required": [

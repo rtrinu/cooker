@@ -1,3 +1,4 @@
+from django.conf import settings
 from ninja import NinjaAPI
 
 from django.db.models import Count
@@ -24,6 +25,7 @@ def health(request):
 @api.get("/stats", response=StatsOut, tags=["meta"])
 def stats(request):
     return {
+        "nutrition_live": bool(settings.NUTRITION_RANGES_LIVE),
         "recipes": Recipe.objects.count(),
         "ingredients": Ingredient.objects.filter(recipeingredient__isnull=False)
         .distinct()

@@ -6,7 +6,13 @@ from ninja.pagination import PageNumberPagination, paginate
 
 from ..finder import find_recipes, pantry_terms
 from ..models import Recipe
-from ..nutrition_filters import apply_nutrition_filters
+from django.conf import settings
+
+from ..nutrition_filters import (
+    apply_nutrition_filters,
+    apply_range_filters,
+    hidden_for_lack_of_data,
+)
 from ..schemas import FinderOut, RecipeDetailOut, RecipeListOut
 
 router = Router(tags=["recipes"])
@@ -14,7 +20,7 @@ router = Router(tags=["recipes"])
 
 def get_recipe_or_404(**lookup):
     recipe = (
-        Recipe.objects.select_related("nutrition")
+        Recipe.objects.select_related("nutrition", "nutrition_range")
         .prefetch_related("ingredients__ingredient")
         .filter(**lookup)
         .first()
@@ -38,7 +44,47 @@ def list_recipes(
     protein_min: float | None = None,
     protein_max: float | None = None,
 ):
-    recipes = Recipe.objects.select_related("nutrition")
+    recipes = _filtered(
+        Recipe.objects.select_related("nutrition", "nutrition_range"),
+        q=q, category=category, cuisine=cuisine, contributor=contributor, tag=tag,
+    )
+    apply = apply_range_filters if settings.NUTRITION_RANGES_LIVE else apply_nutrition_filters
+    return apply(
+        recipes,
+        kcal_min=kcal_min,
+        kcal_max=kcal_max,
+        protein_min=protein_min,
+        protein_max=protein_max,
+    )
+
+
+@router.get("/nutrition-hidden", response=dict[str, int])
+def nutrition_hidden(
+    request,
+    q: str | None = None,
+    category: str | None = None,
+    cuisine: str | None = None,
+    contributor: str | None = None,
+    tag: str | None = None,
+    kcal_min: float | None = None,
+    kcal_max: float | None = None,
+    protein_min: float | None = None,
+    protein_max: float | None = None,
+):
+    """Recipes a nutrition filter leaves out only for having no figure."""
+    if not settings.NUTRITION_RANGES_LIVE:
+        return {"count": 0}
+    recipes = _filtered(
+        Recipe.objects.all(), q=q, category=category, cuisine=cuisine, contributor=contributor, tag=tag
+    )
+    return {
+        "count": hidden_for_lack_of_data(
+            recipes, kcal_min=kcal_min, kcal_max=kcal_max, protein_min=protein_min, protein_max=protein_max
+        )
+    }
+
+
+def _filtered(recipes, *, q, category, cuisine, contributor, tag):
     if q:
         recipes = recipes.filter(name__icontains=q)
     if category:
@@ -51,13 +97,7 @@ def list_recipes(
         # JSONField containment is not supported on SQLite, so fall back to a
         # text match against the serialized list. Good enough for filtering.
         recipes = recipes.filter(tags__icontains=tag)
-    return apply_nutrition_filters(
-        recipes,
-        kcal_min=kcal_min,
-        kcal_max=kcal_max,
-        protein_min=protein_min,
-        protein_max=protein_max,
-    )
+    return recipes
 
 
 @router.get("/finder", response=FinderOut)
@@ -68,7 +108,7 @@ def find_by_ingredients(
     page_size: int = 20,
     mode: Literal["any", "most"] = "any",
 ):
-    recipes = Recipe.objects.select_related("nutrition").prefetch_related(
+    recipes = Recipe.objects.select_related("nutrition", "nutrition_range").prefetch_related(
         "ingredients__ingredient"
     )
     result = find_recipes(
