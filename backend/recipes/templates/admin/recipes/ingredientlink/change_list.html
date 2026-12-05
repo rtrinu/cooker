@@ -1,0 +1,7 @@
+{% extends "admin/change_list.html" %}
+{% block content %}
+{% if review_progress %}
+<p class="help">Reviewed {{ review_progress.reviewed }} of {{ review_progress.total }} names, covering {{ review_progress.kcal_percent }}% of estimated calories.</p>
+{% endif %}
+{{ block.super }}
+{% endblock %}
