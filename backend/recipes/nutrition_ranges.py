@@ -1,0 +1,215 @@
+"""Nutrition as honest low-high ranges, line by line and per dish.
+
+``nutrition.compute`` gives one number and drops what it can't measure, so a
+partial panel is only a lower bound. Here every line ends in one of four
+states, and the recipe's status follows from them:
+
+* ``calculated`` -- a reviewed food and a measured weight: low == high;
+* ``estimated`` -- a stated rule widened it (standard weight, printed range,
+  frying oil, an unconfirmed match whose candidates disagree);
+* ``negligible`` -- salt, water, dried herbs: at most a few kcal;
+* ``blocked`` -- no food or no weight. One blocked line means the recipe
+  shows no figure, because a sum without it describes a smaller dish.
+
+A dish whose kcal range is too wide (high over 1.3x low) is ``insufficient``
+too: a range that loose would mislead more than it helps.
+"""
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from .estimate_rules import (
+    AMBIGUOUS_MARGIN,
+    NEGLIGIBLE_KCAL_CAP,
+    STANDARD_MARGIN,
+    amount_rule_for,
+    is_negligible,
+    portion_for,
+)
+from .models import NUTRIENT_FIELDS, Ingredient, IngredientLink
+from .nutrition import best_nutrition
+from .units import parse_quantity, resolve_grams
+
+Span = tuple[float, float]
+Nutrients = dict[str, Span]
+
+MAX_SPREAD = 1.3
+# Candidates within this much of the best score count as "could be this".
+CANDIDATE_WINDOW = 0.15
+# A recipe that says it serves one but weighs more than this probably had
+# its serving count defaulted on import.
+SINGLE_SERVING_MAX_G = 700
+
+
+@dataclass(frozen=True)
+class LineRange:
+    ingredient: str
+    quantity: str
+    state: str
+    rule: str
+    grams: Span | None
+    nutrients: Nutrients
+
+
+@dataclass(frozen=True)
+class RecipeRanges:
+    status: str
+    dish: Nutrients
+    serving: Nutrients
+    servings: Span
+    servings_estimated: bool
+    weight_g: Span
+    lines: tuple[LineRange, ...]
+
+
+def _zero():
+    return {field: (0.0, 0.0) for field in NUTRIENT_FIELDS}
+
+
+def _negligible(ingredient, quantity_text):
+    nutrients = _zero()
+    nutrients["kcal"] = (0.0, NEGLIGIBLE_KCAL_CAP)
+    return LineRange(ingredient.name, quantity_text, "negligible", "negligible", None, nutrients)
+
+
+def _blocked(ingredient, quantity_text, reason):
+    return LineRange(ingredient.name, quantity_text, "blocked", reason, None, _zero())
+
+
+def _link(ingredient):
+    try:
+        return ingredient.link
+    except IngredientLink.DoesNotExist:
+        return None
+
+
+def _foods(link):
+    """The food(s) a link may mean: the reviewed target, or close candidates."""
+    if link.status == "reviewed":
+        return [link.target] if link.target else []
+    rows = sorted(link.candidates or [], key=lambda c: -c["score"])
+    if not rows:
+        return [link.target] if link.target else []
+    top = rows[0]["score"]
+    ids = [row["id"] for row in rows if row["score"] >= top - CANDIDATE_WINDOW]
+    found = Ingredient.objects.in_bulk(ids)
+    foods = [found[i] for i in ids if i in found]
+    if link.target and link.target not in foods:
+        foods.insert(0, link.target)
+    return foods
+
+
+def _per_gram(foods):
+    """Low and high value per gram for each nutrient across ``foods``."""
+    low, high = {}, {}
+    records = [record for record in (best_nutrition(f) for f in foods) if record is not None]
+    if not records:
+        return None
+    for field in NUTRIENT_FIELDS:
+        values = [(getattr(r, field) or 0.0) / r.serving_size_g for r in records]
+        low[field], high[field] = min(values), max(values)
+    return low, high
+
+
+def line_range(ingredient: Ingredient, quantity_text: str, context: str) -> LineRange:
+    """The low-high nutrients one recipe line contributes, and why."""
+    name = ingredient.name
+    if is_negligible(name, context):
+        return _negligible(ingredient, quantity_text)
+    link = _link(ingredient)
+    if link is not None and link.status == "negligible":
+        return _negligible(ingredient, quantity_text)
+    if link is None or link.status == "rejected":
+        return _blocked(ingredient, quantity_text, "no match")
+    foods = [f for f in _foods(link) if f is not None]
+    per_gram = _per_gram(foods) if foods else None
+    if per_gram is None:
+        return _blocked(ingredient, quantity_text, "no match")
+    low100, high100 = per_gram
+
+    estimated = link.status != "reviewed" or len(foods) > 1
+    rules = []
+    if link.status != "reviewed":
+        rules.append("unconfirmed match")
+
+    quantity = parse_quantity(quantity_text)
+    amount_rule = amount_rule_for(name, context)
+    if quantity.amount is None and quantity.grams is None:
+        if amount_rule is None or amount_rule.grams_high is None:
+            return _blocked(ingredient, quantity_text, "no amount")
+        grams = (float(amount_rule.grams_low or 0.0), float(amount_rule.grams_high))
+        estimated = True
+        rules.append(amount_rule.name)
+    else:
+        conversion = resolve_grams(foods[0], quantity, f"{name} {context}")
+        if conversion is None:
+            return _blocked(ingredient, quantity_text, "no weight")
+        low = high = conversion.grams
+        if conversion.standard:
+            low, high = low * (1 - STANDARD_MARGIN), high * (1 + STANDARD_MARGIN)
+            estimated = True
+            rules.append(f"standard weight ±{STANDARD_MARGIN:.0%}")
+        elif conversion.ambiguous:
+            low, high = low * (1 - AMBIGUOUS_MARGIN), high * (1 + AMBIGUOUS_MARGIN)
+            estimated = True
+            rules.append(f"ambiguous measure ±{AMBIGUOUS_MARGIN:.0%}")
+        if (
+            quantity.low and quantity.high and quantity.amount
+            and quantity.high > quantity.low and quantity.grams is None
+        ):
+            low *= quantity.low / quantity.amount
+            high *= quantity.high / quantity.amount
+            estimated = True
+            rules.append("printed range")
+        if amount_rule is not None and amount_rule.share_low is not None:
+            low *= amount_rule.share_low
+            high *= amount_rule.share_high
+            estimated = True
+            rules.append(amount_rule.name)
+        grams = (low, high)
+
+    nutrients = {
+        field: (grams[0] * low100[field], grams[1] * high100[field]) for field in NUTRIENT_FIELDS
+    }
+    # The rule a reader most needs is the one that set the amount; an
+    # unconfirmed match is named on its own only when nothing else applies.
+    rule = next((r for r in rules if r != "unconfirmed match"), None) or (rules[0] if rules else "measured")
+    return LineRange(
+        name, quantity_text, "estimated" if estimated else "calculated", rule, grams, nutrients
+    )
+
+
+def _servings(servings, weight, title):
+    if servings and not (servings == 1 and weight[1] > SINGLE_SERVING_MAX_G):
+        return (servings, servings), False
+    portion = portion_for(title)
+    return (max(1.0, weight[0] / portion.high_g), max(1.0, weight[1] / portion.low_g)), True
+
+
+def recipe_ranges(
+    lines: Iterable[tuple[Ingredient, str, str]], servings: int | None, title: str
+) -> RecipeRanges:
+    """Dish and per-serving ranges for a recipe's lines, with its status."""
+    results = tuple(line_range(ingredient, quantity, context) for ingredient, quantity, context in lines)
+    dish = {
+        field: (
+            sum(r.nutrients[field][0] for r in results),
+            sum(r.nutrients[field][1] for r in results),
+        )
+        for field in NUTRIENT_FIELDS
+    }
+    weight = (
+        sum(r.grams[0] for r in results if r.grams),
+        sum(r.grams[1] for r in results if r.grams),
+    )
+    states = {r.state for r in results}
+    kcal_low, kcal_high = dish["kcal"]
+    if not results or "blocked" in states or kcal_low <= 0 or kcal_high > MAX_SPREAD * kcal_low:
+        status = "insufficient"
+    elif "estimated" in states:
+        status = "estimated"
+    else:
+        status = "calculated"
+    count, estimated = _servings(servings, weight, title)
+    serving = {field: (low / count[1], high / count[0]) for field, (low, high) in dish.items()}
+    return RecipeRanges(status, dish, serving, count, estimated, weight, results)
