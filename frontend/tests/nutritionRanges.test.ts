@@ -33,3 +33,12 @@ test('ranges are live only when the API says so', () => {
   assert.equal(rangesLive({ ...ranges('calculated', [1, 1]), live: false }), false)
   assert.equal(rangesLive(ranges('calculated', [1, 1])), true)
 })
+
+test('homepage tickets say kcal a serving, or nothing until ranges are live', async () => {
+  const { landingKcalText } = await import('../src/lib/nutritionRanges.ts')
+  assert.equal(landingKcalText(null), null)
+  assert.equal(landingKcalText({ ...ranges('estimated', [480, 590]), live: false }), null)
+  assert.equal(landingKcalText(ranges('estimated', [480.4, 589.6])), '480–590 kcal a serving · estimated')
+  assert.equal(landingKcalText(ranges('calculated', [540, 540])), '540 kcal a serving · calculated')
+  assert.equal(landingKcalText(ranges('insufficient', [0, 0])), 'not enough data')
+})

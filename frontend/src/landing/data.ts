@@ -10,6 +10,7 @@ import {
   type Nutrition,
   type RecipeList,
 } from '../api/client'
+import { landingKcalText } from '../lib/nutritionRanges'
 import { DEMO, pickDemo, type DemoExample, type DemoItem, type Mode } from './rules'
 
 export type LandingRecipe = {
@@ -27,6 +28,8 @@ export type LandingRecipe = {
   fiber: number | null
   // How the figures were reached, in words, or '' when there are none.
   measured: string
+  // The ticket's calorie line once nutrition ranges are live, else null.
+  kcalText: string | null
 }
 
 type Line = { n: string }
@@ -157,6 +160,7 @@ function toRecipe(r: RecipeList): LandingRecipe {
     fat: n ? n.fat_g : null,
     fiber: n ? n.fiber_g : null,
     measured: measuredNote(n),
+    kcalText: landingKcalText(r.nutrition_ranges),
   }
 }
 

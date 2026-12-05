@@ -140,7 +140,14 @@ function MiniRail(section, rank, examples) {
     const my = ++seq
     try { const next = await rank(labels, mode); if (my === seq) render(next, true) } catch { /* keep the last good order */ }
   }
-  tabs.forEach((t) => t.addEventListener('click', () => { if (broken || t.dataset.mode === mode) return; stop(); showMode(t.dataset.mode, true); rerank() }))
+  // A click always chooses the tab for the calls to action, even when
+  // autoplay happened to be showing it already; only a change re-ranks.
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    if (broken) return
+    const changed = t.dataset.mode !== mode
+    stop(); showMode(t.dataset.mode, true)
+    if (changed) rerank()
+  }))
   input.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || broken) return
     e.preventDefault()

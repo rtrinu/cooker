@@ -30,6 +30,15 @@ export function kcalLabel(
   return `${spanText(kcal, 'kcal')} · ${r.status === 'calculated' ? 'calculated' : 'estimated'}`
 }
 
+// The homepage ticket's calorie line, or null while ranges aren't live (the
+// ticket then keeps its single figure).
+export function landingKcalText(r: NutritionRanges | null | undefined): string | null {
+  if (!rangesLive(r)) {
+    return null
+  }
+  return kcalLabel(r).replace(' kcal · ', ' kcal a serving · ')
+}
+
 export function servingsText(r: NutritionRanges): string {
   const count = span(r.servings) ?? [1, 1]
   if (!r.servings_estimated) {

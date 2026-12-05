@@ -62,7 +62,7 @@ sub("const pct = Math.round((h.have.length / h.r.lines.length) * 100)", "const g
 sub('aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen"', 'aria-label="${got} of ${h.total} ingredients in your kitchen"')
 
 # nutrition may not be measured yet
-sub("${Math.round(r.kcal)} kcal a serving", "${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}")
+sub("${Math.round(r.kcal)} kcal a serving", "${r.kcalText ? esc(r.kcalText) : r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}")
 app = app.replace('No recipe in this preview uses', 'No recipe in Cooker uses').replace('no recipe in this preview matches yet', 'no recipe in Cooker matches yet')
 sub("<span>Serves ${r.serves}</span>", "<span>${r.serves ? 'Serves ' + r.serves : ''}</span>")
 

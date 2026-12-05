@@ -180,7 +180,7 @@ export function mountLanding(ROOT, api) {
     const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
     return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>${r.serves ? 'Serves ' + r.serves : ''}</span></div><div class="rule"></div>
   <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-  <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="link open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
+  <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcalText ? esc(r.kcalText) : r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="link open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
   }
   function emptyTicketHTML(kind) {
     const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
@@ -1193,7 +1193,14 @@ export function mountLanding(ROOT, api) {
       const my = ++seq
       try { const next = await rank(labels, mode); if (my === seq) render(next, true) } catch { /* keep the last good order */ }
     }
-    tabs.forEach((t) => t.addEventListener('click', () => { if (broken || t.dataset.mode === mode) return; stop(); showMode(t.dataset.mode, true); rerank() }))
+    // A click always chooses the tab for the calls to action, even when
+    // autoplay happened to be showing it already; only a change re-ranks.
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      if (broken) return
+      const changed = t.dataset.mode !== mode
+      stop(); showMode(t.dataset.mode, true)
+      if (changed) rerank()
+    }))
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || broken) return
       e.preventDefault()
