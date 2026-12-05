@@ -12,6 +12,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
 from recipes.models import Nutrition, Recipe, RecipeIngredient
+from recipes.range_store import store_ranges
 from recipes.nutrition import (
     MIN_CONFIDENCE,
     apply_line_conversions,
@@ -113,12 +114,20 @@ class Command(BaseCommand):
                         setattr(existing, field, value)
                     existing.save()
 
+        # Ranges live beside the single-figure panel; every recipe gets one.
+        ranged = 0
+        if not options["dry_run"]:
+            for recipe in Recipe.objects.order_by("name"):
+                store_ranges(recipe)
+                ranged += 1
+
         if options["report"]:
             self._write_report(options["report"], partial)
 
         summary = (
             f"created={created} updated={updated} removed={removed} "
-            f"partial={len(partial)} low_confidence={low_confidence}"
+            f"partial={len(partial)} low_confidence={low_confidence} "
+            f"ranges={ranged}"
         )
         if options["dry_run"]:
             self.stdout.write(f"dry run: {summary}")

@@ -125,3 +125,39 @@ class RangeEngineTests(TestCase):
         light = recipe_ranges([(beef, "400 g", "400 g beef")], 1, "Beef Stew")
         self.assertTrue(heavy.servings_estimated)
         self.assertEqual((light.servings, light.servings_estimated), ((1, 1), False))
+
+
+from .fixtures_nutrition import recipe as make_recipe  # noqa: E402
+from .models import Nutrition, NutritionRange  # noqa: E402
+from .range_store import recompute_for_ingredients, store_ranges  # noqa: E402
+
+
+class RangeStoreTests(TestCase):
+    def setUp(self):
+        self.lentils = linked("lentils", food("Lentils, raw", kcal=100, measures=[("cup", 200)]))
+
+    def test_store_ranges_writes_filter_columns(self):
+        dish = make_recipe(servings=2, lines=[(self.lentils, "1 cup", "1 cup lentils")])
+        store_ranges(dish)
+        n = NutritionRange.objects.get(recipe=dish)
+        self.assertEqual((n.kcal_low, n.kcal_high, n.status), (100, 100, "calculated"))
+        self.assertEqual(dish.ingredients.get().range_state, "calculated")
+
+    def test_store_ranges_insufficient_clears_columns(self):
+        mystery = linked("mystery", food("Mystery, raw"), status="rejected")
+        dish = make_recipe(lines=[(mystery, "1 cup", "1 cup mystery")])
+        store_ranges(dish)
+        n = NutritionRange.objects.get(recipe=dish)
+        self.assertEqual(n.status, "insufficient")
+        self.assertIsNone(n.kcal_low)
+
+    def test_recompute_for_ingredients_touches_only_users(self):
+        make_recipe(name="Uses", lines=[(self.lentils, "1 cup", "1 cup lentils")])
+        make_recipe(name="Other", lines=[(linked("rice", food("Rice")), "1 cup", "1 cup rice")])
+        self.assertEqual(recompute_for_ingredients([self.lentils.pk]), 1)
+
+    def test_old_panel_untouched(self):
+        dish = make_recipe(lines=[(self.lentils, "1 cup", "1 cup lentils")])
+        store_ranges(dish)
+        self.assertFalse(Nutrition.objects.filter(recipe=dish).exists())
+        self.assertEqual(NutritionRange.objects.get(recipe=dish).ranges["dish"]["kcal"], [200, 200])

@@ -268,6 +268,10 @@ class RecipeIngredient(models.Model):
         blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(1)],
     )
+    # How the range engine treated this line: calculated, estimated,
+    # negligible or blocked, and the rule that applied ("frying oil").
+    range_state = models.CharField(max_length=20, blank=True)
+    range_rule = models.CharField(max_length=60, blank=True)
 
     class Meta:
         ordering = ("position",)
@@ -323,6 +327,39 @@ class Nutrition(models.Model):
                 name="nutrition_valid_values",
             ),
         ]
+
+
+class NutritionRange(models.Model):
+    """A recipe's nutrition as low-high ranges, built by ``range_store``.
+
+    Kept apart from ``Nutrition`` so the published single-figure panel is
+    untouched until ranges go live. ``ranges`` holds the whole-dish and
+    per-serving spans for every nutrient; the four columns below repeat the
+    per-serving kcal and protein spans so filters can run in the database.
+    They are null when the recipe is ``insufficient``.
+    """
+
+    recipe = models.OneToOneField(
+        Recipe, on_delete=models.CASCADE, related_name="nutrition_range"
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=(
+            ("calculated", "calculated"),
+            ("estimated", "estimated"),
+            ("insufficient", "insufficient"),
+        ),
+        db_index=True,
+    )
+    ranges = models.JSONField(default=dict, blank=True)
+    kcal_low = models.FloatField(null=True, blank=True, db_index=True)
+    kcal_high = models.FloatField(null=True, blank=True, db_index=True)
+    protein_low = models.FloatField(null=True, blank=True, db_index=True)
+    protein_high = models.FloatField(null=True, blank=True, db_index=True)
+    computed_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.recipe}: {self.status}"
 
 
 class NutritionReference(models.Model):
