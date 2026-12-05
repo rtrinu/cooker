@@ -25,6 +25,11 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
+            "--ranges",
+            action="store_true",
+            help="score the low-high ranges instead of the single figures",
+        )
+        parser.add_argument(
             "--report",
             type=Path,
             help="write a per-recipe comparison and its unresolved lines",
@@ -37,6 +42,8 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        if options.get("ranges"):
+            return self._ranges()
         rows = []
         references = (
             NutritionReference.objects.select_related("recipe")
@@ -208,4 +215,22 @@ class Command(BaseCommand):
         path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
         self.stdout.write(
             f"report: wrote {len(compared) + len(unmeasurable)} recipes to {path}"
+        )
+
+    def _ranges(self):
+        from recipes.review import range_accuracy
+
+        def line(reference, ranges, inside):
+            low, high = ranges.serving["kcal"]
+            span = "no figure" if ranges.status == "insufficient" else f"{low:.0f}-{high:.0f}"
+            mark = "inside" if inside else "OUTSIDE"
+            self.stdout.write(
+                f"{mark:8} printed {reference.kcal:.0f} kcal, ours {span} ({ranges.status})  "
+                f"{reference.recipe.name}"
+            )
+
+        result = range_accuracy(NutritionReference.objects.all(), report=line)
+        self.stdout.write(
+            f"{result['inside']} of {result['checked']} inside "
+            f"({result['inside_share']:.0%}); median width {result['median_width']:.0%}"
         )
