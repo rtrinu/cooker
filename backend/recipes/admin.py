@@ -248,6 +248,9 @@ class IngredientLinkAdmin(admin.ModelAdmin):
         self._decide(request, list(queryset), "rejected")
 
     def save_model(self, request, obj, form, change):
+        # Picking a food by hand is a review, even if the status was left alone.
+        if obj.status == "auto" and "target" in getattr(form, "changed_data", ()):
+            obj.status = "reviewed"
         obj.reviewed_by = request.user.get_username()
         obj.reviewed_at = timezone.now()
         super().save_model(request, obj, form, change)

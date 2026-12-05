@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition } from '../lib/nutrition'
-import { rangesLive, spanText } from '../lib/nutritionRanges'
+import { isEstimated, rangesLive, spanText } from '../lib/nutritionRanges'
 
 const MACROS = [
   ['Calories', 'kcal', 'kcal'],
@@ -112,7 +112,7 @@ export default function FinderResultCard({
                   return (
                     <div key={label}>
                       <dt className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-                        {label}{ranges.status === 'estimated' ? ' (est.)' : ''}
+                        {label}{isEstimated(ranges) ? ' (estimated)' : ''}
                       </dt>
                       <dd className="font-display text-title tabular-nums">
                         {value && value.length === 2 ? spanText([value[0], value[1]], unit) : '—'}

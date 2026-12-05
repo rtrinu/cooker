@@ -19,6 +19,12 @@ export function spanText([low, high]: Span, unit: string): string {
   return a === b ? `${a} ${unit}` : `${a}–${b} ${unit}`
 }
 
+// A per-serving figure is estimated whenever the serving count was, even when
+// every line of the dish was calculated.
+export function isEstimated(r: NutritionRanges, basis: 'serving' | 'dish' = 'serving'): boolean {
+  return r.status !== 'calculated' || (basis === 'serving' && r.servings_estimated === true)
+}
+
 export function kcalLabel(
   r: NutritionRanges | null | undefined,
   basis: 'serving' | 'dish' = 'serving',
@@ -27,7 +33,7 @@ export function kcalLabel(
   if (!r || r.status === 'insufficient' || !kcal) {
     return 'not enough data'
   }
-  return `${spanText(kcal, 'kcal')} · ${r.status === 'calculated' ? 'calculated' : 'estimated'}`
+  return `${spanText(kcal, 'kcal')} · ${isEstimated(r, basis) ? 'estimated' : 'calculated'}`
 }
 
 // The homepage ticket's calorie line, or null while ranges aren't live (the
@@ -47,4 +53,52 @@ export function servingsText(r: NutritionRanges): string {
   const low = Math.round(count[0])
   const high = Math.round(count[1])
   return `≈${low === high ? low : `${low}–${high}`} servings (estimated)`
+}
+
+type OldFigures = {
+  kcal?: number | null
+  protein_g?: number | null
+  carbs_g?: number | null
+  fat_g?: number | null
+  fiber_g?: number | null
+} | null | undefined
+
+export type RangeFacts = {
+  kcal: string
+  protein: string
+  carbs: string
+  fat: string
+  fiber: string
+  label: 'calculated' | 'estimated'
+}
+
+// The homepage's per-serving figures. Before ranges are live they are the old
+// single numbers; once live the single numbers go and the ranges (or nothing,
+// when there is not enough data) take their place.
+export function landingFigures(n: OldFigures, r: NutritionRanges | null | undefined) {
+  if (!rangesLive(r) || !r) {
+    return {
+      kcal: n?.kcal ?? null,
+      protein: n?.protein_g ?? null,
+      carbs: n?.carbs_g ?? null,
+      fat: n?.fat_g ?? null,
+      fiber: n?.fiber_g ?? null,
+      rangeFacts: null as RangeFacts | null,
+    }
+  }
+  const text = (field: string) => {
+    const value = span(r.serving?.[field])
+    return value ? spanText(value, '').trim() : '–'
+  }
+  const rangeFacts: RangeFacts | null = r.status === 'insufficient' || !span(r.serving?.kcal)
+    ? null
+    : {
+        kcal: text('kcal'),
+        protein: text('protein_g'),
+        carbs: text('carbs_g'),
+        fat: text('fat_g'),
+        fiber: text('fiber_g'),
+        label: isEstimated(r) ? 'estimated' : 'calculated',
+      }
+  return { kcal: null, protein: null, carbs: null, fat: null, fiber: null, rangeFacts }
 }

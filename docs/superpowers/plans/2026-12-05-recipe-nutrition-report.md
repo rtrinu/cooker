@@ -31,8 +31,9 @@ median width 19% <= 25%: pass
 reviewed 0 of 1638 names; 0 of 30 printed panels inside our range
 ```
 
-All 30 printed-panel recipes are `insufficient`, so "inside" is 0 % because none
-can be compared, not because ranges miss.
+29 of the 30 printed-panel recipes were `insufficient`. The one estimated,
+Sweet Potato and Black Bean Stew (286–347 kcal against a printed 222), missed
+because "Vegetable oil small pepper …" matched "Vegetable oil, palm kernel".
 
 ## Top 20 of the review queue (by estimated kcal impact)
 
@@ -99,3 +100,23 @@ decisions before the gate can pass:
 
 `/recipes?kcal_max=600` showed: "Narrowing a range only includes recipes whose
 whole range fits. 419 recipes hidden: not enough data." No page errors.
+
+## After the final review fixes
+
+The review found unsalted butter, potatoes "without salt", coconut milk "and
+water" and similar foods counted as negligible seasonings, and weak automatic
+matches ("dry brown lentils" → "Dry dessert wine") passing as narrow
+estimates. After the fixes (negligible means the seasoning is the food's head
+noun; auto matches under 0.3 block as "weak match" and widen by half their
+shortfall from 1; "frozen"/"dried" trap words now apply):
+
+- Recipes: insufficient 434, estimated 38, calculated 0.
+- Lines: estimated 1,778, blocked 1,479, negligible 627.
+- Blocked by reason: weak match 649, no amount 569, no weight 261.
+- `pdr-puff-pastry` dish 5,728–5,738 kcal (was 2,473–2,488 without its butter);
+  `pdr-apple-pie` dish 5,636–5,809 kcal (was 4,080–4,367).
+- Gate: coverage 0 % FAIL, inside 0 % FAIL. Median width reads 0 % "pass" on
+  no comparable recipes (deferred minor: the width check should need samples).
+
+Review now unblocks more: accepting or repicking a weak match turns its lines
+from blocked into measured.

@@ -10,7 +10,7 @@ import {
   type Nutrition,
   type RecipeList,
 } from '../api/client'
-import { landingKcalText } from '../lib/nutritionRanges'
+import { landingFigures, landingKcalText, type RangeFacts } from '../lib/nutritionRanges'
 import { DEMO, pickDemo, type DemoExample, type DemoItem, type Mode } from './rules'
 
 export type LandingRecipe = {
@@ -30,6 +30,8 @@ export type LandingRecipe = {
   measured: string
   // The ticket's calorie line once nutrition ranges are live, else null.
   kcalText: string | null
+  // Per-serving ranges as text once live and usable, else null.
+  rangeFacts: RangeFacts | null
 }
 
 type Line = { n: string }
@@ -146,6 +148,7 @@ function measuredNote(n: Nutrition | null | undefined) {
 
 function toRecipe(r: RecipeList): LandingRecipe {
   const n = r.nutrition
+  const figures = landingFigures(n, r.nutrition_ranges)
   return {
     slug: r.slug ?? String(r.id),
     name: cleanTitle(r.name),
@@ -154,13 +157,16 @@ function toRecipe(r: RecipeList): LandingRecipe {
     url: r.source_url,
     license: r.license,
     source: r.source_title,
-    kcal: n ? n.kcal : null,
-    protein: n ? n.protein_g : null,
-    carbs: n ? n.carbs_g : null,
-    fat: n ? n.fat_g : null,
-    fiber: n ? n.fiber_g : null,
-    measured: measuredNote(n),
+    kcal: figures.kcal,
+    protein: figures.protein,
+    carbs: figures.carbs,
+    fat: figures.fat,
+    fiber: figures.fiber,
+    measured: figures.rangeFacts
+      ? `Worked out from Cooker's ingredient data: ${figures.rangeFacts.label}, per serving.`
+      : landingKcalText(r.nutrition_ranges) ? '' : measuredNote(n),
     kcalText: landingKcalText(r.nutrition_ranges),
+    rangeFacts: figures.rangeFacts,
   }
 }
 

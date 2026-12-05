@@ -171,6 +171,9 @@ class Quantity:
     high: float | None = None
     grams: float | None = None
     note: str = ""
+    # A PDF fraction glyph was lost ("2 L cups"): the true amount lies
+    # between ``amount`` and ``amount + 1``.
+    lost_fraction: bool = False
 
 
 @dataclass(frozen=True)
@@ -674,6 +677,7 @@ def parse_quantity(text):
     note = "range midpoint" if high != low else ""
 
     unit = None
+    lost_fraction = False
     while True:
         word = UNIT_WORD.match(rest)
         if not word:
@@ -694,6 +698,7 @@ def parse_quantity(text):
             rest = rest[word.end():]
             word = following
             token = word.group(1)
+            lost_fraction = True
         canonical = MEASURE_SYNONYMS.get(token.lower())
         if canonical:
             unit = canonical
@@ -722,6 +727,7 @@ def parse_quantity(text):
         high=high,
         grams=grams,
         note=note,
+        lost_fraction=lost_fraction,
     )
 
 

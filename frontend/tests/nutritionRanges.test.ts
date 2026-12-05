@@ -42,3 +42,24 @@ test('homepage tickets say kcal a serving, or nothing until ranges are live', as
   assert.equal(landingKcalText(ranges('calculated', [540, 540])), '540 kcal a serving · calculated')
   assert.equal(landingKcalText(ranges('insufficient', [0, 0])), 'not enough data')
 })
+
+test('a per-serving figure from an estimated serving count says estimated', async () => {
+  const { isEstimated } = await import('../src/lib/nutritionRanges.ts')
+  const guessed = ranges('calculated', [300, 450], [1800, 1800], [4, 6], true)
+  assert.equal(kcalLabel(guessed), '300–450 kcal · estimated')
+  assert.equal(kcalLabel(guessed, 'dish'), '1800 kcal · calculated')
+  assert.equal(isEstimated(guessed), true)
+  assert.equal(isEstimated(ranges('calculated', [540, 540])), false)
+})
+
+test('homepage figures follow the ranges once live', async () => {
+  const { landingFigures } = await import('../src/lib/nutritionRanges.ts')
+  const old = { kcal: 312, protein_g: 9, carbs_g: 40, fat_g: 12, fiber_g: 3 }
+  const off = landingFigures(old, { ...ranges('estimated', [480, 590]), live: false })
+  assert.deepEqual([off.kcal, off.protein, off.rangeFacts], [312, 9, null])
+  const live = landingFigures(old, ranges('estimated', [480.2, 589.6]))
+  assert.deepEqual([live.kcal, live.protein, live.fiber], [null, null, null])
+  assert.deepEqual(live.rangeFacts, { kcal: '480–590', protein: '10', carbs: '–', fat: '–', fiber: '–', label: 'estimated' })
+  const none = landingFigures(old, ranges('insufficient', [0, 0]))
+  assert.deepEqual([none.kcal, none.rangeFacts], [null, null])
+})

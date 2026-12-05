@@ -35,15 +35,18 @@ TRAP_PENALTY = 0.2
 HEAD_BONUS = 1.1
 
 
-def _score(card_tokens, card_head, candidate):
-    tokens = set(significant(tokenize(candidate.name)))
+def _score(card_tokens, card_head, candidate, card_raw=None):
+    raw = set(tokenize(candidate.name))
+    tokens = set(significant(raw))
     if not tokens:
         return 0.0
     if card_tokens <= tokens:
         score = len(card_tokens) / len(tokens)
     else:
         score = jaccard(card_tokens, tokens)
-    if (tokens & TRAP_WORDS) - card_tokens:
+    # Trap words are checked on raw tokens: "frozen" and "dried" are also
+    # matching stopwords, so the significant tokens never carry them.
+    if (raw & TRAP_WORDS) - (card_raw if card_raw is not None else card_tokens):
         score *= TRAP_PENALTY
     if card_head and head_noun(candidate.name) == card_head:
         score = min(1.0, score * HEAD_BONUS)
@@ -59,14 +62,15 @@ def rank_candidates(name, index, limit=5):
     certain = index.match(normalized, threshold=1.1)
     if certain is not None and certain.ingredient.pk in index.nutrition_ids:
         ranked[certain.ingredient.pk] = Candidate(certain.ingredient, 1.0)
-    card_tokens = set(significant(tokenize(normalized)))
+    card_raw = set(tokenize(normalized))
+    card_tokens = set(significant(card_raw))
     if card_tokens:
         head = head_noun(normalized)
         pool = index.by_head.get(head) or index.fuzzy
         for candidate in pool:
             if candidate.pk in ranked:
                 continue
-            score = _score(card_tokens, head, candidate)
+            score = _score(card_tokens, head, candidate, card_raw)
             if score > 0:
                 ranked[candidate.pk] = Candidate(candidate, round(score, 4))
     best = sorted(ranked.values(), key=lambda c: (-c.score, len(c.ingredient.name), c.ingredient.name))
@@ -159,6 +163,14 @@ def import_reviewed(path=REVIEWED_LINKS):
             warnings.append(f"{source.name!r}: unknown status {status!r}")
             continue
         reviewed_at = row.get("reviewed_at")
+        stamp = datetime.fromisoformat(reviewed_at) if reviewed_at else None
+        current = IngredientLink.objects.filter(source=source).first()
+        # The database is the source of truth: a decision made there since the
+        # file was written stands.
+        if current is not None and current.status != "auto" and (
+            stamp is None or (current.reviewed_at and current.reviewed_at >= stamp)
+        ):
+            continue
         IngredientLink.objects.update_or_create(
             source=source,
             defaults={
@@ -166,7 +178,7 @@ def import_reviewed(path=REVIEWED_LINKS):
                 "status": status,
                 "score": 1.0 if target else 0.0,
                 "reviewed_by": row.get("reviewed_by") or "",
-                "reviewed_at": datetime.fromisoformat(reviewed_at) if reviewed_at else timezone.now(),
+                "reviewed_at": stamp or timezone.now(),
             },
         )
         applied += 1

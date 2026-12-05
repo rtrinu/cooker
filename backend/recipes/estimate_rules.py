@@ -33,35 +33,68 @@ _HERBS_AND_SPICES = (
     "dry mustard", "ground mustard", "ground ginger", "cardamom", "saffron",
     "poultry seasoning", "seasoning salt", "vanilla extract",
 )
-_NEGLIGIBLE = re.compile(
+# A seasoning counts only when it is the food itself: the last words of the
+# name's head ("Kosher salt", "Spices, cinnamon, ground"), never a qualifier
+# ("Butter, without salt", "coconut milk ... and water").
+_NEGLIGIBLE_END = re.compile(
     r"\b("
     r"salt|water|ice|ice cubes|baking soda|baking powder|cream of tartar|"
     + "|".join(re.escape(word) for word in _HERBS_AND_SPICES)
-    + r")\b"
+    + r")$"
 )
+# Waters that carry calories.
+_CALORIC_WATER = re.compile(r"\b(coconut|tonic|vitamin|flavou?red)\s+water$")
 # Pepper the seasoning, not the vegetable.
-_PEPPER = re.compile(r"\b(black|white|ground)\s+pepper(corns?)?\b|^pepper$")
+_PEPPER = re.compile(r"\b(black|white|ground)\s+pepper(corns?)?$|^pepper(corns?)?$")
 _VEGETABLE_PEPPER = re.compile(
     r"\b(bell|sweet|jalape[nñ]o|poblano|serrano|anaheim|banana|habanero)\b|\bchil[ei]s?\b(?!\s+(powder|flakes|seasoning))"
     r"|\b(red|green|yellow|orange)\s+peppers?\b(?!\s+flakes)"
 )
+# Words that make the head describe something else ("salt pork", "boiled
+# with cinnamon", "rinsed in tap water").
+_QUALIFIER = re.compile(r"\b(with|without|in|rinsed|drained|packed|added|cured|boiled|cooked|pork)\b")
+_BOTH = re.compile(r"\s+(?:and|or|&)\s+")
+# USDA groups that put the food second: "Spices, cinnamon, ground".
+_WRAPPERS = frozenset({"spices", "spice", "seasoning", "seasonings", "leavening agents", "leavening agent"})
 _SEASONING_AMOUNT = re.compile(r"\b(to taste|pinch|dash)\b")
-_SEASONING_WORD = re.compile(r"\b(powder|seasoning|spice|pepper|flakes)\b")
+_SEASONING_END = re.compile(r"\b(powder|seasoning|spice|pepper|flakes)$")
 
 
 def _text(name, context=""):
     return " ".join(f"{name or ''} {context or ''}".casefold().split())
 
 
+def _head(name):
+    """The words naming the food: before the first comma, past USDA wrappers."""
+    text = re.sub(r"\([^)]*\)", " ", str(name or "").casefold())
+    parts = [" ".join(part.split()) for part in text.split(",")]
+    head = parts[0]
+    if head in _WRAPPERS and len(parts) > 1:
+        head = parts[1]
+    return head
+
+
+def _seasoning(part):
+    if not part or _VEGETABLE_PEPPER.search(part) or _QUALIFIER.search(part):
+        return False
+    if _CALORIC_WATER.search(part):
+        return False
+    return bool(_NEGLIGIBLE_END.search(part) or _PEPPER.search(part))
+
+
 def is_negligible(name, context=""):
     """Whether a line adds so little that a small kcal cap covers it."""
-    name_text = " ".join(str(name or "").casefold().split())
-    text = _text(name, context)
-    if _VEGETABLE_PEPPER.search(name_text):
-        return False
-    if _NEGLIGIBLE.search(name_text) or _PEPPER.search(name_text):
+    head = _head(name)
+    parts = _BOTH.split(head)
+    if all(_seasoning(part) for part in parts):
         return True
-    return bool(_SEASONING_AMOUNT.search(text) and _SEASONING_WORD.search(name_text))
+    return bool(
+        len(parts) == 1
+        and _SEASONING_AMOUNT.search(_text(name, context))
+        and _SEASONING_END.search(head)
+        and not _VEGETABLE_PEPPER.search(head)
+        and not _QUALIFIER.search(head)
+    )
 
 
 @dataclass(frozen=True)

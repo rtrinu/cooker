@@ -36,6 +36,9 @@ Nutrients = dict[str, Span]
 MAX_SPREAD = 1.3
 # Candidates within this much of the best score count as "could be this".
 CANDIDATE_WINDOW = 0.15
+# An unconfirmed match scoring below this is too unlike the card to use; above
+# it, per-gram values widen by half the score's shortfall from 1 (0.6 -> ±20%).
+MIN_MATCH_SCORE = 0.3
 # A recipe that says it serves one but weighs more than this probably had
 # its serving count defaulted on import.
 SINGLE_SERVING_MAX_G = 700
@@ -113,19 +116,35 @@ def _per_gram(foods):
 
 def line_range(ingredient: Ingredient, quantity_text: str, context: str) -> LineRange:
     """The low-high nutrients one recipe line contributes, and why."""
-    name = ingredient.name
-    if is_negligible(name, context):
-        return _negligible(ingredient, quantity_text)
     link = _link(ingredient)
     if link is not None and link.status == "negligible":
         return _negligible(ingredient, quantity_text)
+    seasoning = is_negligible(ingredient.name, context)
+    # A reviewed link is measured like any food; the name rule only covers
+    # what review hasn't settled, or a seasoning with no usable amount.
+    if seasoning and (link is None or link.status != "reviewed"):
+        return _negligible(ingredient, quantity_text)
+    line = _measured_line(ingredient, quantity_text, context, link)
+    if seasoning and line.state == "blocked":
+        return _negligible(ingredient, quantity_text)
+    return line
+
+
+def _measured_line(ingredient, quantity_text, context, link):
+    name = ingredient.name
     if link is None or link.status == "rejected":
         return _blocked(ingredient, quantity_text, "no match")
+    if link.status == "auto" and (link.score or 0.0) < MIN_MATCH_SCORE:
+        return _blocked(ingredient, quantity_text, "weak match")
     foods = [f for f in _foods(link) if f is not None]
     per_gram = _per_gram(foods) if foods else None
     if per_gram is None:
         return _blocked(ingredient, quantity_text, "no match")
     low100, high100 = per_gram
+    if link.status == "auto":
+        margin = (1.0 - min(1.0, link.score or 0.0)) / 2
+        low100 = {field: value * (1 - margin) for field, value in low100.items()}
+        high100 = {field: value * (1 + margin) for field, value in high100.items()}
 
     estimated = link.status != "reviewed" or len(foods) > 1
     rules = []
@@ -153,14 +172,15 @@ def line_range(ingredient: Ingredient, quantity_text: str, context: str) -> Line
             low, high = low * (1 - AMBIGUOUS_MARGIN), high * (1 + AMBIGUOUS_MARGIN)
             estimated = True
             rules.append(f"ambiguous measure ±{AMBIGUOUS_MARGIN:.0%}")
-        if (
-            quantity.low and quantity.high and quantity.amount
-            and quantity.high > quantity.low and quantity.grams is None
-        ):
+        if quantity.low and quantity.high and quantity.amount and quantity.high > quantity.low:
             low *= quantity.low / quantity.amount
             high *= quantity.high / quantity.amount
             estimated = True
             rules.append("printed range")
+        elif quantity.lost_fraction and quantity.amount:
+            high *= (quantity.amount + 1) / quantity.amount
+            estimated = True
+            rules.append("lost fraction")
         if amount_rule is not None and amount_rule.share_low is not None:
             low *= amount_rule.share_low
             high *= amount_rule.share_high

@@ -68,8 +68,11 @@ sub("<span>Serves ${r.serves}</span>", "<span>${r.serves ? 'Serves ' + r.serves 
 
 # the sheet loads the card's lines and steps when it opens
 a = app.index('function openSheet(slug) {'); b = app.index('function closeSheet()')
-app = app[:a] + r'''const num = (v, unit = '') => (v == null ? '<b>–</b>' : `<b>${unit ? v : Math.round(v)}${unit ? `<small>${unit}</small>` : ''}</b>`)
-const factsHTML = (r) => `<div>${num(r.kcal)}<span>kcal</span></div><div>${num(r.protein, 'g')}<span>protein</span></div><div>${num(r.carbs, 'g')}<span>carbs</span></div><div>${num(r.fat, 'g')}<span>fat</span></div><div>${num(r.fiber, 'g')}<span>fiber</span></div>`
+app = app[:a] + r'''const num = (v, unit = '') => (v == null ? '<b>–</b>' : `<b>${typeof v === 'string' ? esc(v) : unit ? v : Math.round(v)}${unit ? `<small>${unit}</small>` : ''}</b>`)
+// once ranges are live, the figures are the per-serving ranges as text
+const fig = (r, key) => (r.rangeFacts ? r.rangeFacts[key] : r[key])
+const kcalNote = (r) => (r.kcalText ? (r.rangeFacts ? r.rangeFacts.label + ' from its ingredients' : 'not enough data for a number') : r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients')
+const factsHTML = (r) => `<div>${num(fig(r, 'kcal'))}<span>kcal${r.rangeFacts ? ' · ' + r.rangeFacts.label : ''}</span></div><div>${num(fig(r, 'protein'), 'g')}<span>protein</span></div><div>${num(fig(r, 'carbs'), 'g')}<span>carbs</span></div><div>${num(fig(r, 'fat'), 'g')}<span>fat</span></div><div>${num(fig(r, 'fiber'), 'g')}<span>fiber</span></div>`
 let sheetSeq = 0
 function openSheet(slug) {
   const r = BY_SLUG[slug]
@@ -125,17 +128,17 @@ app = app[:a] + r"""function renderPanel() {
   const r = hits[0] ? hits[0].r : RECIPES[0]
   if (!r) return
   if (hits[0]) $('#panel-front').innerHTML = ticketHTML(hits[0], 0, 0)
-  const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${v} g</b>`)
+  const g = (v) => (v == null ? `<span class="nm">${r.kcalText ? 'not enough data' : 'not measured'}</span>` : `<b>${typeof v === 'string' ? esc(v) : v} g</b>`)
   $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
-<div class="fact big"><span>Calories</span><span>${r.kcal != null ? Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
-<div class="fact"><span>Protein</span>${g(r.protein)}</div><div class="fact"><span>Carbohydrate</span>${g(r.carbs)}</div>
-<div class="fact"><span>Fat</span>${g(r.fat)}</div><div class="fact"><span>Fiber</span>${g(r.fiber)}</div>
+<div class="fact big"><span>Calories</span><span>${r.rangeFacts ? esc(r.rangeFacts.kcal) : r.kcal != null ? Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${kcalNote(r)}</div></div>
+<div class="fact"><span>Protein</span>${g(fig(r, 'protein'))}</div><div class="fact"><span>Carbohydrate</span>${g(fig(r, 'carbs'))}</div>
+<div class="fact"><span>Fat</span>${g(fig(r, 'fat'))}</div><div class="fact"><span>Fiber</span>${g(fig(r, 'fiber'))}</div>
 <div class="gaps"><div class="fact gap"><span>Sodium</span><span>not measured</span></div><div class="fact gap"><span>Sugars</span><span>not measured</span></div><div class="note-row n2" aria-hidden="true">nobody measured these, so no number</div></div>
 <p class="src">${r.measured ? esc(r.measured) : 'No figures yet: Cooker has not measured this recipe.'} ${esc(r.license || '')}<span class="note-row n3" aria-hidden="true">every figure keeps its source and licence</span></p>`
 }
 
 """ + app[b:]
-sub("['.fact.big', 'straight off the card']", "['.fact.big', hits[0] && hits[0].r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients']")
+sub("['.fact.big', 'straight off the card']", "['.fact.big', hits[0] ? kcalNote(hits[0].r) : 'added up from its ingredients']")
 
 # boot: after the first rank, then the lamp
 a = app.index('function start(saved) {');
