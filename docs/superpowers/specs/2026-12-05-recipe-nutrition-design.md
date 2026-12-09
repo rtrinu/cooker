@@ -158,6 +158,13 @@ range of foods' values, see unreviewed links).
   matches, else blocks the panel.
 - A blocked line means the recipe shows no figure — no more lower bounds.
 
+- No amount (2026-12-09, owner approved): fresh herbs and spice mixes
+  listed without an amount ("Chives", "Herbes de Provence") count as
+  negligible. Cooking fat listed without an amount ("Olive oil", "butter")
+  is assumed to be 1-3 tbsp (14-42 g), shown as the rule "assumed 1-3 tbsp".
+  Nut butters stay blocked. Other missing amounts are entered by the owner
+  on the amounts page and kept in `data/entered_amounts.json`.
+
 ### 2. Matcher and link state
 
 - Store the link in `IngredientLink` (see calls above): card name, target

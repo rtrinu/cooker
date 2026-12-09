@@ -137,6 +137,34 @@ AMOUNT_RULES = (
 )
 
 
+# A line that names cooking fat but gives no amount ("Olive oil", "butter")
+# is assumed to use 1-3 tablespoons (14-42 g). The rule's name is shown, so
+# the assumption is visible on the panel.
+ASSUMED_FAT = AmountRule("assumed 1-3 tbsp", re.compile(r"$^"), grams_low=14, grams_high=42)
+_FAT = re.compile(r"\b(oils?|butter|lard|ghee|grease|drippings|shortening)$")
+_NOT_FAT = re.compile(r"\b(peanut|nut|almond|cashew|apple|fruit|cocoa|shea|seed)\s+butters?$")
+
+# Fresh herbs and spice mixes listed without an amount are a garnish or a
+# seasoning: a few kcal. With an amount they are measured like any food.
+_GARNISH_HERB = re.compile(
+    r"\b(parsley|cilantro|coriander leaves|chives|dill|mint|basil(?: leaves)?|"
+    r"herbs|herbes de provence|spices|chil[il]i flakes|cayenne(?: pepper)?|"
+    r"peppercorns|vanilla(?: bean)?|cinnamon sticks?|oregano leaves)$"
+)
+
+
+def is_cooking_fat(name):
+    """Whether every part of the name's head is a cooking fat."""
+    parts = _BOTH.split(_head(name))
+    return all(_FAT.search(part) and not _NOT_FAT.search(part) for part in parts)
+
+
+def is_garnish_herb(name):
+    """Whether every part of the name's head is a herb or spice mix."""
+    parts = [part for part in re.split(r"\s*(?:,|/|\band\b|\bor\b|&)\s*", _head(name)) if part]
+    return bool(parts) and all(_GARNISH_HERB.search(part) for part in parts)
+
+
 def amount_rule_for(name, context=""):
     """The first amount rule the line's wording matches, or None."""
     text = _text(name, context)

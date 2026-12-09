@@ -277,3 +277,43 @@ class DefaultFoodTests(TestCase):
     def test_qualified_names_still_use_the_scorer(self):
         self.assertEqual(top("brown sugar"), "Sugars, brown")
         self.assertEqual(top("egg yolk"), "Egg, yolk, raw, fresh")
+
+
+class NoAmountTests(TestCase):
+    """Lines with no amount: herbs are negligible, cooking fat is assumed."""
+
+    def linked(self, name, target):
+        row = card(name)
+        IngredientLink.objects.create(source=row, target=target, status="reviewed", score=1.0)
+        return row
+
+    def test_fresh_herb_without_amount_is_negligible(self):
+        parsley = food("Parsley, fresh", kcal=36)
+        for name in ("Chopped parsley", "Chives", "Fresh dill", "Cilantro", "Herbes de Provence"):
+            with self.subTest(name=name):
+                line = line_range(self.linked(name, parsley), "", name)
+                self.assertEqual(line.state, "negligible")
+
+    def test_herb_with_amount_is_still_measured(self):
+        parsley = food("Parsley, fresh", kcal=36, measures=[("cup", 60)])
+        line = line_range(self.linked("Chopped parsley", parsley), "1 cup", "1 cup parsley")
+        self.assertNotEqual(line.state, "negligible")
+
+    def test_cooking_fat_without_amount_assumes_one_to_three_tablespoons(self):
+        butter = food("Butter, salted", kcal=717)
+        for name in ("butter", "Olive oil", "Oil, sesame, salad or cooking", "butter or lard"):
+            with self.subTest(name=name):
+                line = line_range(self.linked(name, butter), "", name)
+                self.assertEqual(line.state, "estimated")
+                self.assertIn("assumed 1-3 tbsp", line.rule)
+                self.assertEqual(line.grams, (14.0, 42.0))
+
+    def test_frying_wording_keeps_the_frying_rule(self):
+        oil = food("Oil, canola", kcal=884)
+        line = line_range(self.linked("Oil", oil), "", "Oil for frying")
+        self.assertIn("frying oil", line.rule)
+
+    def test_nut_butter_without_amount_stays_blocked(self):
+        nut = food("Peanut butter, smooth style", kcal=588)
+        line = line_range(self.linked("peanut butter", nut), "", "peanut butter")
+        self.assertEqual((line.state, line.rule), ("blocked", "no amount"))

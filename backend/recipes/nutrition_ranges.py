@@ -23,7 +23,10 @@ from .estimate_rules import (
     AMBIGUOUS_MARGIN,
     NEGLIGIBLE_KCAL_CAP,
     STANDARD_MARGIN,
+    ASSUMED_FAT,
     amount_rule_for,
+    is_cooking_fat,
+    is_garnish_herb,
     is_negligible,
     portion_for,
 )
@@ -162,6 +165,8 @@ def line_range(ingredient: Ingredient, quantity_text: str, context: str) -> Line
     line = _measured_line(ingredient, quantity_text, context, link)
     if seasoning and line.state == "blocked":
         return _negligible(ingredient, quantity_text)
+    if line.rule == "no amount" and is_garnish_herb(ingredient.name):
+        return _negligible(ingredient, quantity_text)
     return line
 
 
@@ -186,6 +191,8 @@ def _measured_line(ingredient, quantity_text, context, link):
     quantity = parse_quantity(quantity_text)
     amount_rule = amount_rule_for(name, context)
     if quantity.amount is None and quantity.grams is None:
+        if amount_rule is None and is_cooking_fat(name):
+            amount_rule = ASSUMED_FAT
         if amount_rule is None or amount_rule.grams_high is None:
             return _blocked(ingredient, quantity_text, "no amount")
         grams = (float(amount_rule.grams_low or 0.0), float(amount_rule.grams_high))
