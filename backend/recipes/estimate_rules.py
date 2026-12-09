@@ -153,6 +153,32 @@ _GARNISH_HERB = re.compile(
 )
 
 
+# Flavourings and toppings listed without an amount ("juice of 1 lemon",
+# "Fish sauce", "Powdered sugar") are used in small amounts; their amount
+# barely moves the total, so a small labelled range stands in for it.
+ASSUMED_FLAVOURING = AmountRule("assumed flavouring (up to 3 tbsp)", re.compile(r"$^"), grams_low=0, grams_high=45)
+ASSUMED_TOPPING = AmountRule("assumed topping (up to 1 tbsp)", re.compile(r"$^"), grams_low=0, grams_high=15)
+_FLAVOURING = re.compile(
+    r"^(?:fresh\s+)?(?:lemons?|limes?)$|\bjuices?\b|\bvinegar$|\btabasco\b|"
+    r"\b(?:hot|fish|soy|oyster)\s+sauce$|\bworcestershire\b|\bmustard$|\bcapers$|\bteas?$"
+)
+_TOPPING = re.compile(
+    r"^(?:(?:powdered|icing|confectioners'?|vanilla|cinnamon)\s+sugar|"
+    r"sugars?,\s*(?:powdered|cinnamon|vanilla)|sprinkles|sesame seeds?)\b"
+)
+
+
+def is_flavouring(name):
+    """Whether every part of the name's head is a low-calorie flavouring."""
+    parts = _BOTH.split(_head(name))
+    return all(_FLAVOURING.search(part) for part in parts)
+
+
+def is_topping(name):
+    """Whether the name is a small sweet or seed topping."""
+    return bool(_TOPPING.match(" ".join(str(name or "").casefold().split())))
+
+
 def is_cooking_fat(name):
     """Whether every part of the name's head is a cooking fat."""
     parts = _BOTH.split(_head(name))

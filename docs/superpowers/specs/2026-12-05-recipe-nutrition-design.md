@@ -162,7 +162,12 @@ range of foods' values, see unreviewed links).
   listed without an amount ("Chives", "Herbes de Provence") count as
   negligible. Cooking fat listed without an amount ("Olive oil", "butter")
   is assumed to be 1-3 tbsp (14-42 g), shown as the rule "assumed 1-3 tbsp".
-  Nut butters stay blocked. Other missing amounts are entered by the owner
+  Nut butters stay blocked. Flavourings with no amount (lemon or lime
+  juice, vinegar, hot, fish or soy sauce, mustard, capers, tea) are assumed
+  0-45 g, "assumed flavouring (up to 3 tbsp)"; sweet and seed toppings
+  (powdered, icing, vanilla or cinnamon sugar, sprinkles, sesame seeds) are
+  assumed 0-15 g, "assumed topping (up to 1 tbsp)". Vegetables, stock and
+  dense sauces are not: their amount matters. Other missing amounts are entered by the owner
   on the amounts page and kept in `data/entered_amounts.json`.
 
 ### 2. Matcher and link state

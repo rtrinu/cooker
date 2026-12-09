@@ -24,8 +24,12 @@ from .estimate_rules import (
     NEGLIGIBLE_KCAL_CAP,
     STANDARD_MARGIN,
     ASSUMED_FAT,
+    ASSUMED_FLAVOURING,
+    ASSUMED_TOPPING,
     amount_rule_for,
     is_cooking_fat,
+    is_flavouring,
+    is_topping,
     is_garnish_herb,
     is_negligible,
     portion_for,
@@ -193,6 +197,10 @@ def _measured_line(ingredient, quantity_text, context, link):
     if quantity.amount is None and quantity.grams is None:
         if amount_rule is None and is_cooking_fat(name):
             amount_rule = ASSUMED_FAT
+        elif amount_rule is None and is_flavouring(name):
+            amount_rule = ASSUMED_FLAVOURING
+        elif amount_rule is None and is_topping(name):
+            amount_rule = ASSUMED_TOPPING
         if amount_rule is None or amount_rule.grams_high is None:
             return _blocked(ingredient, quantity_text, "no amount")
         grams = (float(amount_rule.grams_low or 0.0), float(amount_rule.grams_high))

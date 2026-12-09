@@ -317,3 +317,40 @@ class NoAmountTests(TestCase):
         nut = food("Peanut butter, smooth style", kcal=588)
         line = line_range(self.linked("peanut butter", nut), "", "peanut butter")
         self.assertEqual((line.state, line.rule), ("blocked", "no amount"))
+
+
+class LowImpactNoAmountTests(TestCase):
+    """Flavourings and toppings with no amount get a small assumed amount."""
+
+    def linked(self, name, target):
+        row = card(name)
+        IngredientLink.objects.create(source=row, target=target, status="reviewed", score=1.0)
+        return row
+
+    def test_flavouring_without_amount_assumes_up_to_three_tablespoons(self):
+        juice = food("Lemon juice, raw", kcal=22)
+        for name in ("lemon juice", "juice of 1 lemon", "Lime Juice", "vinegar", "Tabasco", "Fish sauce", "Dijon mustard", "Capers"):
+            with self.subTest(name=name):
+                line = line_range(self.linked(name, juice), "", name)
+                self.assertEqual((line.state, line.rule), ("estimated", "assumed flavouring (up to 3 tbsp)"))
+                self.assertEqual(line.grams, (0.0, 45.0))
+
+    def test_topping_without_amount_assumes_up_to_one_tablespoon(self):
+        sugar = food("Sugars, powdered", kcal=389)
+        for name in ("Powdered sugar", "icing sugar", "vanilla sugar", "Sugar, cinnamon", "sprinkles", "sesame seeds"):
+            with self.subTest(name=name):
+                line = line_range(self.linked(name, sugar), "", name)
+                self.assertEqual((line.state, line.rule), ("estimated", "assumed topping (up to 1 tbsp)"))
+                self.assertEqual(line.grams, (0.0, 15.0))
+
+    def test_substantial_foods_without_amount_stay_blocked(self):
+        onion = food("Onions, raw", kcal=40)
+        for name in ("onions", "chicken stock", "Mayo and mustard", "sugar", "Canned Whole Peeled Tomatoes"):
+            with self.subTest(name=name):
+                line = line_range(self.linked(name, onion), "", name)
+                self.assertEqual((line.state, line.rule), ("blocked", "no amount"))
+
+    def test_flavouring_with_an_amount_is_measured(self):
+        juice = food("Lemon juice, raw", kcal=22, measures=[("tbsp", 15)])
+        line = line_range(self.linked("lemon juice", juice), "2 tbsp", "2 tbsp lemon juice")
+        self.assertNotIn("assumed", line.rule)
