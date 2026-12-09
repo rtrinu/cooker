@@ -161,8 +161,13 @@ METADATA_FIELDS = (
 )
 
 
-def save_recipe(data, slug=None, dry_run=False, metadata=None):
-    """Create or update the recipe described by a parsed recipe dictionary."""
+def save_recipe(data, slug=None, dry_run=False, metadata=None, index=None):
+    """Create or update the recipe described by a parsed recipe dictionary.
+
+    Building an ``IngredientIndex`` reads every ingredient with its nutrition
+    and measures, so a bulk import passes one ``index`` for the whole run.
+    New rows are registered on it as they are created.
+    """
     title = " ".join(str(data.get("title") or "").split()) or "Untitled recipe"
     recipe_slug = slugify(slug) if slug else slug_for(title)
     recipe_slug = recipe_slug or "recipe"
@@ -184,7 +189,8 @@ def save_recipe(data, slug=None, dry_run=False, metadata=None):
             [],
         )
 
-    index = IngredientIndex()
+    if index is None:
+        index = IngredientIndex()
     with transaction.atomic():
         recipe, created = Recipe.objects.get_or_create(
             slug=recipe_slug,

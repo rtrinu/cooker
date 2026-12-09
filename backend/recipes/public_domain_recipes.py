@@ -75,7 +75,7 @@ OPTIONAL_PAREN = re.compile(
 VAGUE_START = re.compile(r"^any\b", re.I)
 LEADING_PAREN = re.compile(r"^(?:\([^)]*\)\s*)+")
 MEASURE_PAREN = re.compile(
-    r"\s*\([^)]*\d[^)]*\b(?:gal|gallon|oz|ounce|lb|pound|g|gram|kg|ml|"
+    r"\s*\([^)]*\d[^)]*\b(?:gal|gallon|oz|ounce|lb|pound|g|gram|kg|ml|dl|cl|"
     r"litre|liter|cup|tbsp|tsp|teaspoon|tablespoon)s?\b[^)]*\)",
     re.I,
 )
@@ -183,6 +183,63 @@ GROUP_LABEL = re.compile(
     re.I,
 )
 WRAP_TAIL = re.compile(r"[,(\u2013-]$")
+# Some authors write the amount after the name: "Sugar (100 g)",
+# "Onions 2 medium-sized, minced", "Star anise, 2". These are moved to the
+# front so the normal parser reads them. Only a bare amount qualifies: a
+# parenthesis such as "(6 in. corn)" or a unit we do not know ("2 TS") is
+# left alone so it stays visible rather than being misread.
+AMOUNT_NUMBER = r"~?\d+(?:[.,/]\d+)?(?:\s*[-\u2013]\s*\d+(?:[.,/]\d+)?)?"
+SIZE_WORD = r"(?:small|medium|large)(?:[-\s]sized)?"
+AMOUNT_UNIT = (
+    r"(?:g|grams?|kg|ml|mL|l|oz|ounces?|lbs?|pounds?|cups?|tbsp|tsp|"
+    r"tablespoons?|teaspoons?|cans?|cloves?|pieces?|slices?)"
+)
+BARE_AMOUNT = re.compile(
+    rf"^{AMOUNT_NUMBER}(?:\s*{SIZE_WORD})?\s*(?:{AMOUNT_UNIT})?$", re.I
+)
+TRAILING_PAREN_AMOUNT = re.compile(
+    r"^(?P<name>[^()\d][^()\d]*?(?:\([^()\d]*\)[^()\d]*?)*)\s*"
+    r"\((?P<amount>[^()]+)\)\s*(?P<rest>,.*)?$"
+)
+PAREN_ALTERNATIVE = re.compile(r"\s+(?:or|[-\u2013])\s+|\s*[|,]\s*", re.I)
+TRAILING_COUNT = re.compile(
+    rf"^(?P<name>[A-Za-z][^\d(),]*?)\s*,?\s+(?P<amount>{AMOUNT_NUMBER})"
+    rf"(?:\s+(?P<size>{SIZE_WORD}))?\s*(?P<rest>,\s*\D.*)?$",
+    re.I,
+)
+PREP_HALF = re.compile(
+    r"^(?P<prep>[A-Za-z]+)\s+half\s+(?:an?\s+)?(?P<name>.+)$", re.I
+)
+HALF_AND_HALF = re.compile(r"half\s*(?:and|&|-and-)\s*half", re.I)
+
+
+def _amount_first(text):
+    """Move an amount written after the ingredient name to the front."""
+    text = re.sub(r"\s+,", ",", OPTIONAL_PAREN.sub("", text)).strip()
+    paren = TRAILING_PAREN_AMOUNT.match(text)
+    if paren:
+        amount = paren.group("amount").strip().lstrip("~ ")
+        if not BARE_AMOUNT.match(amount):
+            # "270 g - 800 mL", "1/2 cup or ~100ml": use the first form.
+            amount = PAREN_ALTERNATIVE.split(amount)[0].lstrip("~ ")
+        if BARE_AMOUNT.match(amount):
+            amount = re.sub(r"[-\s]sized\b", "", amount, flags=re.I)
+            return f"{amount} {paren.group('name').strip()}{paren.group('rest') or ''}"
+    count = TRAILING_COUNT.match(text)
+    if count:
+        size = count.group("size")
+        size = f" {re.split(r'[-\s]', size)[0]}" if size else ""
+        return (
+            f"{count.group('amount')}{size} "
+            f"{count.group('name').strip()}{count.group('rest') or ''}"
+        )
+    half = PREP_HALF.match(text)
+    if half and not HALF_AND_HALF.search(text):
+        prep = half.group("prep")
+        if prep.lower() in {"a", "an", "the"}:
+            return f"1/2 {half.group('name')}"
+        return f"1/2 {half.group('name')}, {prep}"
+    return text
 
 
 def _markdown(value):
@@ -466,6 +523,7 @@ def parse_ingredient_line(line):
             text = name_part.strip()
     text = TRAILING_PIPE.sub("", text).strip()
     text = OPTIONAL_PREFIX.sub("", text)
+    text = _amount_first(text)
     text = _normalise_amount(text)
 
     few = A_FEW.match(text)

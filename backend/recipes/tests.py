@@ -3348,6 +3348,35 @@ class OpenRecipeArchiveParserTests(TestCase):
         return data
 
 
+class PublicDomainImportCommandTests(TestCase):
+    def test_one_ingredient_index_serves_the_whole_run(self):
+        with TemporaryDirectory() as directory:
+            for slug in ("first", "second"):
+                Path(directory, f"{slug}.md").write_text(
+                    f'---\ntitle: "{slug}"\n---\n'
+                    "## Ingredients\n- 1 cup flour\n- 2 eggs\n\n"
+                    "## Directions\n1. Bake.\n",
+                    encoding="utf8",
+                )
+            with patch(
+                "recipes.recipe_import.IngredientIndex", wraps=IngredientIndex
+            ) as built, patch(
+                "recipes.management.commands.import_public_domain_recipes.IngredientIndex",
+                wraps=IngredientIndex,
+                create=True,
+            ) as shared:
+                call_command(
+                    "import_public_domain_recipes",
+                    "--content-dir",
+                    directory,
+                    stdout=StringIO(),
+                    stderr=StringIO(),
+                )
+
+        self.assertEqual(built.call_count + shared.call_count, 1)
+        self.assertEqual(Recipe.objects.filter(slug__in=["pdr-first", "pdr-second"]).count(), 2)
+
+
 class PublicDomainRecipeParserTests(TestCase):
     def test_vague_suggestions_are_not_ingredients(self):
         cases = (
@@ -3374,6 +3403,79 @@ class PublicDomainRecipeParserTests(TestCase):
             with self.subTest(line=line):
                 parsed = parse_ingredient_line(line)
                 self.assertEqual((parsed["quantity"], parsed["name"]), expected)
+
+    def test_amount_in_trailing_parentheses_is_read(self):
+        cases = {
+            "Sugar (100 g)": ("100 g", "Sugar"),
+            "Egg (3)": ("3", "egg"),
+            "Corn (1 can)": ("1 can", "Corn"),
+            "Diced Beef (300g)": ("300 g", "Diced Beef"),
+            "Oat Flakes (270 g - 800 mL)": ("270 g", "Oat Flakes"),
+            "Virgin olive oil (1/2 cup or ~100ml)": ("1/2 cup", "Virgin olive oil"),
+            "Chocolate (70 g) (optional)": ("70 g", "Chocolate"),
+            "Rice Flour (or any other flour) (20 g - 55mL)": ("20 g", "Rice Flour"),
+            "1 cup flour (2.5 dl)": ("1 cup", "flour"),
+        }
+
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                parsed = parse_ingredient_line(line)
+                self.assertEqual((parsed["quantity"], parsed["name"]), expected)
+
+    def test_count_after_the_name_is_read(self):
+        cases = {
+            "Onions 2 medium-sized, minced": ("2 medium", "Onions"),
+            "Garlic cloves 3, minced/crushed": ("3", "Garlic cloves, minced/crushed"),
+            "Star anise, 2": ("2", "Star anise"),
+        }
+
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                parsed = parse_ingredient_line(line)
+                self.assertEqual((parsed["quantity"], parsed["name"]), expected)
+
+    def test_half_after_a_preparation_word_is_read(self):
+        parsed = parse_ingredient_line("Diced half onion")
+
+        self.assertEqual((parsed["quantity"], parsed["name"]), ("1/2", "onion"))
+
+    def test_half_after_an_article_is_read(self):
+        parsed = parse_ingredient_line("A half wine-glass of rose-water.")
+
+        self.assertEqual(parsed["quantity"], "1/2")
+        self.assertNotIn(", A", parsed["name"])
+
+    def test_amount_before_a_trailing_parenthesis_is_kept(self):
+        cases = {
+            "Extra virgin olive oil 1/4 cup (40g)": ("1/4 cup", "Extra virgin olive oil"),
+            "A whole ckicken weighing close to 2,5kg (roughly 3 pounds).": ("", "whole ckicken"),
+            "citric acid salt (optional), for extra kick": ("", "citric acid salt, for extra kick"),
+        }
+
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                parsed = parse_ingredient_line(line)
+                self.assertEqual((parsed["quantity"], parsed["name"]), expected)
+
+    def test_range_in_trailing_parentheses_keeps_both_ends(self):
+        parsed = parse_ingredient_line("Fresh tomatoes of any variety (10 - 15 medium sized)")
+
+        self.assertIn("15", parsed["quantity"])
+
+    def test_parentheses_that_are_not_amounts_stay_in_the_name(self):
+        cases = {
+            "Tortillas (6 in. corn)": ("", "Tortillas (6 in. corn)"),
+            "Tomato paste 2 TS": ("", "Tomato paste 2 TS"),
+            "Half and half": None,
+        }
+
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                parsed = parse_ingredient_line(line)
+                if expected is None:
+                    self.assertIsNone(parsed)
+                else:
+                    self.assertEqual((parsed["quantity"], parsed["name"]), expected)
 
     def test_period_inside_parentheses_does_not_truncate_the_name(self):
         parsed = parse_ingredient_line("Tortillas (6 in. corn)")

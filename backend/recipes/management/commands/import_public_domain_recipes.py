@@ -20,6 +20,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
 from recipes.management.commands.import_usda import positive_int
+from recipes.matching import IngredientIndex
 from recipes.models import Recipe
 from recipes.public_domain_recipes import (
     COLLECTION,
@@ -155,6 +156,7 @@ class Command(BaseCommand):
 
         created = updated = failed = 0
         total_ingredients = 0
+        ingredient_index = IngredientIndex()
         for index, recipe in enumerate(parsed, start=1):
             try:
                 result = save_recipe(
@@ -162,9 +164,13 @@ class Command(BaseCommand):
                     slug=recipe.slug,
                     dry_run=options["dry_run"],
                     metadata=as_metadata(recipe),
+                    index=ingredient_index,
                 )
             except Exception as exc:  # noqa: BLE001 - report the file and keep going
                 failed += 1
+                # The failed recipe's transaction rolled back any ingredient
+                # rows it registered on the shared index; start a fresh one.
+                ingredient_index = IngredientIndex()
                 self.stderr.write(f"{recipe.source_id}: {exc}")
                 continue
             if result.created:
