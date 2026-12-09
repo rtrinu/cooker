@@ -157,3 +157,30 @@ class SpiceRowTests(TestCase):
         food("Peppers, sweet, red, raw")
         food("Spices, pepper, red or cayenne")
         self.assertEqual(top("cayenne pepper"), "Spices, pepper, red or cayenne")
+
+
+class AlternativeFoodTests(TestCase):
+    """An unconfirmed match spans only rows of the same food."""
+
+    def auto_link(self, name, target, others):
+        row = card(name)
+        IngredientLink.objects.create(source=row, target=target, status="auto", score=0.97, candidates=[
+            {"id": f.pk, "name": f.name, "score": 0.97 - 0.02 * i} for i, f in enumerate([target, *others])
+        ])
+        return row
+
+    def test_other_food_is_not_an_alternative(self):
+        avocado = food("Avocados, raw, all commercial varieties", kcal=160)
+        hass = food("Avocado, Hass, peeled, raw", kcal=206)
+        oil = food("Oil, avocado", kcal=884)
+        row = self.auto_link("Fresh avocado", avocado, [hass, oil])
+        low, high = line_range(row, "100 g", "100 g avocado").nutrients["kcal"]
+        self.assertGreater(low, 150)
+        self.assertLess(high, 250)
+
+    def test_row_without_kcal_does_not_pull_low_to_zero(self):
+        squash = food("Squash, winter, butternut, raw", kcal=45)
+        unknown = food("Squash, spaghetti, raw", kcal=None)
+        row = self.auto_link("butternut squash", squash, [unknown])
+        low, _ = line_range(row, "100 g", "100 g squash").nutrients["kcal"]
+        self.assertGreater(low, 40)

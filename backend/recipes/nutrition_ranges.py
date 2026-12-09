@@ -28,6 +28,7 @@ from .estimate_rules import (
 )
 from .models import NUTRIENT_FIELDS, Ingredient, IngredientLink
 from .nutrition import best_nutrition
+from .matching import tokenize
 from .units import parse_quantity, resolve_grams
 
 Span = tuple[float, float]
@@ -103,7 +104,24 @@ def _foods(link):
     foods = [found[i] for i in ids if i in found]
     if link.target and link.target not in foods:
         foods.insert(0, link.target)
-    return foods
+    # Alternatives are other rows of the same food ("Avocados, raw, Florida"
+    # for "Avocado, Hass"), never another food that scored close ("Oil,
+    # avocado", "Spices, celery seed"), and never a row with no calories.
+    anchor = _family(foods[0].name) if foods else None
+    kept = [
+        food for i, food in enumerate(foods)
+        if i == 0 or (_family(food.name) == anchor and _has_kcal(food))
+    ]
+    return kept
+
+
+def _family(name):
+    return tuple(tokenize(str(name).split(",")[0]))
+
+
+def _has_kcal(food):
+    record = best_nutrition(food)
+    return record is not None and record.kcal is not None
 
 
 def _per_gram(foods):
