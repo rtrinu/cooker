@@ -336,6 +336,13 @@
     "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
   },
   {
+    "source": "Ramen Noodles (Medium Egg Noodles work well too)",
+    "target": "Noodles, egg, dry, enriched",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-09T15:50:05.060530+00:00"
+  },
+  {
     "source": "Red Kidney Beans",
     "target": "Beans, kidney, red, mature seeds, raw",
     "status": "reviewed",
@@ -546,6 +553,13 @@
     "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
   },
   {
+    "source": "coconut",
+    "target": "Nuts, coconut meat, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-09T15:50:05.056631+00:00"
+  },
+  {
     "source": "condensed milk",
     "target": "Sweetened condensed milk",
     "status": "reviewed",
@@ -565,6 +579,13 @@
     "status": "reviewed",
     "reviewed_by": "owner",
     "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "fruit",
+    "target": "Strawberries, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-09T15:50:05.066237+00:00"
   },
   {
     "source": "garbanzo beans (chickpeas) OR a cup of dry garbanzo beans",
@@ -635,6 +656,13 @@
     "status": "negligible",
     "reviewed_by": "owner",
     "reviewed_at": "2026-12-05T16:45:41.215640+00:00"
+  },
+  {
+    "source": "liver",
+    "target": "Chicken, liver, all classes, raw",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-09T15:50:05.063409+00:00"
   },
   {
     "source": "macaroni (elbow, penne)",
@@ -740,6 +768,13 @@
     "status": "rejected",
     "reviewed_by": "owner",
     "reviewed_at": "2026-12-05T16:45:04.304248+00:00"
+  },
+  {
+    "source": "sourdough",
+    "target": "Sourdough starter (100% hydration)",
+    "status": "reviewed",
+    "reviewed_by": "owner",
+    "reviewed_at": "2026-12-09T15:50:05.069092+00:00"
   },
   {
     "source": "sunflower oil for frying",
