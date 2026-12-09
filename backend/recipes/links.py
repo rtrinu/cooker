@@ -15,7 +15,7 @@ from pathlib import Path
 
 from django.utils import timezone
 
-from .matching import COOKING_WORDS, STATE_WORDS, card_terms, food_terms
+from .matching import COOKING_WORDS, STATE_WORDS, card_terms, food_terms, significant, tokenize
 from .models import Ingredient, IngredientLink, RecipeIngredient
 from .nutrition import best_nutrition
 from .units import parse_quantity, resolve_grams
@@ -46,6 +46,22 @@ NOT_LEAD_PENALTY = 0.9
 EXTRA_WORD_PENALTY = 0.97
 # A candidate without the card's food word can only be a related food.
 RELATED_BASE = 0.4
+# A bare everyday name means the everyday food. USDA lists many namesakes
+# ("Egg, yolk", "Milk, sheep", "Carob flour", "Water convolvulus") that the
+# scorer cannot tell apart from the plain food, so these few are fixed by
+# hand. Keys are the card's significant tokens; a qualified card ("brown
+# sugar", "egg yolk") has other tokens and still goes through the scorer.
+DEFAULT_FOODS = {
+    ("egg",): "Egg, whole, raw, fresh",
+    ("sugar",): "Sugars, granulated",
+    ("milk",): "Milk, whole, 3.25% milkfat, with added vitamin D",
+    ("olive", "oil"): "Oil, olive, salad or cooking",
+    ("extra", "virgin", "olive", "oil"): "Oil, olive, salad or cooking",
+    ("flour",): "Wheat flour, white, all-purpose, enriched, bleached",
+    ("all", "purpose", "flour"): "Wheat flour, white, all-purpose, enriched, bleached",
+    ("water",): "Beverages, water, tap, drinking",
+    ("lemon",): "Lemons, raw, without peel",
+}
 
 
 def _score(card, candidate, terms=None):
@@ -85,6 +101,11 @@ def _score(card, candidate, terms=None):
     return score
 
 
+def default_food_name(name):
+    """The USDA name a bare everyday card means, or None."""
+    return DEFAULT_FOODS.get(tuple(significant(tokenize(str(name or "")))))
+
+
 def rank_candidates(name, index, limit=5):
     """The best nutrition-bearing foods for ``name``, best first.
 
@@ -97,6 +118,9 @@ def rank_candidates(name, index, limit=5):
     certain = index.match(normalized, threshold=1.1)
     if certain is not None and certain.ingredient.pk in index.nutrition_ids:
         ranked[certain.ingredient.pk] = Candidate(certain.ingredient, 1.0)
+    default = index.by_name.get(default_food_name(normalized))
+    if default is not None and default.pk in index.nutrition_ids:
+        ranked[default.pk] = Candidate(default, 1.0)
     card = card_terms(normalized)
     pool = {}
     for token in {card.food, *card.mods} - {""}:
@@ -110,7 +134,8 @@ def rank_candidates(name, index, limit=5):
             ranked[candidate.pk] = Candidate(candidate, round(score, 4))
     has_measures = index.measure_ids
     best = sorted(ranked.values(), key=lambda c: (
-        -c.score, c.ingredient.pk not in has_measures, len(c.ingredient.name), c.ingredient.name,
+        -c.score, c.ingredient is not default, c.ingredient.pk not in has_measures,
+        len(c.ingredient.name), c.ingredient.name,
     ))
     return best[:limit]
 

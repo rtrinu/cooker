@@ -186,6 +186,21 @@ class AlternativeFoodTests(TestCase):
         self.assertGreater(low, 40)
 
 
+class DefaultFoodLineTests(TestCase):
+    """A bare everyday name means that one food, not its namesakes."""
+
+    def test_default_food_does_not_span_namesakes(self):
+        whole = food("Egg, whole, raw, fresh", kcal=143)
+        yolk = food("Egg, yolk, raw, fresh", kcal=322)
+        row = card("egg")
+        IngredientLink.objects.create(source=row, target=whole, status="auto", score=1.0, candidates=[
+            {"id": whole.pk, "name": whole.name, "score": 1.0},
+            {"id": yolk.pk, "name": yolk.name, "score": 0.97},
+        ])
+        low, high = line_range(row, "100 g", "100 g egg").nutrients["kcal"]
+        self.assertEqual((round(low), round(high)), (129, 157))
+
+
 class DrainedTests(TestCase):
     """A "drained" line of a with-liquid canned row uses the drained row."""
 
@@ -215,3 +230,50 @@ class DataVarianceFloorTests(TestCase):
         line = line_range(lentils, "1 cup", "1 cup lentils")
         self.assertEqual(line.state, "calculated")
         self.assertEqual(tuple(round(v) for v in line.nutrients["kcal"]), (180, 220))
+
+
+class DefaultFoodTests(TestCase):
+    """A bare everyday name means the everyday form, not a namesake."""
+
+    def setUp(self):
+        for name in (
+            "Egg, yolk, raw, fresh",
+            "Egg, whole, raw, fresh",
+            "Sugars, brown",
+            "Sugars, granulated",
+            "Milk, sheep, fluid",
+            "Milk, whole, 3.25% milkfat, with added vitamin D",
+            "Oil, corn, peanut, and olive",
+            "Oil, olive, salad or cooking",
+            "Carob flour",
+            "Wheat flour, white, all-purpose, enriched, bleached",
+            "Water convolvulus,raw",
+            "Beverages, water, tap, drinking",
+            "Lemon peel, raw",
+            "Lemons, raw, without peel",
+        ):
+            food(name)
+
+    def test_bare_names_pick_the_everyday_food(self):
+        cases = {
+            "egg": "Egg, whole, raw, fresh",
+            "Eggs": "Egg, whole, raw, fresh",
+            "Sugar": "Sugars, granulated",
+            "milk": "Milk, whole, 3.25% milkfat, with added vitamin D",
+            "Olive oil": "Oil, olive, salad or cooking",
+            "extra virgin olive oil": "Oil, olive, salad or cooking",
+            "flour": "Wheat flour, white, all-purpose, enriched, bleached",
+            "all-purpose flour": "Wheat flour, white, all-purpose, enriched, bleached",
+            "water": "Beverages, water, tap, drinking",
+            "lemon": "Lemons, raw, without peel",
+        }
+
+        for name, expected in cases.items():
+            with self.subTest(name=name):
+                ranked = rank_candidates(name, IngredientIndex())
+                self.assertEqual(ranked[0].ingredient.name, expected)
+                self.assertEqual(ranked[0].score, 1.0)
+
+    def test_qualified_names_still_use_the_scorer(self):
+        self.assertEqual(top("brown sugar"), "Sugars, brown")
+        self.assertEqual(top("egg yolk"), "Egg, yolk, raw, fresh")

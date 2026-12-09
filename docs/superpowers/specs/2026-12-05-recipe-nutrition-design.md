@@ -172,6 +172,15 @@ range of foods' values, see unreviewed links).
 - `auto` links widen the line's nutrient range by mixing the top candidates'
   per-100 g values (min/max across candidates within a score window), so an
   ambiguous match shows up as a wider range rather than a wrong number.
+- Bare everyday names (2026-12-09, designer's call): "egg", "sugar",
+  "milk", "olive oil", "flour", "water", "lemon" mean the everyday USDA row
+  (`links.DEFAULT_FOODS`: whole egg, granulated sugar, whole milk, olive oil,
+  enriched all-purpose flour, tap water, lemon without peel). The scorer tied
+  them with namesakes and picked yolk, brown sugar, sheep milk, carob flour,
+  water spinach and lemon peel. A default link uses that one row, with no
+  namesake alternatives. A qualified name ("brown sugar") still goes through
+  the scorer. "Ground beef" is left out on purpose: its lean share is
+  genuinely unknown, so its range stays wide.
 
 ### 3. Review queue (Django admin)
 

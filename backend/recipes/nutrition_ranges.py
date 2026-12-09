@@ -29,6 +29,7 @@ from .estimate_rules import (
 )
 from .models import NUTRIENT_FIELDS, Ingredient, IngredientLink
 from .nutrition import best_nutrition
+from .links import default_food_name
 from .matching import tokenize
 from .units import parse_quantity, resolve_grams
 
@@ -102,6 +103,10 @@ def _foods(link):
     # A line that names a USDA food itself means exactly that food; its
     # near-namesakes are suggestions for review, not alternatives.
     if link.target_id is not None and link.target_id == link.source_id:
+        return [link.target]
+    # A bare everyday name ("egg") means the everyday food, not its
+    # namesakes ("Egg, yolk"); see links.DEFAULT_FOODS.
+    if link.target is not None and link.target.name == default_food_name(link.source.name):
         return [link.target]
     rows = sorted(link.candidates or [], key=lambda c: -c["score"])
     if not rows:
