@@ -1,7 +1,8 @@
 """Propose a USDA food for every ingredient recipes use.
 
-Derived foods (``derived_foods.py``) are created first, then reviewed links
-from ``data/reviewed_links.json`` are applied, so a fresh
+Derived foods (``derived_foods.py``) are created first, then amounts the
+owner entered (``data/entered_amounts.json``) and reviewed links from
+``data/reviewed_links.json`` are applied, so a fresh
 database starts from the owner's decisions. Links a person decided on are
 never overwritten; ``auto`` links are re-ranked each run.
 """
@@ -12,6 +13,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from recipes.derived_foods import ensure_derived_foods
+from recipes.entered_amounts import apply_entered_amounts
 from recipes.links import import_reviewed, link_ingredient
 from recipes.matching import IngredientIndex
 from recipes.models import Ingredient
@@ -26,6 +28,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         with transaction.atomic():
             ensure_derived_foods()
+            filled, missing = apply_entered_amounts()
+            for warning in missing:
+                self.stderr.write(f"entered_amounts.json: {warning}")
+            if filled:
+                self.stdout.write(f"filled {filled} entered amounts")
             applied, warnings = import_reviewed()
             for warning in warnings:
                 self.stderr.write(f"reviewed_links.json: {warning}")
