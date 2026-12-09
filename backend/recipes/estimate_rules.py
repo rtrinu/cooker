@@ -185,8 +185,15 @@ def is_cooking_fat(name):
     return all(_FAT.search(part) and not _NOT_FAT.search(part) for part in parts)
 
 
+# Grated peel or zest is a few grams; candied peel is a sweet in its own right.
+_PEEL = re.compile(r"\b(zest|peels?|rinds?)\b")
+
+
 def is_garnish_herb(name):
-    """Whether every part of the name's head is a herb or spice mix."""
+    """Whether every part of the name's head is a herb, spice mix or zest."""
+    head = _head(name)
+    if _PEEL.search(head) and "candied" not in head:
+        return True
     parts = [part for part in re.split(r"\s*(?:,|/|\band\b|\bor\b|&)\s*", _head(name)) if part]
     return bool(parts) and all(_GARNISH_HERB.search(part) for part in parts)
 

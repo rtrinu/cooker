@@ -159,7 +159,8 @@ range of foods' values, see unreviewed links).
 - A blocked line means the recipe shows no figure — no more lower bounds.
 
 - No amount (2026-12-09, owner approved): fresh herbs and spice mixes
-  listed without an amount ("Chives", "Herbes de Provence") count as
+  listed without an amount ("Chives", "Herbes de Provence"), and grated
+  zest or peel (not candied peel), count as
   negligible. Cooking fat listed without an amount ("Olive oil", "butter")
   is assumed to be 1-3 tbsp (14-42 g), shown as the rule "assumed 1-3 tbsp".
   Nut butters stay blocked. Flavourings with no amount (lemon or lime

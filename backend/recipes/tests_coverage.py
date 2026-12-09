@@ -354,3 +354,23 @@ class LowImpactNoAmountTests(TestCase):
         juice = food("Lemon juice, raw", kcal=22, measures=[("tbsp", 15)])
         line = line_range(self.linked("lemon juice", juice), "2 tbsp", "2 tbsp lemon juice")
         self.assertNotIn("assumed", line.rule)
+
+
+class PeelTests(TestCase):
+    """Grated peel or zest with no amount is negligible; candied peel is not."""
+
+    def linked(self, name, target):
+        row = card(name)
+        IngredientLink.objects.create(source=row, target=target, status="reviewed", score=1.0)
+        return row
+
+    def test_zest_and_peel_without_amount_are_negligible(self):
+        peel = food("Lemon peel, raw", kcal=47)
+        for name in ("Zest of 3 oranges", "grated lemon peel", "orange rind", "Zest of 1 clementine"):
+            with self.subTest(name=name):
+                self.assertEqual(line_range(self.linked(name, peel), "", name).state, "negligible")
+
+    def test_candied_peel_without_amount_stays_blocked(self):
+        candied = food("Candied fruit", kcal=322)
+        line = line_range(self.linked("candied orange peel", candied), "", "candied orange peel")
+        self.assertEqual((line.state, line.rule), ("blocked", "no amount"))
