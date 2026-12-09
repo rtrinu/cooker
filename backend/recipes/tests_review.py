@@ -84,6 +84,7 @@ class LaunchCheckTests(TestCase):
             call_command("nutrition_launch_check", stdout=out)
         self.assertIn("coverage 50% < 80%: FAIL", out.getvalue())
         self.assertIn("inside 100% >= 80%: pass", out.getvalue())
+        self.assertIn("median width 20% <= 35%: pass", out.getvalue())
 
     def test_validate_ranges_reports(self):
         self.referenced("Inside", 100)

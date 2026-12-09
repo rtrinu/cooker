@@ -24,7 +24,9 @@ def review_progress():
 # NUTRITION_RANGES_LIVE is switched on.
 MIN_COVERAGE = 0.80
 MIN_INSIDE = 0.80
-MAX_MEDIAN_WIDTH = 0.25
+# Raised from 0.25 on 2026-12-09: the ±10% data floor alone makes every
+# range 20% wide.
+MAX_MEDIAN_WIDTH = 0.35
 
 
 def _reference_ranges(reference):

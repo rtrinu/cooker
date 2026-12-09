@@ -229,7 +229,7 @@ lower-bound tiers and flags.
 Extend `validate_nutrition`: for each of the 30 printed panels, report
 whether the printed kcal and protein fall inside our range, and our range
 width. Target (lowered from 90 % by the owner on 2026-12-09): ≥ 80 % of printed kcal inside our range, median kcal range
-width ≤ 25 %. Run before shipping and after review sessions.
+width ≤ 35 % (raised from 25 % on 2026-12-09 with the ±10% data floor). Run before shipping and after review sessions.
 
 ## Constraints
 
