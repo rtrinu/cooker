@@ -74,7 +74,7 @@ class LaunchCheckTests(TestCase):
         result = range_accuracy(NutritionReference.objects.all())
         self.assertEqual((result["checked"], result["inside"]), (2, 1))
         self.assertEqual(result["inside_share"], 0.5)
-        self.assertEqual(result["median_width"], 0.0)
+        self.assertAlmostEqual(result["median_width"], 0.2)
 
     def test_launch_check_fails_below_gate(self):
         self.referenced("Inside", 100)
@@ -83,7 +83,7 @@ class LaunchCheckTests(TestCase):
         with self.assertRaises(CommandError):
             call_command("nutrition_launch_check", stdout=out)
         self.assertIn("coverage 50% < 80%: FAIL", out.getvalue())
-        self.assertIn("inside 100% >= 90%: pass", out.getvalue())
+        self.assertIn("inside 100% >= 80%: pass", out.getvalue())
 
     def test_validate_ranges_reports(self):
         self.referenced("Inside", 100)

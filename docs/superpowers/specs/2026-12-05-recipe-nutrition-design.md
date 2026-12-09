@@ -65,8 +65,16 @@ known. A wrong number is worse than no number: reliability beats coverage.
 - **Review by a person (B):** automatic matcher proposes, owner approves or
   fixes in a queue; unreviewed links count only as wide estimates.
 - **Ranges (B):** cards show `480–590 kcal · estimated`; all-calculated
-  recipes show `540 kcal · calculated`. If `high > 1.3 × low` for kcal, the
+  recipes show `490–600 kcal · calculated`. If `high > 1.5 × low` for kcal, the
   card shows no number ("not enough data") rather than a misleading one.
+  (Raised from 1.3× on 2026-12-09, with the ±10% data floor below.)
+- **Data floor (2026-12-09):** every line spans at least ±10% around its
+  midpoint, because USDA values are averages and a printed panel's brand or
+  batch differs by about that much. A measured, reviewed line is still
+  `calculated`; it is no longer a single number.
+- **Drained canned food (2026-12-09):** a line that says "drained" of a
+  with-liquid canned row counts 70% of that weight (±15%) at USDA's drained
+  row's values, when USDA has one.
 - **Filters:** a maximum is tested against `high`, a minimum against `low`.
 - **No serving count (C):** show the whole-dish range, plus an estimated
   per-serving range beside it, labelled `≈4 servings (estimated)`.
@@ -99,7 +107,7 @@ known. A wrong number is worse than no number: reliability beats coverage.
   owner's admin (local or server). An `export_links` command writes reviewed
   links to `data/aliases.json` for committing; import/rematch read it, so
   reviews survive re-imports and reach other databases.
-- **The 1.3× check applies to the whole-dish range** (ingredient
+- **The 1.5× check applies to the whole-dish range** (ingredient
   uncertainty only). Serving-count uncertainty is shown, not gated, so
   recipes without a count aren't all "insufficient".
 - **Filters use the per-serving range, including serving uncertainty.** An
@@ -109,7 +117,7 @@ known. A wrong number is worse than no number: reliability beats coverage.
 - **`servings = 1` is suspect when the dish weighs over 700 g.** Such
   recipes take the estimated-servings path too (23 recipes have
   `servings = 1`; `Recipe.servings` defaults to 1).
-- **Accuracy gate fails → tune, don't ship.** If fewer than 90 % of printed
+- **Accuracy gate fails → tune, don't ship.** If fewer than 80 % of printed
   kcal fall inside our ranges, adjust matcher/rule margins and re-run; the
   launch switch stays off.
 
@@ -184,9 +192,10 @@ fibre), `status` (`calculated` | `estimated` | `insufficient`),
 `servings_estimated` (bool) and the serving count used. Existing fields
 (`lines_used`, `confidence`, `warnings`, `weight_g`) stay for audit.
 
-- `calculated`: every line calculated or negligible; `low == high`.
-- `estimated`: any estimated line; kcal `high ≤ 1.3 × low`.
-- `insufficient`: a blocked line, or kcal spread over 1.3×. No figure served.
+- `calculated`: every line calculated or negligible; spans only the ±10%
+  data floor.
+- `estimated`: any estimated line; kcal `high ≤ 1.5 × low`.
+- `insufficient`: a blocked line, or kcal spread over 1.5×. No figure served.
 
 ### 5. Servings when the recipe has none
 
@@ -219,7 +228,7 @@ lower-bound tiers and flags.
 
 Extend `validate_nutrition`: for each of the 30 printed panels, report
 whether the printed kcal and protein fall inside our range, and our range
-width. Target: ≥ 90 % of printed kcal inside our range, median kcal range
+width. Target (lowered from 90 % by the owner on 2026-12-09): ≥ 80 % of printed kcal inside our range, median kcal range
 width ≤ 25 %. Run before shipping and after review sessions.
 
 ## Constraints

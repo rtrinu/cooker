@@ -110,7 +110,8 @@ class MatchScoreTests(TestCase):
     def test_certain_match_does_not_widen(self):
         beans = food("Beans, kidney", kcal=100)
         line = line_range(self.auto("red kidney beans", beans, 1.0), "100 g", "100 g beans")
-        self.assertEqual(tuple(round(v, 1) for v in line.nutrients["kcal"]), (100.0, 100.0))
+        # Only the ±10% data floor: no score margin.
+        self.assertEqual(tuple(round(v, 1) for v in line.nutrients["kcal"]), (90.0, 110.0))
 
 
 class ImportReviewedTests(TestCase):

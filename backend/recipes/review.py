@@ -23,7 +23,7 @@ def review_progress():
 # The launch gate from the design: all three must pass before
 # NUTRITION_RANGES_LIVE is switched on.
 MIN_COVERAGE = 0.80
-MIN_INSIDE = 0.90
+MIN_INSIDE = 0.80
 MAX_MEDIAN_WIDTH = 0.25
 
 

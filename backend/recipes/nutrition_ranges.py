@@ -11,10 +11,11 @@ states, and the recipe's status follows from them:
 * ``blocked`` -- no food or no weight. One blocked line means the recipe
   shows no figure, because a sum without it describes a smaller dish.
 
-A dish whose kcal range is too wide (high over 1.3x low) is ``insufficient``
+A dish whose kcal range is too wide (high over 1.5x low) is ``insufficient``
 too: a range that loose would mislead more than it helps.
 """
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -34,7 +35,14 @@ from .units import parse_quantity, resolve_grams
 Span = tuple[float, float]
 Nutrients = dict[str, Span]
 
-MAX_SPREAD = 1.3
+MAX_SPREAD = 1.5
+# USDA values are averages: a brand or batch differs by about this much, so
+# even a measured, reviewed line spans at least ±10%.
+DATA_FLOOR = 0.10
+# Drained canned beans weigh about 70% of the same cup with its liquid
+# (USDA: a cup of canned black beans with liquid 240 g, drained ~170 g).
+DRAINED_SHARE = 0.70
+DRAINED = re.compile(r"\bdrain", re.I)
 # Candidates within this much of the best score count as "could be this".
 CANDIDATE_WINDOW = 0.15
 # An unconfirmed match scoring below this is too unlike the card to use; above
@@ -162,11 +170,8 @@ def _measured_line(ingredient, quantity_text, context, link):
     per_gram = _per_gram(foods) if foods else None
     if per_gram is None:
         return _blocked(ingredient, quantity_text, "no match")
-    low100, high100 = per_gram
-    if link.status == "auto":
-        margin = (1.0 - min(1.0, link.score or 0.0)) / 2
-        low100 = {field: value * (1 - margin) for field, value in low100.items()}
-        high100 = {field: value * (1 + margin) for field, value in high100.items()}
+    low100, high100 = _score_margin(per_gram, link)
+    drained_row = _drained_row(foods[0]) if DRAINED.search(context) else None
 
     estimated = link.status != "reviewed" or len(foods) > 1
     rules = []
@@ -186,7 +191,14 @@ def _measured_line(ingredient, quantity_text, context, link):
         if conversion is None:
             return _blocked(ingredient, quantity_text, "no weight")
         low = high = conversion.grams
-        if conversion.standard:
+        if drained_row is not None and "drain" not in conversion.detail.lower():
+            # The line drains a with-liquid canned row: count the drained
+            # solids, by USDA's drained row, at a standard drained weight.
+            low100, high100 = _score_margin(_per_gram([drained_row]), link)
+            low, high = low * DRAINED_SHARE * (1 - STANDARD_MARGIN), high * DRAINED_SHARE * (1 + STANDARD_MARGIN)
+            estimated = True
+            rules.append("drained weight")
+        elif conversion.standard:
             low, high = low * (1 - STANDARD_MARGIN), high * (1 + STANDARD_MARGIN)
             estimated = True
             rules.append(f"standard weight ±{STANDARD_MARGIN:.0%}")
@@ -211,7 +223,7 @@ def _measured_line(ingredient, quantity_text, context, link):
         grams = (low, high)
 
     nutrients = {
-        field: (grams[0] * low100[field], grams[1] * high100[field]) for field in NUTRIENT_FIELDS
+        field: _floored(grams[0] * low100[field], grams[1] * high100[field]) for field in NUTRIENT_FIELDS
     }
     # The rule a reader most needs is the one that set the amount; an
     # unconfirmed match is named on its own only when nothing else applies.
@@ -219,6 +231,48 @@ def _measured_line(ingredient, quantity_text, context, link):
     return LineRange(
         name, quantity_text, "estimated" if estimated else "calculated", rule, grams, nutrients
     )
+
+
+def _score_margin(per_gram, link):
+    """Widen an unconfirmed match's per-gram values by its score's shortfall."""
+    low100, high100 = per_gram
+    if link.status != "auto":
+        return low100, high100
+    margin = (1.0 - min(1.0, link.score or 0.0)) / 2
+    return (
+        {field: value * (1 - margin) for field, value in low100.items()},
+        {field: value * (1 + margin) for field, value in high100.items()},
+    )
+
+
+def _floored(low, high):
+    """``(low, high)`` spanning at least ±DATA_FLOOR around its midpoint."""
+    mid = (low + high) / 2
+    return min(low, mid * (1 - DATA_FLOOR)), max(high, mid * (1 + DATA_FLOOR))
+
+
+def _drained_row(food):
+    """USDA's drained row for a with-liquid canned food, or None.
+
+    "Beans, black, mature seeds, canned" finds "Beans, black, canned, ...,
+    drained and rinsed": same first two name segments, canned and drained.
+    """
+    name = food.name.casefold()
+    if "canned" not in name or "drain" in name:
+        return None
+    segments = [part.strip() for part in name.split(",")]
+    if len(segments) < 2:
+        return None
+    rows = (
+        Ingredient.objects.filter(name__istartswith=segments[0], nutrition__isnull=False)
+        .filter(name__icontains="canned").filter(name__icontains="drain").distinct()
+    )
+    matches = [
+        row for row in rows
+        if [part.strip() for part in row.name.casefold().split(",")][:2] == segments[:2]
+        and _has_kcal(row)
+    ]
+    return min(matches, key=lambda row: len(row.name)) if matches else None
 
 
 def _servings(servings, weight, title):

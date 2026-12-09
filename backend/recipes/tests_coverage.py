@@ -134,7 +134,7 @@ class SelfLinkTests(TestCase):
             {"id": powder.pk, "name": powder.name, "score": 0.9},
         ])
         line = line_range(milk, "1 cup", "1 cup milk")
-        self.assertEqual(tuple(round(v) for v in line.nutrients["kcal"]), (149, 149))
+        self.assertEqual(tuple(round(v) for v in line.nutrients["kcal"]), (134, 164))
 
 
 class StateWordTests(TestCase):
@@ -184,3 +184,34 @@ class AlternativeFoodTests(TestCase):
         row = self.auto_link("butternut squash", squash, [unknown])
         low, _ = line_range(row, "100 g", "100 g squash").nutrients["kcal"]
         self.assertGreater(low, 40)
+
+
+class DrainedTests(TestCase):
+    """A "drained" line of a with-liquid canned row uses the drained row."""
+
+    def setUp(self):
+        self.canned = food("Beans, black, mature seeds, canned, low sodium", kcal=91, measures=[("cup", 240)])
+        food("Beans, black, canned, sodium added, drained and rinsed", kcal=115)
+        self.beans = card("canned black beans")
+        IngredientLink.objects.create(source=self.beans, target=self.canned, status="reviewed", score=1.0)
+
+    def test_drained_line_uses_drained_weight_and_row(self):
+        line = line_range(self.beans, "1 cup", "Canned low-sodium black beans, drained, rinsed")
+        self.assertEqual((line.state, line.rule), ("estimated", "drained weight"))
+        self.assertEqual(tuple(round(g) for g in line.grams), (143, 193))
+        self.assertEqual(tuple(round(v) for v in line.nutrients["kcal"]), (164, 222))
+
+    def test_undrained_line_is_unchanged(self):
+        line = line_range(self.beans, "1 cup", "1 cup canned black beans")
+        self.assertEqual(tuple(round(g) for g in line.grams), (240, 240))
+
+
+class DataVarianceFloorTests(TestCase):
+    """Even a measured, reviewed line spans at least ±10%: USDA averages vary."""
+
+    def test_exact_line_gets_ten_percent_floor(self):
+        lentils = food("Lentils, raw", kcal=100, measures=[("cup", 200)])
+        IngredientLink.objects.create(source=lentils, target=lentils, status="reviewed", score=1.0)
+        line = line_range(lentils, "1 cup", "1 cup lentils")
+        self.assertEqual(line.state, "calculated")
+        self.assertEqual(tuple(round(v) for v in line.nutrients["kcal"]), (180, 220))

@@ -52,10 +52,10 @@ class RangeEngineTests(TestCase):
     def kcal(self, line):
         return tuple(round(v, 1) for v in line.nutrients["kcal"])
 
-    def test_measured_reviewed_line_is_exact(self):
+    def test_measured_reviewed_line_spans_only_the_data_floor(self):
         line = line_range(self.card_lentils, "1 cup", "1 cup lentils")
         self.assertEqual(line.state, "calculated")
-        self.assertEqual(self.kcal(line), (200.0, 200.0))
+        self.assertEqual(self.kcal(line), (180.0, 220.0))
 
     def test_standard_weight_widens_15_percent(self):
         sugar = linked("sugar", food("Sugars, granulated", kcal=100))
@@ -102,7 +102,7 @@ class RangeEngineTests(TestCase):
         a = food("Nuts, a", kcal=100)
         wide = linked("nuts", a, status="auto", candidates=[
             {"id": a.pk, "name": a.name, "score": 0.9},
-            {"id": food("Nuts, b", kcal=140).pk, "name": "Nuts, b", "score": 0.85},
+            {"id": food("Nuts, b", kcal=160).pk, "name": "Nuts, b", "score": 0.85},
         ])
         narrow = linked("seeds", a, status="auto", candidates=[
             {"id": a.pk, "name": a.name, "score": 0.9},
@@ -117,7 +117,7 @@ class RangeEngineTests(TestCase):
         self.assertTrue(result.servings_estimated)
         self.assertAlmostEqual(result.servings[0], 1500 / 450)
         self.assertAlmostEqual(result.servings[1], 5.0)
-        self.assertAlmostEqual(result.serving["kcal"][1], 1500 / (1500 / 450))
+        self.assertAlmostEqual(result.serving["kcal"][1], 1650 / (1500 / 450))
 
     def test_single_serving_suspect_when_heavy(self):
         beef = linked("beef", food("Beef, stew meat", kcal=100))
@@ -140,7 +140,7 @@ class RangeStoreTests(TestCase):
         dish = make_recipe(servings=2, lines=[(self.lentils, "1 cup", "1 cup lentils")])
         store_ranges(dish)
         n = NutritionRange.objects.get(recipe=dish)
-        self.assertEqual((n.kcal_low, n.kcal_high, n.status), (100, 100, "calculated"))
+        self.assertEqual((n.kcal_low, n.kcal_high, n.status), (90, 110, "calculated"))
         self.assertEqual(dish.ingredients.get().range_state, "calculated")
 
     def test_store_ranges_insufficient_clears_columns(self):
@@ -160,4 +160,4 @@ class RangeStoreTests(TestCase):
         dish = make_recipe(lines=[(self.lentils, "1 cup", "1 cup lentils")])
         store_ranges(dish)
         self.assertFalse(Nutrition.objects.filter(recipe=dish).exists())
-        self.assertEqual(NutritionRange.objects.get(recipe=dish).ranges["dish"]["kcal"], [200, 200])
+        self.assertEqual(NutritionRange.objects.get(recipe=dish).ranges["dish"]["kcal"], [180, 220])
