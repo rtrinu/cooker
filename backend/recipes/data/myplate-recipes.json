@@ -1,0 +1,1709 @@
+{
+ "source": "usda-myplate",
+ "source_title": "USDA MyPlate Kitchen",
+ "source_url": "https://www.myplate.gov/myplate-kitchen/recipes",
+ "license": "Public domain (U.S. Government work)",
+ "attribution": "USDA MyPlate Kitchen (federal-authored recipes). U.S. Government work, public domain.",
+ "collection": "usda-myplate",
+ "category": "modern",
+ "ingredient_lines": "plain",
+ "recipes": [
+  {
+   "source_id": "baked-chicken-nuggets",
+   "source_url": "https://www.myplate.gov/recipes/baked-chicken-nuggets",
+   "name": "Baked Chicken Nuggets",
+   "description": "",
+   "servings": 4,
+   "serving_size": "about 3 ounces",
+   "prep_mins": 15,
+   "cook_mins": 14,
+   "ingredients": [
+    "1 1/2 pounds chicken thighs, boneless, skinless",
+    "1 cup ready-to-eat cereal, corn flakes",
+    "1 teaspoon paprika",
+    "1/2 teaspoon italian seasoning",
+    "1/4 teaspoon garlic powder",
+    "1/4 teaspoon onion powder"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Remove skin and bone; cut thighs into bite-sized pieces.",
+    "Place cornflakes in plastic bag and crush by using a rolling pin.",
+    "Add remaining ingredients to crushed cornflakes. Close bag tightly and shake until blended.",
+    "Add a few chicken pieces at a time to crumb mixture. Shake to coat evenly."
+   ],
+   "nutrients": {
+    "kcal": 234.23,
+    "protein_g": 28.81,
+    "carbs_g": 6.53,
+    "fat_g": 9.48,
+    "fiber_g": 0.5
+   }
+  },
+  {
+   "source_id": "baked-fish",
+   "source_url": "https://www.myplate.gov/recipes/baked-fish",
+   "name": "Baked Fish",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 serving",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "nonstick cooking spray",
+    "1 pound fish fillets",
+    "1 onion, sliced",
+    "1/4 teaspoon salt",
+    "1/4 teaspoon black pepper",
+    "2 teaspoons vegetable oil",
+    "1/4 teaspoon lemon pepper seasoning"
+   ],
+   "directions": [
+    "Preheat oven to 350 °F.",
+    "Place about a 12-inch piece of foil on the counter. Coat the foil with nonstick cooking spray.",
+    "Place the fillets in the middle of the foil. If the fillets have skin, place the skin side down.",
+    "Spread the onions, salt, pepper, and oil on top of the fillets. If using lemon pepper seasoning, add that too.",
+    "Fold the foil over the fish to wrap it. Place foil pouch on a baking sheet, and place it in the oven.",
+    "Bake the fish for 15 to 20 minutes until the fish is flaky when tested with a fork.",
+    "Divide into four portions and serve."
+   ],
+   "nutrients": {
+    "kcal": 138.39,
+    "protein_g": 21.18,
+    "carbs_g": 3.58,
+    "fat_g": 4.54,
+    "fiber_g": 0.67
+   }
+  },
+  {
+   "source_id": "baked-pork-chops",
+   "source_url": "https://www.myplate.gov/recipes/baked-pork-chops",
+   "name": "Baked Pork Chops",
+   "description": "",
+   "servings": 6,
+   "serving_size": [
+    "1 pork chop",
+    "1/6 of recipe (196g)"
+   ],
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "6 pork chops, lean center-cut, 1/2-inch thick",
+    "1 medium onion, thinly sliced",
+    "1/2 cup medium green pepper, chopped",
+    "1/2 cup medium red pepper, chopped",
+    "1/8 teaspoon black pepper",
+    "1/4 teaspoon salt"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Trim fat from pork chops. Place chops in a 13x9 inch baking pan.",
+    "Spread onion and peppers on top of chops. Sprinkle with pepper and salt. Refrigerate for 1 hour.",
+    "Preheat oven to 375 °F.",
+    "Cover pan and cook 30 minutes.",
+    "Uncover, turn chops and re-cover with onions and peppers, and continue cooking for an additional 15 minutes or until internal temperature reaches 145 °F.",
+    "Garnish with fresh parsley."
+   ],
+   "nutrients": {
+    "kcal": 268.15,
+    "protein_g": 41.66,
+    "carbs_g": 3.95,
+    "fat_g": 8.81,
+    "fiber_g": 0.72
+   }
+  },
+  {
+   "source_id": "baked-rice-spinach",
+   "source_url": "https://www.myplate.gov/recipes/baked-rice-spinach",
+   "name": "Baked Rice with Spinach",
+   "description": "",
+   "servings": 8,
+   "serving_size": "3/4 Cup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "sprays of nonstick vegetable spray",
+    "1 package (10 ounce) frozen spinach, thawed",
+    "1 cup brown rice, cooked",
+    "2 tablespoons olive oil",
+    "1 cup egg-white substitute, liquid",
+    "3/4 cup mozzarella cheese, shredded fat-free",
+    "1 cup fat-free milk",
+    "1/2 medium onion, chopped",
+    "1/2 teaspoon Worcestershire sauce",
+    "1/4 teaspoon dried marjoram",
+    "1/4 teaspoon dried thyme",
+    "1/4 teaspoon dried rosemary"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Preheat oven to 350 °F.",
+    "Spray a 2-quart baking dish with vegetable oil spray.",
+    "Place thawed spinach in a colander and press to remove excess water.",
+    "Place the spinach in a large mixing bowl and add remaining ingredients. Mix until combined.",
+    "Transfer the mixture to the baking dish and place in the preheated oven. Bake for 30 minutes.",
+    "Cut the casserole into eight squares and serve."
+   ],
+   "nutrients": {
+    "kcal": 118.97,
+    "protein_g": 9.88,
+    "carbs_g": 11.52,
+    "fat_g": 4.09,
+    "fiber_g": 2.1
+   }
+  },
+  {
+   "source_id": "banana-cocoa-yogurt-pops",
+   "source_url": "https://www.myplate.gov/recipes/banana-cocoa-yogurt-pops",
+   "name": "Banana Cocoa Yogurt Pops",
+   "description": "",
+   "servings": 4,
+   "serving_size": "2 yogurt mini cups",
+   "prep_mins": 15,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup vanilla yogurt",
+    "1 medium banana",
+    "2 teaspoons cocoa powder"
+   ],
+   "directions": [
+    "Mash banana with a fork.",
+    "Add yogurt to banana and mix well.",
+    "Stir in cocoa powder.",
+    "Divide into 8 mini muffin cups or 4 small paper cups.",
+    "Place in cut paper straws or popsicle sticks.",
+    "Freeze and enjoy!"
+   ],
+   "nutrients": {
+    "kcal": 77.17,
+    "protein_g": 3.51,
+    "carbs_g": 13.65,
+    "fat_g": 1.13,
+    "fiber_g": 0.84
+   }
+  },
+  {
+   "source_id": "blue-corn-pan-bread",
+   "source_url": "https://www.myplate.gov/recipes/blue-corn-pan-bread",
+   "name": "Blue Corn Pan Bread",
+   "description": "",
+   "servings": 12,
+   "serving_size": "1 piece approx. 2x2.5\"",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "3 cups water",
+    "2 cups blue cornmeal",
+    "1 cup cornmeal",
+    "3/4 cup raisins",
+    "1/2 cup sprouted wheat",
+    "1/3 cup brown sugar"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Preheat oven to 300 °F. Line 8x8 inch cake pan with foil.",
+    "Bring water to boil in a large pot. Add each ingredient, one at a time.",
+    "Stir well until mixture is smooth and pour into foil-lined cake pan. Cover with a piece of aluminum foil.",
+    "Bake for 2 hours. Bread is done when toothpick inserted in center comes out clean."
+   ],
+   "nutrients": {
+    "kcal": 230.62,
+    "protein_g": 5.5,
+    "carbs_g": 49.53,
+    "fat_g": 2.03,
+    "fiber_g": 4.68
+   }
+  },
+  {
+   "source_id": "bronco-beans",
+   "source_url": "https://www.myplate.gov/recipes/bronco-beans",
+   "name": "Bronco Beans",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1 serving",
+   "prep_mins": 20,
+   "cook_mins": 105,
+   "ingredients": [
+    "1 tablespoon vegetable oil",
+    "2 yellow onions",
+    "1 bell pepper",
+    "2 jalapeno peppers",
+    "4 cloves garlic",
+    "1 tablespoon dried oregano",
+    "1 tablespoon dried thyme",
+    "1 teaspoon chili powder",
+    "4 cans (15.5 ounce) assorted low-sodium beans, including black, kidney, white, and chickpeas",
+    "2 cans (14.5 ounce) low-sodium diced tomatoes",
+    "1 1/2 cups water"
+   ],
+   "directions": [
+    "Put the pot over medium heat and when it is hot, add the oil.",
+    "Add the onions, garlic, bell pepper, jalapenos, oregano, thyme and chili powder and cook until tender, about 15 minutes.",
+    "Add the drained beans, tomatoes and 1 1/2 cups water and raise the heat to high and bring to a boil. Lower the heat to low and let cook, partially covered, for 1 1/2 hours. If the mixture gets too thick, add the remaining 1/2 cup water.",
+    "Serve immediately or transfer to a container once cooled. Cover and refrigerate up to 2 days.",
+    "Garnish with cilantro and/or low-fat plain yogurt."
+   ],
+   "nutrients": {
+    "kcal": 236.66,
+    "protein_g": 13.13,
+    "carbs_g": 42.27,
+    "fat_g": 3.0,
+    "fiber_g": 15.13
+   }
+  },
+  {
+   "source_id": "catfish-stew-and-rice",
+   "source_url": "https://www.myplate.gov/recipes/catfish-stew-and-rice",
+   "name": "Catfish Stew and Rice",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 cup stew with 1/2 cup rice",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "2 medium potatoes",
+    "1 can low-sodium diced tomatoes",
+    "1 cup chopped onion",
+    "2 cups water",
+    "2 garlic cloves",
+    "1/2 head of cabbage",
+    "1 pound catfish fillets",
+    "1 1/2 tablespoons Chili and Spice Seasoning",
+    "green onion",
+    "2 cups cooked brown rice"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Cut potatoes into quarters.",
+    "In large pot, combine potatoes, tomatoes and their juice, onion, water, and garlic. Bring to boil and reduce heat. Cook covered over medium-low heat for 10 minutes.",
+    "Add cabbage and return to boil. Reduce heat. Cook covered for 5 minutes, stirring occasionally.",
+    "Meanwhile, cut fillets into 2-inch lengths. Coat with Chili and Spice Seasoning .",
+    "Add fish to vegetables. Reduce heat and simmer covered for 5 minutes or until fish flakes easily with fork.",
+    "Serve in soup dishes. Garnish with sliced green onion, if desired. Serve with scoop of hot cooked brown rice."
+   ],
+   "nutrients": {
+    "kcal": 384.03,
+    "protein_g": 22.54,
+    "carbs_g": 58.81,
+    "fat_g": 7.35,
+    "fiber_g": 9.77
+   }
+  },
+  {
+   "source_id": "cheese-roni-bake",
+   "source_url": "https://www.myplate.gov/recipes/cheese-roni-bake",
+   "name": "Cheese-A-Roni Bake",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1/4 of recipe",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1 jar (24 ounces) spaghetti sauce, meatless, low-sodium",
+    "1/3 cup water",
+    "6 ounces cottage cheese, fat-free",
+    "1 egg, slightly beaten",
+    "1/2 teaspoon oregano",
+    "1 cup macaroni",
+    "4 ounces mozzarella cheese, part skim, shredded"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "In a bowl combine sauce and water.",
+    "In another bowl combine cottage cheese, egg and oregano.",
+    "Grease 1 quart casserole.",
+    "Spoon in 1/3 sauce.",
+    "Layer with 1/2 cup macaroni, 1/2 cottage cheese mixture, 1/2 mozzarella cheese and 1/3 of the spaghetti sauce.",
+    "Repeat layers one more time.",
+    "Cover with aluminum foil.",
+    "Bake in a 350 °F oven for 45 minutes.",
+    "Uncover and bake 15 minutes longer."
+   ],
+   "nutrients": {
+    "kcal": 275.48,
+    "protein_g": 18.44,
+    "carbs_g": 33.27,
+    "fat_g": 8.27,
+    "fiber_g": 3.81
+   }
+  },
+  {
+   "source_id": "chicken-casserole",
+   "source_url": "https://www.myplate.gov/recipes/chicken-casserole",
+   "name": "Chicken Casserole",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1 1/2 cups",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1 pound rotini or macaroni",
+    "1 can chicken",
+    "1 can low-sodium tomato sauce",
+    "1/2 can peas, drained",
+    "3 slices pasteurized processed American cheese"
+   ],
+   "directions": [
+    "Preheat oven to 350 °F.",
+    "Cook rotini or macaroni according to package directions. Drain well.",
+    "In a large oven-safe dish, mix the chicken, tomato sauce, peas, and macaroni.",
+    "Add the 3 slices of cheese on top of the casserole.",
+    "Bake for 30 to 40 minutes.",
+    "Serve hot."
+   ],
+   "nutrients": {
+    "kcal": 389.08,
+    "protein_g": 23.08,
+    "carbs_g": 56.37,
+    "fat_g": 7.41,
+    "fiber_g": 4.78
+   }
+  },
+  {
+   "source_id": "crispy-oven-fried-chicken",
+   "source_url": "https://www.myplate.gov/recipes/crispy-oven-fried-chicken",
+   "name": "Crispy Oven-Fried Chicken",
+   "description": "",
+   "servings": 6,
+   "serving_size": [
+    "1/2 breast or 2 small drumsticks",
+    "1/6 of recipe"
+   ],
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1/2 cup non-fat (skim)",
+    "1 teaspoon poultry seasoning",
+    "1 cup corn flakes, crumbled",
+    "1 1/2 tablespoons onion powder",
+    "1 1/2 tablespoons garlic powder",
+    "2 teaspoons black pepper",
+    "2 teaspoons crushed pepper flakes",
+    "1 teaspoon ground ginger",
+    "4 chicken breasts, skinless",
+    "4 chicken drumsticks, skinless",
+    "1/4 teaspoon paprika",
+    "1 teaspoon vegetable oil"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Preheat oven to 350 °F.",
+    "Add 1/2 teaspoon of poultry seasoning to milk.",
+    "Combine remaining 1/2 teaspoon of poultry seasoning and all other spices (except paprika) with cornflake crumbs and place in a plastic bag.",
+    "Dip chicken into milk, shake to remove excess, then quickly shake in bag with seasoning and crumbs.",
+    "Refrigerate for 1 hour.",
+    "Remove from refrigerator and sprinkle lightly with paprika for color.",
+    "Evenly space chicken on greased baking pan. Cover with aluminum foil and bake for 40 minutes.",
+    "Remove foil and continue baking for an additional 30 to 40 minutes or until the meat can be easily pulled away form the bone with a fork. The drumsticks may require less baking time than the breasts. Crumbs will form a crispy \"skin.\" (Do not turn chicken during baking.)"
+   ],
+   "nutrients": {
+    "kcal": 201.95,
+    "protein_g": 28.32,
+    "carbs_g": 9.36,
+    "fat_g": 5.04,
+    "fiber_g": 1.29
+   }
+  },
+  {
+   "source_id": "eves-tasty-turkey-tetrazzini",
+   "source_url": "https://www.myplate.gov/recipes/eves-tasty-turkey-tetrazzini",
+   "name": "Eve’s Tasty Turkey Tetrazzini",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1 Portion of Eve's Tasty Turkey Tetrazzini",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "8 ounces whole-wheat fettuccine, spaghetti, macaroni, or other noodles",
+    "4 tablespoons butter",
+    "2 cups mushrooms, sliced",
+    "1 teaspoon dried thyme",
+    "1/2 cup all-purpose flour",
+    "2 cups reduced-sodium chicken broth",
+    "1 1/2 cups skim milk",
+    "4 cups chopped cooked turkey",
+    "1/2 cup slivered almonds, toasted",
+    "1 cup peas",
+    "2 tablespoons grated Parmesan cheese"
+   ],
+   "directions": [
+    "Preheat oven to 400 °F. Lightly grease a 9x9 inch baking dish.",
+    "Cook pasta in a large pot of boiling water until tender. (Check cooking time for pasta; remove pasta approximately 2 minutes early.)",
+    "While pasta is cooking, melt butter in a saucepan over medium heat. Add the mushrooms and thyme. Stir and cook until mushrooms are softened, about 5 minutes.",
+    "Stir in flour until well blended. (Note: Start with 1/3 cup flour and add more, if needed.)",
+    "While whisking, slowly add chicken broth and milk. Bring to a boil, reduce heat, and simmer until sauce is thickened and smooth, about 5 minutes.",
+    "Add turkey, toasted almonds, frozen peas, and cooked pasta. Gently mix together. Pour into the baking dish and sprinkle with Parmesan cheese.",
+    "Bake until the sauce is bubbling and the cheese is golden brown, 25 to 35 minutes. Let cool 15 minutes before serving."
+   ],
+   "nutrients": {
+    "kcal": 379.47,
+    "protein_g": 31.95,
+    "carbs_g": 38.61,
+    "fat_g": 11.98,
+    "fiber_g": 5.57
+   }
+  },
+  {
+   "source_id": "frozen-pear-pops",
+   "source_url": "https://www.myplate.gov/recipes/frozen-pear-pops",
+   "name": "Frozen Pear Pops",
+   "description": "",
+   "servings": 4,
+   "serving_size": "2 yogurt pop cubes",
+   "prep_mins": 15,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup canned pears, drained",
+    "1 cup low fat yogurt",
+    "6 ounces frozen orange juice concentrate, thawed"
+   ],
+   "directions": [],
+   "nutrients": {
+    "kcal": 146.07,
+    "protein_g": 4.65,
+    "carbs_g": 30.55,
+    "fat_g": 1.13,
+    "fiber_g": 1.46
+   }
+  },
+  {
+   "source_id": "fruit-kabob",
+   "source_url": "https://www.myplate.gov/recipes/fruit-kabob",
+   "name": "Fruit Kabob",
+   "description": "",
+   "servings": 8,
+   "serving_size": "2 kabobs",
+   "prep_mins": 15,
+   "cook_mins": null,
+   "ingredients": [
+    "1 1/2 cups banana",
+    "1 1/2 cups watermelon cubes",
+    "1 cup clementine sections"
+   ],
+   "directions": [
+    "Thread the fruit onto the skewers, alternating and arranging the pieces however you like.",
+    "Serve right away."
+   ],
+   "nutrients": {
+    "kcal": 47.25,
+    "protein_g": 0.59,
+    "carbs_g": 11.23,
+    "fat_g": 0.15,
+    "fiber_g": 1.09
+   }
+  },
+  {
+   "source_id": "greek-pork-chops",
+   "source_url": "https://www.myplate.gov/recipes/greek-pork-chops",
+   "name": "Greek Pork Chops",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 cutlet",
+   "prep_mins": 240,
+   "cook_mins": 30,
+   "ingredients": [
+    "1 pound pork cutlets",
+    "1 tablespoon vegetable oil",
+    "1 tablespoon red wine vinegar",
+    "1 tablespoon dried oregano",
+    "2 cloves garlic, peeled and minced",
+    "1/2 teaspoon salt",
+    "1/4 teaspoon black pepper"
+   ],
+   "directions": [
+    "Put the pork, oil, vinegar, oregano, and garlic in the glass or ceramic bowl, or in a sealed plastic bag and mix well. Cover bowl and refrigerate at least 4 hours or overnight.",
+    "Sprinkle the pork with the salt and pepper.",
+    "Place a large skillet on the stove over high heat. When hot, add the pork to the dry skillet, waiting about 30 seconds between each addition.",
+    "Cook about 7 minutes on each side until crispy. Serve right away."
+   ],
+   "nutrients": {
+    "kcal": 192.48,
+    "protein_g": 25.47,
+    "carbs_g": 1.48,
+    "fat_g": 8.92,
+    "fiber_g": 0.65
+   }
+  },
+  {
+   "source_id": "greek-salad-chicken",
+   "source_url": "https://www.myplate.gov/recipes/greek-salad-chicken",
+   "name": "Greek Salad with Chicken",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 serving",
+   "prep_mins": 30,
+   "cook_mins": null,
+   "ingredients": [
+    "1/2 cup Greek yogurt, fat-free",
+    "2 teaspoons lemon juice",
+    "2 teaspoons olive oil",
+    "1 clove garlic",
+    "1 teaspoon oregano",
+    "1/4 teaspoon salt",
+    "1/4 teaspoon pepper",
+    "1 head romaine lettuce",
+    "1/2 cup cherry tomatoes, cut in half",
+    "1 cucumber, diced",
+    "1/4 cup red onion, sliced",
+    "1/4 cup black olives, cut in half",
+    "1 cup cooked chicken breast, cubed",
+    "1/4 cup feta cheese, crumbled"
+   ],
+   "directions": [
+    "To make the dressing, add Greek yogurt, lemon juice, olive oil, garlic, oregano, salt, and pepper to a small bowl. Mix well to combine.",
+    "Cover dressing and refrigerate for at least 1 hour.",
+    "Wash lettuce and tear into bite-sized pieces. Place in large salad bowl and add tomatoes, cucumbers, red onion, olives, and chicken.",
+    "Sprinkle with feta cheese.",
+    "Top with yogurt dressing and enjoy."
+   ],
+   "nutrients": {
+    "kcal": 161.44,
+    "protein_g": 16.82,
+    "carbs_g": 9.01,
+    "fat_g": 6.88,
+    "fiber_g": 2.31
+   }
+  },
+  {
+   "source_id": "jeans-banana-pudding-parfait",
+   "source_url": "https://www.myplate.gov/recipes/jeans-banana-pudding-parfait",
+   "name": "Jean’s Banana Pudding Parfait",
+   "description": "",
+   "servings": 10,
+   "serving_size": "1 glass of Jean's Banana Pudding Parfait",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "8 ginger snap cookies, crushed",
+    "7 medium bananas, sliced thin",
+    "1 cup nonfat milk",
+    "1 1-oz box instant sugar-free, fat-free vanilla pudding",
+    "1 1/4 cups vanilla yogurt",
+    "1 teaspoon vanilla extract",
+    "1 cup whipped topping, thawed",
+    "1/4 teaspoon cinnamon for garnish"
+   ],
+   "directions": [
+    "In a large bowl, whisk together the milk and pudding mix; blend well (about 2 minutes).",
+    "Add yogurt and vanilla extract; blend until smooth.",
+    "Stir the thawed whipped topping into the mixture.",
+    "Line the bottom of the parfait cups with a teaspoon of crumbled ginger snaps.",
+    "Layer 6 banana slices on top of the cookies; then 2 tablespoons of the yogurt mixture on top. Repeat with another layer of the ginger snaps, bananas, and yogurt mixture.",
+    "Top with cinnamon or crushed cookie for garnish.",
+    "Cover and chill in refrigerator."
+   ],
+   "nutrients": {
+    "kcal": 210.86,
+    "protein_g": 4.2,
+    "carbs_g": 40.81,
+    "fat_g": 3.31,
+    "fiber_g": 1.91
+   }
+  },
+  {
+   "source_id": "mashed-taters",
+   "source_url": "https://www.myplate.gov/recipes/mashed-taters",
+   "name": "Mashed Taters",
+   "description": "",
+   "servings": 5,
+   "serving_size": "1 cup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "4 1/2 cups water",
+    "4 1/2 teaspoons light buttery spread",
+    "4 1/2 cups dehydrated potatoes",
+    "1/4 cup low-fat milk",
+    "1/2 tablespoon garlic powder"
+   ],
+   "directions": [
+    "Over medium to high heat, combine water and light buttery spread in a medium-sized pot, and bring it to a boil.",
+    "Turn off heat; add potatoes and mix well.",
+    "Add milk to potatoes and mix well. If using garlic powder, add that too."
+   ],
+   "nutrients": {
+    "kcal": 210.94,
+    "protein_g": 4.93,
+    "carbs_g": 44.52,
+    "fat_g": 1.93,
+    "fiber_g": 3.56
+   }
+  },
+  {
+   "source_id": "oven-fried-yucca",
+   "source_url": "https://www.myplate.gov/recipes/oven-fried-yucca",
+   "name": "Oven-Fried Yucca",
+   "description": "",
+   "servings": 6,
+   "serving_size": "1 piece (2 1/2 inches long)",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1 pound yucca (cassava) peeled and cut into 3-inch sections",
+    "1 cooking spray, as needed"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "In a large pot, combine the yucca with enough cold water to cover it by 1 inch. Bring the water to a boil and slowly simmer the yucca for 20 to 30 minutes, or until it is tender.",
+    "Preheat oven to 350 degrees F.",
+    "Transfer the yucca with a slotted spoon to a cutting board. Let it cool and cut it lengthwise into 3/4-inch wide wedges, discarding the thin woody core.",
+    "Spray cookie sheet with the nonstick cooking oil spray. Spread yucca wedges on cookie sheet and spray wedges with cooking oil spray. Cover with foil paper and bake for 8 minutes. Uncover and return to oven to bake for an additional 7 minutes."
+   ],
+   "nutrients": {
+    "kcal": 121.36,
+    "protein_g": 1.03,
+    "carbs_g": 28.78,
+    "fat_g": 0.25,
+    "fiber_g": 1.36
+   }
+  },
+  {
+   "source_id": "pan-roasted-tilapia-tomatillo-salsa",
+   "source_url": "https://www.myplate.gov/recipes/pan-roasted-tilapia-tomatillo-salsa",
+   "name": "Pan Roasted Tilapia with Tomatillo Salsa",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 serving",
+   "prep_mins": null,
+   "cook_mins": 40,
+   "ingredients": [
+    "1 pound tomatillos",
+    "1/2 cup yellow onion, finely chopped",
+    "2 serrano or other chiles, finely chopped",
+    "3 cloves garlic, minced",
+    "3 teaspoons vegetable oil",
+    "1/4 teaspoon Kosher salt",
+    "1 tablespoon lime juice",
+    "1/4 cup fresh cilantro, chopped",
+    "4 - 4oz tilapia fillets"
+   ],
+   "directions": [
+    "Preheat the oven to 450 °F.",
+    "To prepare the tomatillos, peel back the husk from the smooth green tomatillo skin. Rinse the tomatillos with warm water and cut into quarters.",
+    "Place the husked tomatillos, onion, chilies, garlic, and 1 teaspoon oil in the baking pan, stir well and transfer to the oven. Roast about 20 minutes until the tomatillos are soft and dark green. Set aside to cool.",
+    "Transfer the mixture to the blender; add the salt, lime juice, and cilantro. Purée."
+   ],
+   "nutrients": {
+    "kcal": 186.71,
+    "protein_g": 22.83,
+    "carbs_g": 10.07,
+    "fat_g": 6.88,
+    "fiber_g": 2.77
+   }
+  },
+  {
+   "source_id": "pasta-bolognese",
+   "source_url": "https://www.myplate.gov/recipes/pasta-bolognese",
+   "name": "Pasta Bolognese",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 serving",
+   "prep_mins": null,
+   "cook_mins": 105,
+   "ingredients": [
+    "1 tablespoon vegetable oil",
+    "1 carrot, diced into 1/4-inch pieces",
+    "1 celery stalk, diced into 1/4-inch pieces",
+    "1 yellow onion, chopped into 1/4 inch pieces",
+    "3/4 pound lean ground beef",
+    "1 cup water",
+    "2 14.5-ounce cans no salt added crushed or diced tomatoes",
+    "1/4 cup tomato paste",
+    "1 cup 2% milk",
+    "8 ounces whole wheat pasta",
+    "1/4 cup grated Parmesan cheese"
+   ],
+   "directions": [
+    "Put skillet on the stove over medium heat and when it is hot, add oil.",
+    "Add carrot, celery, and onion and cook about 10 minutes, stirring occasionally, until the vegetables begin to brown.",
+    "Raise the heat to high. Pinch off tablespoon-sized pieces of the beef and add a few at a time, stirring well between additions. Cook, breaking the meat apart until it is no longer raw, starts to give off liquid, and no longer clumps together, about 10 minutes.",
+    "Add the water, tomatoes, and tomato paste, stirring well. Cook about 10 minutes until the sauce begins to thicken.",
+    "Slowly stir in the milk, a little bit at a time. Turn the heat down to low and cook 45 minutes until all the liquid has been absorbed."
+   ],
+   "nutrients": {
+    "kcal": 508.88,
+    "protein_g": 30.85,
+    "carbs_g": 66.88,
+    "fat_g": 15.78,
+    "fiber_g": 12.04
+   }
+  },
+  {
+   "source_id": "peach-apple-crisp",
+   "source_url": "https://www.myplate.gov/recipes/peach-apple-crisp",
+   "name": "Peach Apple Crisp",
+   "description": "",
+   "servings": 8,
+   "serving_size": [
+    "1/2 cup",
+    "1/8 of recipe"
+   ],
+   "prep_mins": 20,
+   "cook_mins": 20,
+   "ingredients": [
+    "1 1/3 cans (20 ounces total) peaches, in light syrup, drained and sliced",
+    "2 medium tart apples, peeled and sliced",
+    "1/2 teaspoon vanilla extract",
+    "1/4 teaspoon ground cinnamon",
+    "3/4 cup flour",
+    "1/4 cup brown sugar, packed",
+    "3 tablespoons chilled margarine"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Preheat oven to 350 degrees F. Lightly grease 9x9x2-inch casserole dish.",
+    "Combine peaches, apples, vanilla, and cinnamon in a bowl. Toss well and spread evenly in greased casserole dish.",
+    "Combine flour and sugar in small bowl. Cut in margarine with two knives until the mixture resembles coarse meal.",
+    "Sprinkle flour mixture evenly over fruit.",
+    "Bake until lightly browned and bubbly, about 20 minutes."
+   ],
+   "nutrients": {
+    "kcal": 157.21,
+    "protein_g": 1.63,
+    "carbs_g": 30.51,
+    "fat_g": 3.4,
+    "fiber_g": 2.26
+   }
+  },
+  {
+   "source_id": "potato-salad-0",
+   "source_url": "https://www.myplate.gov/recipes/potato-salad-0",
+   "name": "Potato Salad",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1 cup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "15 new potatoes, quartered",
+    "2 tablespoons plain nonfat Greek yogurt",
+    "2 tablespoons vegetable oil",
+    "6 teaspoons yellow mustard",
+    "3 celery stalks, chopped",
+    "2 scallions, whites and greens, chopped",
+    "1/2 cup fresh parsley, chopped"
+   ],
+   "directions": [
+    "Place potatoes in a pot and cover with cold water.",
+    "Bring to a boil over high heat and cook until potatoes are tender.",
+    "Drain and set aside to cool to room temperature.",
+    "While potatoes are cooling, mix the yogurt, olive oil, and mustard in a small bowl.",
+    "Add the yogurt mixture to the cooled potatoes and mix gently.",
+    "Stir in the celery, scallions, and parsley.",
+    "Serve right away or cover and refrigerate up to 2 days."
+   ],
+   "nutrients": {
+    "kcal": 292.08,
+    "protein_g": 6.08,
+    "carbs_g": 51.16,
+    "fat_g": 7.63,
+    "fiber_g": 4.63
+   }
+  },
+  {
+   "source_id": "potato-soup-0",
+   "source_url": "https://www.myplate.gov/recipes/potato-soup-0",
+   "name": "Potato Soup",
+   "description": "",
+   "servings": 6,
+   "serving_size": "1 1/2 cups of Potato Soup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup onion, chopped",
+    "1 tablespoon garlic, finely chopped",
+    "1 tablespoon vegetable oil",
+    "1/4 pound chicken, cut up, and skin removed (thaw if frozen)",
+    "4 cups water",
+    "6 small red potatoes, chopped (or canned low-sodium sliced potatoes)",
+    "1/4 cup white rice, uncooked (or brown rice)",
+    "1/2 teaspoon chili powder (or paprika)",
+    "1 cup peas (or canned peas)",
+    "1/2 teaspoon cayenne or jalapeño chilies, diced (optional)",
+    "1/2 cup fresh parsley or cilantro, chopped (optional)"
+   ],
+   "directions": [
+    "In a large pot, brown onion and garlic in oil over medium to high heat for 5 minutes.",
+    "Add chicken to pot and brown for about 5 minutes.",
+    "Add water, potatoes, rice, and chili powder to pot.",
+    "Bring pot to a boil, and cook for 15 minutes.",
+    "Lower heat and cook for about 15 to 20 minutes. Stir pot every 10 minutes.",
+    "Add peas and cook for about 8 minutes. If using cayenne or jalapeño chilies, add that too. Mix well.",
+    "Remove pot from heat. If using parsley or cilantro, add that now.",
+    "Mix well and cover for 5 minutes. Serve hot."
+   ],
+   "nutrients": {
+    "kcal": 231.02,
+    "protein_g": 9.57,
+    "carbs_g": 40.16,
+    "fat_g": 3.81,
+    "fiber_g": 4.51
+   }
+  },
+  {
+   "source_id": "pulled-pork-sandwich-red-cabbage-and-carrot-slaw",
+   "source_url": "https://www.myplate.gov/recipes/pulled-pork-sandwich-red-cabbage-and-carrot-slaw",
+   "name": "Pulled Pork Sandwich with Red Cabbage and Carrot Slaw",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1 serving",
+   "prep_mins": null,
+   "cook_mins": 480,
+   "ingredients": [
+    "1 1/2 pound boneless pork roast (or half pork shoulder)",
+    "1 1/2 cups cider or white vinegar",
+    "1 teaspoon black pepper",
+    "1 teaspoon crushed red pepper",
+    "1/2 teaspoon salt",
+    "8 whole wheat dinner rolls or slider buns",
+    "1 head red cabbage, shredded",
+    "2 carrots, shredded",
+    "1/4 cup canola oil",
+    "1/4 cup vinegar",
+    "1/4 teaspoon salt",
+    "1/4 teaspoon black pepper"
+   ],
+   "directions": [
+    "Put everything in the slow cooker and turn the heat to medium. Cook, undisturbed, for 8 hours or until it is fork-tender (about 190 °F with a meat thermometer).",
+    "Remove the pork from the slow cooker but keep the liquid. While still hot, use two forks to shred the meat. Remove any fat found between the shreds.",
+    "Skim as much fat as possible from the liquid in the slow cooker. Add about 1 cup of the cooking liquid to the shredded pork."
+   ],
+   "nutrients": {
+    "kcal": 310.78,
+    "protein_g": 17.01,
+    "carbs_g": 29.8,
+    "fat_g": 13.2,
+    "fiber_g": 4.48
+   }
+  },
+  {
+   "source_id": "pumpkin-soup-0",
+   "source_url": "https://www.myplate.gov/recipes/pumpkin-soup-0",
+   "name": "Pumpkin Soup",
+   "description": "",
+   "servings": 6,
+   "serving_size": "1 cup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "3 cups water",
+    "1/4 pound beef round roast, sliced thinly (thaw if frozen)",
+    "2 cans pumpkin without salt",
+    "2 tablespoons maple syrup",
+    "1/4 teaspoon black pepper",
+    "1/2 teaspoon cinnamon",
+    "1/4 cup onions, diced"
+   ],
+   "directions": [
+    "In a medium-sized pot, bring water to a boil.",
+    "Add beef roast to boiling water. Boil for 5 to 10 minutes.",
+    "Add pumpkin, maple syrup, and pepper to pot. If using cinnamon, add that too. Mix well.",
+    "Lower heat and cook for about 10 minutes.",
+    "Put 2 teaspoons of onion on top of each bowl of soup. Serve hot."
+   ],
+   "nutrients": {
+    "kcal": 91.61,
+    "protein_g": 5.71,
+    "carbs_g": 16.74,
+    "fat_g": 1.0,
+    "fiber_g": 4.36
+   }
+  },
+  {
+   "source_id": "pupusas-revueltas",
+   "source_url": "https://www.myplate.gov/recipes/pupusas-revueltas",
+   "name": "Pupusas Revueltas",
+   "description": "",
+   "servings": 12,
+   "serving_size": [
+    "2 pupusas",
+    "1/12 of recipe (250g)"
+   ],
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "16 ounces chicken breast, ground",
+    "1 tablespoon vegetable oil",
+    "1/2 pound mozzarella, grated",
+    "1/2 onion",
+    "1 garlic clove",
+    "1 green pepper",
+    "1 tomato",
+    "1/2 teaspoon salt",
+    "5 cups masa harina (corn flour, instant)",
+    "6 cups water"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "In a non-stick skillet over low heat, sauté chicken in oil until chicken turns white. Constantly stir the chicken to keep it from sticking.",
+    "Add onion, garlic, green pepper, and tomato. Cook until chicken mixture is cooked through. Remove skillet from stove and let mixture cool in the refrigerator.",
+    "While the chicken mixture is cooling, place the flour in a large mixing bowl and stir in enough water to make a stiff tortilla-like dough.",
+    "When the chicken mixture has cooled, mix in the cheese.",
+    "Divide the dough into 24 portions. With your hands, roll the dough into balls and flatten each ball into a 1/2 ich thick circle. Put a spoonful of the chicken mixture in the middle of each circle of dough and bring the edges to the center. Flatten the ball of dough again until it is 1/2 inch thick.",
+    "In a very hot, iron skillet, cook the pupusas on each side until golden brown.",
+    "Serve hot."
+   ],
+   "nutrients": {
+    "kcal": 224.87,
+    "protein_g": 14.24,
+    "carbs_g": 23.13,
+    "fat_g": 8.8,
+    "fiber_g": 2.0
+   }
+  },
+  {
+   "source_id": "red-bean-quesadilla",
+   "source_url": "https://www.myplate.gov/recipes/red-bean-quesadilla",
+   "name": "Red Bean Quesadilla",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1/2 quesadilla",
+   "prep_mins": 20,
+   "cook_mins": 20,
+   "ingredients": [
+    "4 8-inch whole wheat tortilla",
+    "1 cup frozen spinach",
+    "1/2 cup shredded Monterey Jack or Cheddar cheese",
+    "1 avocado",
+    "1 can 15.5 ounce kidney beans",
+    "garlic powder or dry herbs"
+   ],
+   "directions": [],
+   "nutrients": {
+    "kcal": 359.49,
+    "protein_g": 16.49,
+    "carbs_g": 42.82,
+    "fat_g": 15.05,
+    "fiber_g": 14.74
+   }
+  },
+  {
+   "source_id": "red-beans-and-rice",
+   "source_url": "https://www.myplate.gov/recipes/red-beans-and-rice",
+   "name": "Red Beans and Rice",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1/8 of recipe (359g)",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "2 cups red beans, dry",
+    "8 cups water",
+    "1 1/2 cups onion",
+    "1 cup celery",
+    "4 bay leaves",
+    "3 tablespoons garlic",
+    "parsley",
+    "2 teaspoons thyme",
+    "1 teaspoon salt",
+    "1 teaspoon black pepper",
+    "1 cup red bell pepper",
+    "2 cups cooked brown rice"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Pick through beans to remove shriveled or broken beans. Rinse beans thoroughly.",
+    "In a 5-quart pot, mix beans, water, onion, celery, and bay leaves. Bring to boiling; reduce heat.",
+    "Cover and cook over low heat for about 1 to 1/2 hours or until beans are tender. Stir and mash beans against side of pan.",
+    "Add garlic, parsley, thyme, salt, black pepper, and red or green pepper.",
+    "Cook uncovered, over low heat, until creamy, about 30 minutes. Remove bay leaves. Serve over hot cooked rice."
+   ],
+   "nutrients": {
+    "kcal": 224.25,
+    "protein_g": 11.71,
+    "carbs_g": 43.29,
+    "fat_g": 1.17,
+    "fiber_g": 10.22
+   }
+  },
+  {
+   "source_id": "red-chile-stew",
+   "source_url": "https://www.myplate.gov/recipes/red-chile-stew",
+   "name": "Red Chile Stew",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1/8 of recipe",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "3 dried red chiles",
+    "1 cup water",
+    "2 pounds pork top loin",
+    "1 teaspoon oregano",
+    "1/2 teaspoon garlic powder",
+    "salt"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Wash chilies, removing stems and seeds. Place in blender with 1 cup water and blend into paste",
+    "Brown pork lightly in non-stick skillet. Add the chili paste and mix well, adding water if mixture is too thick. Add oregano and garlic powder. Cover and simmer slowly for one hour."
+   ],
+   "nutrients": {
+    "kcal": 157.26,
+    "protein_g": 25.37,
+    "carbs_g": 0.73,
+    "fat_g": 5.39,
+    "fiber_g": 0.24
+   }
+  },
+  {
+   "source_id": "red-potato-salad",
+   "source_url": "https://www.myplate.gov/recipes/red-potato-salad",
+   "name": "Red Potato Salad",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1/2 cup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup yogurt, plain fat-free",
+    "1/4 cup mayonnaise, low-fat",
+    "1 tablespoon yellow mustard",
+    "4 medium red potatoes",
+    "1/2 cup celery, chopped",
+    "1/4 cup onion, finely chopped",
+    "1/2 teaspoon salt",
+    "1/4 teaspoon pepper"
+   ],
+   "directions": [
+    "To prepare sauce, combine yogurt, mayonnaise and mustard in a small bowl. Mix well and refrigerate.",
+    "Wash potatoes and place in pot. Cover with water about 1 inch above potatoes.",
+    "Bring water and potatoes to a boil and simmer until potatoes are fork tender.",
+    "Drain potatoes and set aside to cool.",
+    "When potatoes are cooled, cut into bite-sized cubes. Place cut potatoes into large bowl.",
+    "Add celery, onions, salt, and pepper to potatoes. Top with sauce and mix well.",
+    "Garnish with parsley and enjoy."
+   ],
+   "nutrients": {
+    "kcal": 230.65,
+    "protein_g": 7.92,
+    "carbs_g": 41.62,
+    "fat_g": 4.0,
+    "fiber_g": 3.71
+   }
+  },
+  {
+   "source_id": "rice-pudding",
+   "source_url": "https://www.myplate.gov/recipes/rice-pudding",
+   "name": "Rice Pudding",
+   "description": "",
+   "servings": 8,
+   "serving_size": [
+    "1/4 cup prepared rice",
+    "1/8 of recipe"
+   ],
+   "prep_mins": 15,
+   "cook_mins": 40,
+   "ingredients": [
+    "1 cup whole milk",
+    "1 cup water",
+    "1 cup rice, uncooked",
+    "2 eggs",
+    "1 cup evaporated milk, divided",
+    "1 teaspoon vanilla extract",
+    "1/4 cup sugar",
+    "1/8 teaspoon ground cinnamon"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "In sauce pan, heat milk and water.",
+    "Add rice, bring to boil, lower heat to simmer; stir mixture every 10 minutes. Cook uncovered until rice is tender, about 30 minutes.",
+    "In large bowl, mix eggs, 3/4 cup evaporated milk, vanilla, and sugar. Set aside.",
+    "Add remaining 1/4 cup evaporated milk to rice mixture.",
+    "Spoon 1 cup of rice mixture into egg mixture and stir. Pour egg-rice mixture into remaining rice.",
+    "Heat pudding until it boils, stirring continuously. Remove from heat, and sprinkle with cinnamon."
+   ],
+   "nutrients": {
+    "kcal": 197.83,
+    "protein_g": 6.61,
+    "carbs_g": 31.08,
+    "fat_g": 4.82,
+    "fiber_g": 0.31
+   }
+  },
+  {
+   "source_id": "roasted-chickpeas-garbanzo-beans",
+   "source_url": "https://www.myplate.gov/recipes/roasted-chickpeas-garbanzo-beans",
+   "name": "Roasted Chickpeas (Garbanzo Beans)",
+   "description": "",
+   "servings": 4,
+   "serving_size": "1/4 cup",
+   "prep_mins": null,
+   "cook_mins": 45,
+   "ingredients": [
+    "1 can (15 ounces) chickpeas, drained and rinsed",
+    "1 tablespoon canola oil",
+    "1/8 teaspoon salt",
+    "spices of your choice, optional"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Preheat oven to 400 degrees F.",
+    "Drain and rinse the beans until there is no foamy residue. Pick out the skins and discard. Wrap the drained beans in a clean towel to dry thoroughly.",
+    "Measure oil into a 9x13-inch baking dish or foil lined pan. Pour beans into dish, sprinkle with salt and spices. Mix oil and spices well to coat all the beans.",
+    "Bake for 45 to 60 minutes, stirring or shaking every 15 minutes. Longer makes more crunch, but watch to prevent burning!"
+   ],
+   "nutrients": {
+    "kcal": 128.17,
+    "protein_g": 5.4,
+    "carbs_g": 14.82,
+    "fat_g": 5.64,
+    "fiber_g": 4.83
+   }
+  },
+  {
+   "source_id": "sarahs-green-bean-casserole",
+   "source_url": "https://www.myplate.gov/recipes/sarahs-green-bean-casserole",
+   "name": "Sarah’s Green Bean Casserole",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1 portion of Sarah's Green Bean Casserole",
+   "prep_mins": 15,
+   "cook_mins": 30,
+   "ingredients": [
+    "4 cups fresh green beans",
+    "1 cup onion",
+    "2 cups mushrooms",
+    "1 tablespoon butter",
+    "2 tablespoons flour",
+    "1 cup skim milk",
+    "1 tablespoon Worcestershire sauce",
+    "1/8 teaspoon black pepper",
+    "1/8 teaspoon garlic powder",
+    "3/4 teaspoon salt",
+    "16 low sodium whole wheat crackers",
+    "1 teaspoon olive oil",
+    "1/2 teaspoon onion powder"
+   ],
+   "directions": [
+    "Preheat the oven to 350 °F.",
+    "Blanch the green beans in boiling water for about 4 minutes for crisper beans or longer for a softer texture. Then plunge in ice water. Drain and set aside.",
+    "Place diced onions and mushrooms in a microwaveable bowl and microwave for about 2 1/2 minutes on high to soften. Set aside.",
+    "Melt the butter over medium heat. Once melted, stir in flour with a whisk and cook for about 1 minute (continuously whisking).",
+    "Whisk in the milk and cook over low heat until you have a thick white sauce.",
+    "Stir in Worcestershire sauce, garlic powder, black pepper, and salt.",
+    "Stir the drained green beans, onions, and mushrooms into the white sauce (including any liquid with the onions and mushrooms).",
+    "Pour into a casserole dish sprayed with nonstick spray. Crush the crackers and toss cracker crumbs with olive oil and onion powder. Sprinkle over the top of the casserole.",
+    "Bake at 350 °F for about 30 minutes or until crackers are golden brown."
+   ],
+   "nutrients": {
+    "kcal": 109.37,
+    "protein_g": 3.7,
+    "carbs_g": 16.18,
+    "fat_g": 3.97,
+    "fiber_g": 2.88
+   }
+  },
+  {
+   "source_id": "sardine-cucumber-and-tomato-sandwich",
+   "source_url": "https://www.myplate.gov/recipes/sardine-cucumber-and-tomato-sandwich",
+   "name": "Sardine, Cucumber, and Tomato Sandwich",
+   "description": "",
+   "servings": 4,
+   "serving_size": "individual sandwich",
+   "prep_mins": 20,
+   "cook_mins": null,
+   "ingredients": [
+    "8 slices whole-wheat or multigrain bread",
+    "1 cucumber",
+    "2 cans sardines, water packed",
+    "1/4 cup lemon juice",
+    "1 large tomato",
+    "1 red or white onion"
+   ],
+   "directions": [
+    "Put 4 slices toasted bread on the cutting board. Arrange cucumber slices on top of each slice.",
+    "Distribute the sardines evenly on top of the cucumber and using the fork, gently mash them. Spread the mashed sardines to cover the cucumber. Squeeze the lemon juice over the sardines.",
+    "Put the tomato slices on top of the sardines. Add the red onion. Top with the remaining slices of toast and press down gently to hold the sandwich together.",
+    "Cut the sandwich in half and serve right away."
+   ],
+   "nutrients": {
+    "kcal": 326.89,
+    "protein_g": 20.77,
+    "carbs_g": 44.14,
+    "fat_g": 7.52,
+    "fiber_g": 6.52
+   }
+  },
+  {
+   "source_id": "smothered-greens",
+   "source_url": "https://www.myplate.gov/recipes/smothered-greens",
+   "name": "Smothered Greens",
+   "description": "",
+   "servings": 5,
+   "serving_size": [
+    "1 cup prepared greens",
+    "1/5 of recipe"
+   ],
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "14 cups mustard greens, or turnip, collard, kale, or mixture",
+    "3 cups water",
+    "1/4 pound smoked turkey breast, skinless",
+    "3 teaspoons hot peppers, freshly chopped",
+    "1/4 teaspoon cayenne pepper",
+    "1/4 teaspoon ground cloves",
+    "2 cloves garlic, crushed",
+    "1/2 teaspoon dried thyme",
+    "1 scallion stalk, chopped",
+    "1 teaspoon ground ginger",
+    "1/4 cup onion, chopped"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Prepare greens by washing thoroughly and removing stems.",
+    "Tear or slice leaves into bite-sized pieces.",
+    "To make the turkey stock, place all ingredients except greens into large saucepan and bring to a boil.",
+    "Add greens to turkey stock. Cook 20 to 30 minutes until tender."
+   ],
+   "nutrients": {
+    "kcal": 78.3,
+    "protein_g": 10.89,
+    "carbs_g": 8.46,
+    "fat_g": 1.12,
+    "fiber_g": 4.92
+   }
+  },
+  {
+   "source_id": "southern-banana-pudding",
+   "source_url": "https://www.myplate.gov/recipes/southern-banana-pudding",
+   "name": "Southern Banana Pudding",
+   "description": "",
+   "servings": 10,
+   "serving_size": "3/4 cup",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "3 3/4 cups fat-free milk, divided",
+    "2 (3.4 ounces each) boxes instant vanilla pudding and pie-filling mix",
+    "2 cups whipped topping",
+    "32 vanilla wafers",
+    "2 medium bananas, sliced"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Mix 3 1/2 cups of the milk with the pudding mixes. Beat the pudding mixture with a wire whisk for 2 minutes until it is well blended. Let stand for 5 minutes.",
+    "Fold 1 cup of the whipped topping into the pudding mix.",
+    "Arrange a layer of wafers on the bottom and sides of a 2-quart serving bowl. Drizzle 2 tablespoons of the remaining milk over the wafers. Add a layer of banana slices and top with one-third of the pudding.",
+    "Repeat layers, drizzling each wafer layer with remaining milk and ending with pudding. Spread the remaining whipped topping over the pudding.",
+    "Refrigerate for at least 3 hours before serving."
+   ],
+   "nutrients": {
+    "kcal": 222.04,
+    "protein_g": 4.4,
+    "carbs_g": 41.45,
+    "fat_g": 4.33,
+    "fiber_g": 0.63
+   }
+  },
+  {
+   "source_id": "spanish-omelet",
+   "source_url": "https://www.myplate.gov/recipes/spanish-omelet",
+   "name": "Spanish Omelet",
+   "description": "",
+   "servings": 5,
+   "serving_size": "1/5 of omelet",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "5 small potatoes, peeled and sliced",
+    "1 tablespoon olive oil",
+    "1/2 medium onion, minced",
+    "1 medium zucchini, sliced",
+    "1 1/2 cups green/red peppers, sliced thin",
+    "5 medium mushrooms, sliced",
+    "3 eggs",
+    "5 egg whites",
+    "black pepper and garlic salt with herbs",
+    "3 ounces mozzarella, shredded",
+    "1 tablespoon Parmesan cheese"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Preheat oven to 375 degrees F.",
+    "Cook potatoes in boiling water until tender.",
+    "In a nonstick pan, add oil or vegetable spray and warm at medium heat.",
+    "Add the onion and sauté until brown. Add vegetables and sauté until tender but not brown.",
+    "In a medium mixing bowl, slightly beat the eggs and egg whites, pepper, garlic salt, and mozzarella cheese. Stir egg cheese mixture into the cooked vegetables.",
+    "Oil or spray a 10-inch pie pan or ovenproof skillet. Transfer potatoes and eggs mixture to pan. Spread with parmesan cheese and bake omelet until firm and brown on top, about 20 to 30 minutes."
+   ],
+   "nutrients": {
+    "kcal": 298.38,
+    "protein_g": 16.48,
+    "carbs_g": 37.25,
+    "fat_g": 10.0,
+    "fiber_g": 4.36
+   }
+  },
+  {
+   "source_id": "split-pea-soup-0",
+   "source_url": "https://www.myplate.gov/recipes/split-pea-soup-0",
+   "name": "Split Pea Soup",
+   "description": "",
+   "servings": 5,
+   "serving_size": "2 cups soup",
+   "prep_mins": null,
+   "cook_mins": 150,
+   "ingredients": [
+    "2 teaspoons vegetable oil",
+    "1 Spanish onion, chopped",
+    "3 carrots, chopped",
+    "2 celery stalks, chopped",
+    "1 teaspoon dried thyme",
+    "2 1/4 cups split peas, sorted and rinsed",
+    "4 cups low-sodium chicken or vegetable broth",
+    "6 cups water",
+    "1/8 cup lemon juice"
+   ],
+   "directions": [
+    "Put soup pot on the stove over medium heat. Add oil when the pot is hot.",
+    "Add onion, carrots, celery, and thyme and cook 10 to 15 minutes, until tender.",
+    "Add split peas, stock, and 4 cups water. Raise the heat to high and bring to a boil.",
+    "Lower the heat to low and cook about 2 hours, partially covered, until the peas have fallen apart.",
+    "Check the soup during cooking - if more water is needed, add up to 2 cups. Skim off any foam that forms.",
+    "Serve right away or refrigerate up to three days. Stir in the lemon juice just before serving."
+   ],
+   "nutrients": {
+    "kcal": 334.2,
+    "protein_g": 22.82,
+    "carbs_g": 55.43,
+    "fat_g": 4.04,
+    "fiber_g": 19.84
+   }
+  },
+  {
+   "source_id": "springtime-cereal",
+   "source_url": "https://www.myplate.gov/recipes/springtime-cereal",
+   "name": "Springtime Cereal",
+   "description": "",
+   "servings": 2,
+   "serving_size": "1/2 of recipe",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "3/4 cup wheat and barley nugget cereal",
+    "1/4 cup 100% bran cereal",
+    "2/3 tablespoon (2 teaspoons) sunflower seeds, toasted",
+    "2/3 tablespoon (2 teaspoons) almonds, sliced and toasted",
+    "1 tablespoon raisins",
+    "1/2 cup bananas, sliced",
+    "1 cup strawberries, sliced, divided",
+    "1 cup strawberry yogurt"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Mix the wheat and barley nugget cereal, bran cereal, sunflower seeds, and almonds in a medium bowl.",
+    "Add the raisins, the bananas, and half of the strawberries.",
+    "Gently stir in the yogurt and divide between two bowls.",
+    "Scatter the remaining strawberries over the top and enjoy!"
+   ],
+   "nutrients": {
+    "kcal": 347.6,
+    "protein_g": 10.81,
+    "carbs_g": 62.44,
+    "fat_g": 6.51,
+    "fiber_g": 8.44
+   }
+  },
+  {
+   "source_id": "strawberry-kiwi-yogurt-pops",
+   "source_url": "https://www.myplate.gov/recipes/strawberry-kiwi-yogurt-pops",
+   "name": "Strawberry Kiwi Yogurt Pops",
+   "description": "",
+   "servings": 4,
+   "serving_size": "2 yogurt pop cubes",
+   "prep_mins": 15,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup vanilla yogurt",
+    "1 kiwi",
+    "4 large strawberries"
+   ],
+   "directions": [
+    "Cut kiwi and strawberries into small pieces.",
+    "Add yogurt to chopped fruit and mix well to combine.",
+    "Divide into 8 ice cube squares (or 4 small paper cups).",
+    "Place in cut paper straws or popsicle sticks.",
+    "Freeze and enjoy!"
+   ],
+   "nutrients": {
+    "kcal": 63.01,
+    "protein_g": 3.43,
+    "carbs_g": 10.01,
+    "fat_g": 1.05,
+    "fiber_g": 0.89
+   }
+  },
+  {
+   "source_id": "strawberry-yogurt-pops",
+   "source_url": "https://www.myplate.gov/recipes/strawberry-yogurt-pops",
+   "name": "Strawberry Yogurt Pops",
+   "description": "",
+   "servings": 4,
+   "serving_size": "2 yogurt pop cubes",
+   "prep_mins": 15,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup strawberry yogurt",
+    "6 large strawberries"
+   ],
+   "directions": [
+    "Cut strawberries into small pieces.",
+    "Place strawberries and yogurt into blender and mix until smooth.",
+    "Pour into 8 ice cube squares (or 4 small paper cups) and place in cut paper straws or popsicle sticks.",
+    "Freeze and enjoy!"
+   ],
+   "nutrients": {
+    "kcal": 63.96,
+    "protein_g": 3.03,
+    "carbs_g": 10.94,
+    "fat_g": 0.9,
+    "fiber_g": 0.55
+   }
+  },
+  {
+   "source_id": "sweet-potato-casserole-0",
+   "source_url": "https://www.myplate.gov/recipes/sweet-potato-casserole-0",
+   "name": "Sweet Potato Casserole",
+   "description": "",
+   "servings": 6,
+   "serving_size": "1/4 cup serving",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "2 tablespoons 1% low fat milk",
+    "1 1/2 teaspoons brown sugar",
+    "1 teaspoon ground cinnamon",
+    "1/4 cup quick cooking oats, dry",
+    "2 3/4 cups low-sodium sweet potatoes, drained and chopped (about 15 ounces)"
+   ],
+   "directions": [
+    "Preheat oven to 350°F.",
+    "In a small bowl, combine milk, brown sugar, cinnamon, and oatmeal. Mix well and set aside.",
+    "In a medium-sized baking pan, add the sweet potatoes so that they cover the bottom of the pan.",
+    "Add the oatmeal mixture on top of the sweet potatoes.",
+    "Bake for 20 minutes. Serve hot or refrigerate and serve cold."
+   ],
+   "nutrients": {
+    "kcal": 123.43,
+    "protein_g": 2.52,
+    "carbs_g": 27.76,
+    "fat_g": 0.5,
+    "fiber_g": 2.64
+   }
+  },
+  {
+   "source_id": "sweet-potato-pancakes",
+   "source_url": "https://www.myplate.gov/recipes/sweet-potato-pancakes",
+   "name": "Sweet Potato Pancakes",
+   "description": "",
+   "servings": 4,
+   "serving_size": [
+    "3 pancakes (4-inches each)",
+    "1/4 of recipe"
+   ],
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup complete pancake and waffle mix",
+    "1 teaspoon pumpkin pie spice",
+    "1 teaspoon vanilla extract",
+    "3 teaspoons brown sugar",
+    "1/2 cup mashed sweet potatoes, baked or canned",
+    "3/4 cup water",
+    "chopped nuts"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Combine all ingredients and stir just until large lumps disappear. Note: Over-stirring will result in tough pancakes.",
+    "Pour slightly less than 1/4 cup batter for each pancake onto skillet or electric griddle heated to 350 to 375 degrees F.",
+    "When pancakes bubble around edges and towards center, sprinkle with chopped nuts (if you choose). Then, flip pancakes.",
+    "Pancake is done when bottoms are golden brown.",
+    "Serve with applesauce or syrup."
+   ],
+   "nutrients": {
+    "kcal": 145.23,
+    "protein_g": 3.46,
+    "carbs_g": 30.88,
+    "fat_g": 0.58,
+    "fiber_g": 2.61
+   }
+  },
+  {
+   "source_id": "three-sisters-stew",
+   "source_url": "https://www.myplate.gov/recipes/three-sisters-stew",
+   "name": "Three Sisters Stew",
+   "description": "",
+   "servings": 6,
+   "serving_size": "1 1/4 cup stew",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "1/2 pound ground beef",
+    "1 cup onions, diced",
+    "3 cups water",
+    "3 cups red potatoes, cubed (or 1 1/2 cans, about 24 ounces, low-sodium sliced potatoes, drained)",
+    "2 tomatoes, diced (or 1 can, about 15 ounces, low-sodium diced tomatoes, drained)",
+    "1 can (15 ounces) tomato sauce, no salt added",
+    "1/2 cup frozen corn kernels (or 1/4 can, about 4 ounces, low-sodium whole kernel corn, drained)",
+    "1/2 cup yellow squash, diced (or 1/4 can, about 4 ounces, low-sodium sweet potatoes, drained and diced)",
+    "1/2 cup green squash, diced (or 1/4 can, about 4 ounces, low-sodium carrots, drained)",
+    "1/2 can kidney beans, drained (about 8 ounces)",
+    "1/2 can low-sodium black beans (about 8 ounces)",
+    "1/4 cup quick cooking oats",
+    "2 cloves garlic, finely chopped",
+    "1/4 teaspoon black pepper",
+    "1/4 teaspoon salt"
+   ],
+   "directions": [
+    "In a small skillet, brown ground beef and onions over medium to high heat for 8 to 10 minutes. Drain fat.",
+    "In a large pot, combine cooked ground beef, water, and red potatoes.",
+    "Bring the pot to a boil and cook for 15 minutes.",
+    "Add all the other ingredients to the pot and bring to a boil. Lower heat and simmer for about 25 minutes."
+   ],
+   "nutrients": {
+    "kcal": 230.8,
+    "protein_g": 14.57,
+    "carbs_g": 36.77,
+    "fat_g": 3.76,
+    "fiber_g": 8.15
+   }
+  },
+  {
+   "source_id": "tropical-yogurt-pops",
+   "source_url": "https://www.myplate.gov/recipes/tropical-yogurt-pops",
+   "name": "Tropical Yogurt Pops",
+   "description": "",
+   "servings": 4,
+   "serving_size": "2 yogurt pop cubes",
+   "prep_mins": 15,
+   "cook_mins": null,
+   "ingredients": [
+    "1 cup vanilla yogurt",
+    "1/2 cup mango",
+    "1/2 cup pineapple, fresh, canned, or frozen",
+    "1/4 cup coconut water"
+   ],
+   "directions": [
+    "Place all ingredients into blender.",
+    "Blend on high until smooth.",
+    "Pour into 8 ice cube squares (or 4 small paper cups) and place in cut paper straws or popsicle sticks.",
+    "Freeze and enjoy!"
+   ],
+   "nutrients": {
+    "kcal": 70.1,
+    "protein_g": 3.43,
+    "carbs_g": 12.45,
+    "fat_g": 1.03,
+    "fiber_g": 0.62
+   }
+  },
+  {
+   "source_id": "vegetable-chili",
+   "source_url": "https://www.myplate.gov/recipes/vegetable-chili",
+   "name": "Vegetable Chili",
+   "description": "",
+   "servings": 5,
+   "serving_size": "2 cups",
+   "prep_mins": 20,
+   "cook_mins": 50,
+   "ingredients": [
+    "2 tablespoons vegetable oil",
+    "2 yellow onions, peeled and coarsely chopped",
+    "2 zucchinis, cubed",
+    "2 sweet potatoes, cubed",
+    "3 cloves garlic, minced",
+    "2 teaspoons ground cumin",
+    "2 tablespoons chili powder",
+    "2 teaspoons dried oregano",
+    "3 16-ounce cans kidney beans, drained and rinsed",
+    "2 14.5-ounce cans diced tomatoes",
+    "2 cups frozen corn"
+   ],
+   "directions": [
+    "Put the pot over medium heat and when it is hot, add the oil. Add the onions, zucchini, sweet potatoes, garlic, and spices and cook, stirring from time to time, for 20 minutes.",
+    "Add the kidney beans and tomatoes. Stir and cook, covered, until the squash is tender, about 30 minutes.",
+    "Add the corn and cook until warmed throughout.",
+    "Serve right away or transfer to a container once cooled. Refrigerate up to 5 days."
+   ],
+   "nutrients": {
+    "kcal": 435.33,
+    "protein_g": 19.85,
+    "carbs_g": 77.18,
+    "fat_g": 8.48,
+    "fiber_g": 23.4
+   }
+  },
+  {
+   "source_id": "wonderful-stuffed-potatoes",
+   "source_url": "https://www.myplate.gov/recipes/wonderful-stuffed-potatoes",
+   "name": "Stuffed Baked Potatoes",
+   "description": "",
+   "servings": 8,
+   "serving_size": "1/2 potato",
+   "prep_mins": null,
+   "cook_mins": null,
+   "ingredients": [
+    "4 medium baking potatoes",
+    "3/4 cup cottage cheese",
+    "1/4 cup 1% low-fat milk",
+    "2 tablespoons margarine, soft tub",
+    "1 teaspoon dill weed",
+    "3/4 teaspoon herb seasoning",
+    "1/4 teaspoon hot sauce",
+    "2 tablespoons Parmesan cheese"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Prick potatoes with fork. Bake at 425 degrees F for 60 minutes or until fork is easily inserted.",
+    "Cut potatoes in half lengthwise. Carefully scoop out potato, leaving about 1/2 inch of pulp inside shell. Mash pulp in large bowl.",
+    "Mix remaining ingredients with the mashed potato, except Parmesan cheese. Spoon mixture into potato shells.",
+    "Sprinkle top of each stuffed potato with Parmesan cheese.",
+    "Place on baking sheet and return to oven. Bake 15 to 20 minutes or until tops are golden brown."
+   ],
+   "nutrients": {
+    "kcal": 125.39,
+    "protein_g": 5.15,
+    "carbs_g": 19.71,
+    "fat_g": 3.13,
+    "fiber_g": 1.92
+   }
+  },
+  {
+   "source_id": "yogurt-berry-parfait",
+   "source_url": "https://www.myplate.gov/recipes/yogurt-berry-parfait",
+   "name": "Yogurt Berry Parfait",
+   "description": "",
+   "servings": 4,
+   "serving_size": [
+    "1 parfait",
+    "1/4 of recipe (214g)"
+   ],
+   "prep_mins": 5,
+   "cook_mins": null,
+   "ingredients": [
+    "2 cups low fat yogurt",
+    "1 cup banana",
+    "1/2 cup blueberries",
+    "1/2 cup strawberries",
+    "other optional fruit",
+    "1 cup granola"
+   ],
+   "directions": [
+    "Wash hands with soap and water.",
+    "Line up 4 parfait or other tall glasses.",
+    "Spoon 1/2 cup of yogurt into each glass.",
+    "Sprinkle with granola.",
+    "Top with about 1/4 cup of fruit."
+   ],
+   "nutrients": {
+    "kcal": 258.55,
+    "protein_g": 9.47,
+    "carbs_g": 43.23,
+    "fat_g": 5.63,
+    "fiber_g": 3.46
+   }
+  }
+ ]
+}

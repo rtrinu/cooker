@@ -183,7 +183,7 @@ _PREP_WORD = (
     r"(?:chopped|diced|minced|sliced|grated|shredded|beaten|whisked|melted|"
     r"softened|peeled|seeded|crushed|divided|cubed|quartered)"
 )
-_PREP_ADVERB = r"(?:thinly|finely|coarsely|roughly|lightly|well|very|freshly)"
+_PREP_ADVERB = r"(?:thinly|finely|coarsely|roughly|lightly|slightly|well|very|freshly)"
 _PREP_PHRASE = (
     r"(?:(?:" + _PREP_ADVERB + r")\s+)*" + _PREP_WORD +
     r"(?:\s+(?:and|or)\s+(?:(?:" + _PREP_ADVERB + r")\s+)*" + _PREP_WORD + r")*"

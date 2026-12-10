@@ -3378,6 +3378,17 @@ class PublicDomainImportCommandTests(TestCase):
 
 
 class PublicDomainRecipeParserTests(TestCase):
+    def test_slightly_is_preparation_not_the_name(self):
+        cases = {
+            "1 egg, slightly beaten": {"quantity": "1", "name": "egg"},
+            "2 eggs, slightly beaten": {"quantity": "2", "name": "egg"},
+            "1 onion, slightly chopped": {"quantity": "1", "name": "onion"},
+        }
+
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                self.assertEqual(parse_ingredient_line(line), expected)
+
     def test_vague_suggestions_are_not_ingredients(self):
         cases = (
             "Any extra herbs or spices to your taste",
@@ -3782,3 +3793,42 @@ class OpenRecipeArchiveImportCommandTests(TestCase):
         self.assertEqual(
             list(Recipe.objects.values_list("name", flat=True)), ["New"]
         )
+
+
+class ImportRecipeJsonPlainLinesTests(TestCase):
+    def _import(self, payload):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "recipes.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            call_command("import_recipe_json", str(path), stdout=StringIO())
+
+    def test_plain_lines_use_the_free_text_parser(self):
+        self._import(
+            {
+                "source": "usda-myplate",
+                "ingredient_lines": "plain",
+                "recipes": [
+                    {
+                        "source_id": "yogurt-pops",
+                        "name": "Yogurt Pops",
+                        "servings": 4,
+                        "ingredients": [
+                            "1 1/2 cups vanilla yogurt",
+                            "1/2 cup blueberries",
+                            "1 egg, slightly beaten",
+                        ],
+                        "directions": ["Mix.", "Freeze."],
+                    }
+                ],
+            }
+        )
+
+        rows = RecipeIngredient.objects.filter(recipe__slug="yogurt-pops").order_by("position")
+        self.assertEqual(
+            [(row.quantity_text, row.raw_text) for row in rows],
+            [("1 1/2 cup", "vanilla yogurt"), ("1/2 cup", "blueberries"), ("1", "egg")],
+        )
+
+    def test_unknown_line_format_is_refused(self):
+        with self.assertRaisesMessage(CommandError, "ingredient_lines"):
+            self._import({"ingredient_lines": "markdown", "recipes": []})

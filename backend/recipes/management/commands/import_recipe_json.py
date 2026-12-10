@@ -4,7 +4,13 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 
 from recipes.management.commands.import_usda import positive_int
+from recipes.public_domain_recipes import parse_ingredient_line
 from recipes.recipe_import import save_recipe
+
+# How a file's ingredient strings are written. "card" lines come from the Team
+# Nutrition PDFs and use the card splitter in save_recipe; "plain" lines are
+# free text ("1 1/2 cups vanilla yogurt") and use the free-text parser.
+LINE_FORMATS = ("card", "plain")
 
 
 class Command(BaseCommand):
@@ -32,6 +38,11 @@ class Command(BaseCommand):
         recipes = payload.get("recipes")
         if not isinstance(recipes, list):
             raise CommandError("recipe file must contain a recipes array")
+        line_format = payload.get("ingredient_lines", "card")
+        if line_format not in LINE_FORMATS:
+            raise CommandError(
+                f"unknown ingredient_lines {line_format!r}; expected one of {LINE_FORMATS}"
+            )
 
         metadata = {
             key: payload[key]
@@ -61,6 +72,8 @@ class Command(BaseCommand):
                 if entry.get(key)
             }}
             recipe_data = {**entry, "title": entry.get("name") or entry.get("title")}
+            if line_format == "plain":
+                recipe_data["ingredients"] = _plain_lines(entry.get("ingredients"))
             try:
                 result = save_recipe(
                     recipe_data,
@@ -98,3 +111,14 @@ class Command(BaseCommand):
         if not isinstance(payload, dict):
             raise CommandError("recipe file must contain a JSON object")
         return payload
+
+
+def _plain_lines(lines):
+    """Parse free-text ingredient strings into ``{"quantity", "name"}`` entries."""
+    parsed = []
+    for line in lines or []:
+        if isinstance(line, dict):
+            parsed.append(line)
+        elif (entry := parse_ingredient_line(str(line))) is not None:
+            parsed.append(entry)
+    return parsed

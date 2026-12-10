@@ -253,6 +253,18 @@ whether the printed kcal and protein fall inside our range, and our range
 width. Target (lowered from 90 % by the owner on 2026-12-09): ≥ 80 % of printed kcal inside our range, median kcal range
 width ≤ 35 % (raised from 25 % on 2026-12-09 with the ±10% data floor). Run before shipping and after review sessions.
 
+Since 2026-12-10 the check also covers 49 USDA MyPlate Kitchen recipes
+(`recipes/data/myplate-recipes.json`, 79 printed panels in all). They are
+federal-authored pages only, so public domain and free for commercial use.
+myplate.gov was retired in January 2026 and the Internet Archive refuses this
+environment, so the text was taken from the scrape in the public repo
+`knp4830/minced` (`supabase/seed-recipes-w14-myplate-rescue.sql`). Only USDA's
+own text was kept: title, raw ingredient lines, steps, servings, printed
+panel and source URL. Their parsed fields were not copied. The file sets
+`"ingredient_lines": "plain"`, so `import_recipe_json` reads the lines with the
+free-text parser instead of the Team Nutrition card splitter. Six pages had
+no ingredient lines and were skipped.
+
 ## Constraints
 
 - Django + Django Ninja backend, SQLite in dev; migrations must apply to the
