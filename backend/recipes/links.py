@@ -9,6 +9,7 @@ a person reviews it in the admin queue. Reviews are exported to
 """
 
 import json
+import re
 from collections import namedtuple
 from datetime import datetime
 from pathlib import Path
@@ -106,11 +107,41 @@ def default_food_name(name):
     return DEFAULT_FOODS.get(tuple(significant(tokenize(str(name or "")))))
 
 
+# Below this a match is not used (see nutrition_ranges.MIN_MATCH_SCORE), so a
+# name scoring under it is worth retrying as its alternatives and spellings.
+RETRY_BELOW = 0.3
+ALTERNATIVE_SPLIT = re.compile(r"\s+or\s+|\s*/\s*", re.I)
+
+
 def rank_candidates(name, index, limit=5):
     """The best nutrition-bearing foods for ``name``, best first.
 
-    Ties go to a food with household measures, then the shorter name.
+    Ties go to a food with household measures, then the shorter name. A name
+    with no usable match is retried as each of its alternatives ("rotini or
+    macaroni"), and the best of those is used.
     """
+    best = _rank(name, index, limit)
+    if best and best[0].score >= RETRY_BELOW:
+        return best
+    for variant in name_variants(name, index):
+        ranked = _rank(variant, index, limit)
+        if ranked and (not best or ranked[0].score > best[0].score):
+            best = ranked
+    return best
+
+
+def name_variants(name, index):
+    """Alternative readings of a card name: each "or" option after the first.
+
+    Misspelt words are not corrected: a close spelling is often a different
+    food ("sherry" -> "cherry", "pancetta" -> "pancreas").
+    """
+    text = re.sub(r"\([^)]*\)", " ", str(name or ""))
+    parts = [p.strip() for p in ALTERNATIVE_SPLIT.split(text) if p.strip()]
+    return parts[1:] if len(parts) > 1 else []
+
+
+def _rank(name, index, limit):
     normalized = " ".join(str(name or "").split())
     if not normalized:
         return []

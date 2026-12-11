@@ -13,6 +13,7 @@ from dataclasses import dataclass
 
 from .standard_weights import (
     SMALL_UNIT_GRAMS,
+    food_item_grams,
     grams_for_count,
     grams_for_unit,
     grams_for_volume,
@@ -492,6 +493,9 @@ def resolve_grams(ingredient, quantity, context=""):
 
     unit = quantity.unit
     name = ingredient.name
+    item_grams = food_item_grams(name, unit, amount)
+    if item_grams is not None:
+        return Conversion(item_grams, 0.50, "standard-count", "USDA item weight")
     if unit == "can" and not SMALL_CAN.search(f"{name} {context}"):
         return Conversion(
             amount * STANDARD_CAN_GRAMS, 0.45, "standard-can", "standard can weight"

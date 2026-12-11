@@ -24,11 +24,13 @@ from .estimate_rules import (
     NEGLIGIBLE_KCAL_CAP,
     STANDARD_MARGIN,
     ASSUMED_FAT,
+    ASSUMED_SPRAY,
     ASSUMED_FLAVOURING,
     ASSUMED_TOPPING,
     amount_rule_for,
     is_cooking_fat,
     is_flavouring,
+    is_spray,
     is_topping,
     is_garnish_herb,
     is_negligible,
@@ -194,6 +196,10 @@ def _measured_line(ingredient, quantity_text, context, link):
 
     quantity = parse_quantity(quantity_text)
     amount_rule = amount_rule_for(name, context)
+    if is_spray(name) and quantity.grams is None:
+        # "1 cooking spray" or "sprays of spray" is a coat, not a count.
+        quantity = parse_quantity("")
+        amount_rule = ASSUMED_SPRAY
     if quantity.amount is None and quantity.grams is None:
         if amount_rule is None and is_cooking_fat(name):
             amount_rule = ASSUMED_FAT

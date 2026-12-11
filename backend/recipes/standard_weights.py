@@ -128,3 +128,54 @@ def grams_for_unit(unit, amount):
     if per_unit is None:
         return None
     return amount * per_unit
+
+
+@dataclass(frozen=True)
+class FoodItem:
+    """USDA's weight for one whole item of a food, matched on the food's own name.
+
+    Matching the USDA food name rather than the recipe wording keeps a bad
+    match from borrowing a weight: "1 orange" linked to "Orange peel, raw" is
+    not a whole orange. Values are the USDA SR Legacy portion for a medium
+    item unless noted.
+    """
+
+    name: str
+    pattern: re.Pattern
+    grams_each: float | None = None
+    per_unit: tuple[tuple[str, float], ...] = ()
+
+
+FOOD_ITEMS = (
+    FoodItem("orange", re.compile(r"^oranges, raw\b"), grams_each=131.0),
+    FoodItem("leek", re.compile(r"^leeks\b"), grams_each=89.0),
+    FoodItem("fennel bulb", re.compile(r"^fennel, bulb\b"), grams_each=234.0),
+    FoodItem("sweet pepper", re.compile(r"^peppers, sweet\b"), grams_each=119.0),
+    FoodItem("jalapeno", re.compile(r"^peppers, jalapeno\b"), grams_each=14.0),
+    FoodItem("kiwifruit", re.compile(r"^kiwifruit\b"), grams_each=69.0),
+    FoodItem("zucchini", re.compile(r"^squash, summer, zucchini\b"), grams_each=196.0),
+    FoodItem("sweet potato", re.compile(r"^sweet ?potato(es)?,? raw\b"), grams_each=130.0),
+    FoodItem("peach", re.compile(r"^peaches, yellow, raw\b"), grams_each=150.0),
+    FoodItem("pear", re.compile(r"^pears, raw\b"), grams_each=178.0),
+    FoodItem("mango", re.compile(r"^mangos, raw\b"), grams_each=336.0),
+    FoodItem("cucumber", re.compile(r"^cucumber, with peel, raw\b"), grams_each=301.0),
+    # One packet of dry yeast.
+    FoodItem("yeast packet", re.compile(r"^leavening agents, yeast\b"), grams_each=7.0),
+    FoodItem("cabbage", re.compile(r"^cabbage(, (green|red|common))?, raw\b"), per_unit=(("head", 908.0),)),
+    FoodItem("cauliflower", re.compile(r"^cauliflower, raw\b"), per_unit=(("head", 588.0),)),
+)
+
+
+def food_item_grams(food_name, unit, amount):
+    """Grams for ``amount`` items (or heads) of the USDA food, or None."""
+    text = (food_name or "").casefold()
+    for item in FOOD_ITEMS:
+        if not item.pattern.search(text):
+            continue
+        per_unit = dict(item.per_unit)
+        if unit in per_unit:
+            return amount * per_unit[unit]
+        if item.grams_each is not None and (unit is None or unit in SIZE_FACTORS):
+            return amount * item.grams_each * SIZE_FACTORS.get(unit or "", 1.0)
+        return None
+    return None

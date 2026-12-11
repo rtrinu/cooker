@@ -374,3 +374,54 @@ class PeelTests(TestCase):
         candied = food("Candied fruit", kcal=322)
         line = line_range(self.linked("candied orange peel", candied), "", "candied orange peel")
         self.assertEqual((line.state, line.rule), ("blocked", "no amount"))
+
+
+class CookingSprayTests(TestCase):
+    """A coat of cooking spray is a few grams of oil at most."""
+
+    def linked(self, name, target):
+        row = card(name)
+        IngredientLink.objects.create(source=row, target=target, status="reviewed", score=1.0)
+        return row
+
+    def test_spray_without_amount_assumes_up_to_one_teaspoon(self):
+        oil = food("Oil, canola", kcal=884)
+        for name in ("nonstick cooking spray", "Cooking Spray", "sprays of nonstick vegetable spray", "olive oil cooking spray"):
+            with self.subTest(name=name):
+                line = line_range(self.linked(name, oil), "", name)
+                self.assertEqual((line.state, line.rule), ("estimated", "assumed spray (up to 1 tsp)"))
+                self.assertEqual(line.grams, (0.0, 5.0))
+
+    def test_spray_counted_without_a_unit_is_the_same_assumption(self):
+        oil = food("Oil, canola", kcal=884)
+        line = line_range(self.linked("cooking spray", oil), "1", "cooking spray, as needed")
+        self.assertEqual((line.state, line.grams), ("estimated", (0.0, 5.0)))
+
+    def test_non_spray_fat_keeps_its_own_rule(self):
+        oil = food("Oil, canola", kcal=884)
+        line = line_range(self.linked("canola oil", oil), "", "canola oil")
+        self.assertEqual(line.rule, "assumed 1-3 tbsp")
+
+
+class NameVariantTests(TestCase):
+    """A name with no usable match is retried as each of its alternatives."""
+
+    def setUp(self):
+        food("Macaroni, dry, enriched")
+        food("Parsley, fresh")
+        food("Peppers, jalapeno, raw")
+        food("Squash, summer, zucchini, includes skin, raw")
+        food("Broccoli, raw")
+        food("Wine, table, white")
+
+    def test_each_alternative_is_tried(self):
+        self.assertEqual(top("rotini or macaroni"), "Macaroni, dry, enriched")
+        self.assertEqual(top("Sherry or regular white wine"), "Wine, table, white")
+
+    def test_a_real_word_is_not_respelt_into_another_food(self):
+        food("Cherries, sweet, raw")
+        self.assertIsNone(top("sherry"))
+
+    def test_unknown_words_stay_unmatched(self):
+        self.assertIsNone(top("za'atar"))
+        self.assertIsNone(top("rennet"))

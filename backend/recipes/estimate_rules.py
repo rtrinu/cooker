@@ -157,6 +157,10 @@ _GARNISH_HERB = re.compile(
 # "Fish sauce", "Powdered sugar") are used in small amounts; their amount
 # barely moves the total, so a small labelled range stands in for it.
 ASSUMED_FLAVOURING = AmountRule("assumed flavouring (up to 3 tbsp)", re.compile(r"$^"), grams_low=0, grams_high=45)
+# A coat of cooking spray: a few sprays is about a gram of oil, a generous
+# coat about a teaspoon.
+ASSUMED_SPRAY = AmountRule("assumed spray (up to 1 tsp)", re.compile(r"$^"), grams_low=0, grams_high=5)
+_SPRAY = re.compile(r"\bsprays?\b")
 ASSUMED_TOPPING = AmountRule("assumed topping (up to 1 tbsp)", re.compile(r"$^"), grams_low=0, grams_high=15)
 _FLAVOURING = re.compile(
     r"^(?:fresh\s+)?(?:lemons?|limes?)$|\bjuices?\b|\bvinegar$|\btabasco\b|"
@@ -172,6 +176,11 @@ def is_flavouring(name):
     """Whether every part of the name's head is a low-calorie flavouring."""
     parts = _BOTH.split(_head(name))
     return all(_FLAVOURING.search(part) for part in parts)
+
+
+def is_spray(name):
+    """Whether the name is a cooking spray."""
+    return bool(_SPRAY.search(str(name or "").casefold()))
 
 
 def is_topping(name):
