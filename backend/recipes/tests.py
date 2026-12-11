@@ -3389,6 +3389,19 @@ class PublicDomainRecipeParserTests(TestCase):
             with self.subTest(line=line):
                 self.assertEqual(parse_ingredient_line(line), expected)
 
+    def test_section_label_before_colon_is_dropped(self):
+        cases = {
+            "For salad: ½ can (15½ oz) low-sodium chickpeas, drained and rinsed": (
+                "½ can (15½ oz) low-sodium chickpeas, drained and rinsed"
+            ),
+            "For honey orange sauce: ⅓ C unsweetened orange juice": "⅓ C unsweetened orange juice",
+        }
+
+        for labelled, plain in cases.items():
+            with self.subTest(line=labelled):
+                self.assertIsNotNone(parse_ingredient_line(plain)["quantity"])
+                self.assertEqual(parse_ingredient_line(labelled), parse_ingredient_line(plain))
+
     def test_vague_suggestions_are_not_ingredients(self):
         cases = (
             "Any extra herbs or spices to your taste",
@@ -3832,3 +3845,11 @@ class ImportRecipeJsonPlainLinesTests(TestCase):
     def test_unknown_line_format_is_refused(self):
         with self.assertRaisesMessage(CommandError, "ingredient_lines"):
             self._import({"ingredient_lines": "markdown", "recipes": []})
+
+    def test_entry_slug_keeps_a_same_named_recipe(self):
+        recipe = {"name": "Baked Fish", "servings": 4, "ingredients": ["1 lb fish fillets"], "directions": ["Bake."]}
+        self._import({"ingredient_lines": "plain", "recipes": [recipe]})
+        self._import({"ingredient_lines": "plain", "recipes": [{**recipe, "slug": "nhlbi-baked-fish", "servings": 6}]})
+
+        self.assertEqual(Recipe.objects.get(slug="baked-fish").servings, 4)
+        self.assertEqual(Recipe.objects.get(slug="nhlbi-baked-fish").servings, 6)

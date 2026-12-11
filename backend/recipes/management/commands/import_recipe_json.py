@@ -77,6 +77,9 @@ class Command(BaseCommand):
             try:
                 result = save_recipe(
                     recipe_data,
+                    # A file can name the slug so a recipe that shares its
+                    # title with another source's does not overwrite it.
+                    slug=entry.get("slug"),
                     dry_run=options["dry_run"],
                     metadata=recipe_metadata,
                 )

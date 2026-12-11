@@ -515,7 +515,11 @@ def parse_ingredient_line(line):
     if ":" in text:
         name_part, amount_part = text.split(":", 1)
         amount_part = TRAILING_PIPE.sub("", amount_part).strip()
-        if LEADING_AMOUNT.match(amount_part):
+        if re.match(r"for\s", name_part.strip(), re.I) and amount_part:
+            # "For salad: ½ can chickpeas" labels a component of the dish;
+            # the ingredient is everything after the colon.
+            text = amount_part
+        elif LEADING_AMOUNT.match(amount_part):
             text = f"{amount_part} {name_part.strip()}"
         elif name_part.strip():
             # "Mace (Optional): Mace is a dried flower ..." is a name followed

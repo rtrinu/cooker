@@ -265,6 +265,14 @@ panel and source URL. Their parsed fields were not copied. The file sets
 free-text parser instead of the Team Nutrition card splitter. Six pages had
 no ingredient lines and were skipped.
 
+Since 2026-12-11 it also covers 53 NHLBI Healthy Eating recipes
+(`recipes/data/nhlbi-recipes.json`, 43 with a printed panel; 122 panels in
+all). Every page names an NHLBI/NIH cookbook as its source, so all are federal
+works. They were read straight from nhlbi.nih.gov. Their slugs are
+`nhlbi-<page>` because three titles match MyPlate recipes; entries can now set
+`slug` for that reason. "Oven-Fried Yucca" is the same recipe as MyPlate's and
+was left out.
+
 ## Constraints
 
 - Django + Django Ninja backend, SQLite in dev; migrations must apply to the
