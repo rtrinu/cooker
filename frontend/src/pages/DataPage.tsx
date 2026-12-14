@@ -21,6 +21,12 @@ const recipeSources = [
     licence: 'U.S. Government work',
     body: 'Recipes from the Recipes for Healthy Kids cards, published by the U.S. Department of Agriculture.',
   },
+  {
+    name: 'Kaggle 64K Dishes',
+    licence: 'Unverified',
+    body: 'About 25,000 modern recipes from a Kaggle dataset that is labelled CC0 but does not name the original authors. Treat its licence as unconfirmed. Its generated cuisine, diet and time tags are not used.',
+    href: 'https://www.kaggle.com/datasets/wafaaelhusseini/extended-recipes-dataset-64k-dishes',
+  },
 ]
 
 const nutritionSources = [
@@ -86,11 +92,13 @@ export default function DataPage() {
         <div className="shell">
           <h2 className="font-display text-head">Recipes.</h2>
           <p className="mt-4 max-w-xl text-body text-muted-field">
-            Importers only accept public-domain or Unlicense content. The
-            attribution stored with each recipe appears under its method.
+            Most collections are public domain or Unlicense. The Kaggle
+            collection is the exception: its licence is unverified, and each of
+            its recipes says so. The attribution stored with each recipe
+            appears under its method.
           </p>
 
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          <ul className="mt-10 grid gap-4 md:grid-cols-2">
             {recipeSources.map((source) => (
               <li
                 key={source.name}

@@ -59,10 +59,50 @@ permission must be obtained.
 ## Recipe corpora
 
 Recipe provenance is stored separately on `Recipe.license` and
-`Recipe.attribution`. The importers only accept public-domain or Unlicense
-content. See `backend/recipes/openrecipearchive.py`,
+`Recipe.attribution`. The Open Recipe Archive, Public Domain Recipes and USDA
+Team Nutrition importers only accept public-domain or Unlicense content. See
+`backend/recipes/openrecipearchive.py`,
 `backend/recipes/public_domain_recipes.py`, and
 `backend/recipes/management/commands/import_openrecipearchive.py`.
+
+### Kaggle 64K Dishes (licence unverified)
+
+`import_kaggle64k` loads `recipes_extended.csv` from the Kaggle dataset
+`wafaaelhusseini/extended-recipes-dataset-64k-dishes`, an annotated copy of
+`prashantsingh001/recipes-dataset-64k-dishes`. It was added at the owner's
+request, knowing the points below.
+
+- Kaggle lists both datasets as CC0, but that is the uploader's own label.
+  The extended dataset's description also says it used the base data "under
+  its stated license (CC BY 4.0)", which contradicts the CC0 label.
+- Neither dataset names where the recipes came from. The descriptions and
+  directions read like a scrape of a commercial recipe website, and a scraper
+  cannot place someone else's text in the public domain.
+- Each imported recipe therefore stores `license = "unverified: Kaggle CC0
+  claim"` and an attribution that says the original authors are not named.
+  The rows live in their own `kaggle-64k` source and collection, so they can
+  be removed with `import_kaggle64k --reset` without touching anything else.
+
+Before a commercial or public launch, either confirm the original source and
+its terms or remove this collection.
+
+The dataset's generated annotations (cuisine, course, diet flags, estimated
+times, difficulty, health score) are not imported. A sample check found the
+diet flags contradicted by the recipe's own ingredients for at least 19% of
+"gluten-free" recipes, 11% of "vegan" and 7% of "vegetarian" ones, and its
+halal and kosher flags only test for pork and shellfish. Cooker estimates its
+own dietary tags instead (`backend/recipes/diet.py`, `compute_diet`).
+
+## Dietary tags
+
+Dietary tags (vegetarian, vegan, dairy-free, gluten-free, nut-free) are
+estimated from each recipe's ingredient lines. A tag means no blocking
+ingredient was found; it is never a certification, and processed ingredients
+such as a bottled sauce are not looked inside. Halal and kosher are not
+estimated at all, because they depend on slaughter, certification and how
+meat and dairy are combined. Recipes instead list "contains pork", "contains
+alcohol" or "contains shellfish" when a line clearly names one. The UI shows
+these as estimates and tells users to check product labels.
 
 This document is an engineering summary, not legal advice. Review the current
 licence text before a commercial launch, especially if Open Food Facts is

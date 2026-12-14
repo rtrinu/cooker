@@ -9,6 +9,7 @@ import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { taxonomyLabel } from '../lib/labels'
+import { DIETS, ESTIMATE_NOTE, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const PAGE_SIZE = 20
@@ -75,6 +76,8 @@ export default function RecipesPage() {
   const q = params.get('q') ?? ''
   const category = params.get('category') ?? ''
   const cuisine = params.get('cuisine') ?? ''
+  const diets = parseDiets(params.get('diet'))
+  const diet = diets.join(',')
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
 
   const [kcalRange, setKcalRange] = useState<RangeValue>(() =>
@@ -119,7 +122,17 @@ export default function RecipesPage() {
   const recipes = useQuery({
     queryKey: [
       'recipes',
-      { q, category, cuisine, kcalMin, kcalMax, proteinMin, proteinMax, page },
+      {
+        q,
+        category,
+        cuisine,
+        diet,
+        kcalMin,
+        kcalMax,
+        proteinMin,
+        proteinMax,
+        page,
+      },
     ],
     // The limits travel with the page they produced: while the next page
     // loads, the previous one stays on screen and its flags must still be
@@ -129,6 +142,7 @@ export default function RecipesPage() {
         q,
         category,
         cuisine,
+        diet,
         ...limits,
         page,
         pageSize: PAGE_SIZE,
@@ -187,7 +201,8 @@ export default function RecipesPage() {
     kcalRange[1] < KCAL.max ||
     proteinRange[0] > PROTEIN.min ||
     proteinRange[1] < PROTEIN.max
-  const hasFilters = Boolean(q || category || cuisine) || hasNutritionFilters
+  const hasFilters =
+    Boolean(q || category || cuisine || diet) || hasNutritionFilters
   const total = recipes.data?.count
 
   return (
@@ -280,6 +295,35 @@ export default function RecipesPage() {
               </select>
             </div>
           </div>
+
+          <fieldset className="mt-6 border-t border-ink/15 pt-6">
+            <legend className="float-left w-full text-small font-semibold uppercase tracking-wide text-muted-field">
+              Diet
+            </legend>
+            <div className="clear-left flex flex-wrap gap-2 pt-4">
+              {DIETS.map((item) => {
+                const active = diets.includes(item.value)
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() =>
+                      updateParam('diet', toggleDiet(diets, item.value))
+                    }
+                    className={`inline-flex min-h-11 items-center border-2 border-ink px-4 text-small font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                      active ? 'bg-ink text-heat' : 'bg-transparent text-ink hover:bg-ink/10'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+            <p className="mt-4 max-w-2xl text-small text-muted-field">
+              {ESTIMATE_NOTE}
+            </p>
+          </fieldset>
 
           <div className="mt-6 border-t border-ink/15 pt-6">
             <p className="text-small font-semibold uppercase tracking-wide text-muted-field">

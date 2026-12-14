@@ -187,6 +187,18 @@ class Recipe(models.Model):
     attribution = models.TextField(blank=True)
     collection = models.CharField(max_length=100, blank=True)
 
+    # Dietary tags estimated from the ingredient lines by ``recipes.diet``.
+    # Each one is a claim that no blocking ingredient was found, never a
+    # certification; ``diet_contains`` names pork, alcohol or shellfish when
+    # a line clearly includes them. Kept current by the importers and by the
+    # ``compute_diet`` command.
+    is_vegetarian = models.BooleanField(default=False, db_index=True)
+    is_vegan = models.BooleanField(default=False, db_index=True)
+    is_dairy_free = models.BooleanField(default=False, db_index=True)
+    is_gluten_free = models.BooleanField(default=False, db_index=True)
+    is_nut_free = models.BooleanField(default=False, db_index=True)
+    diet_contains = models.JSONField(default=list, blank=True)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
@@ -198,6 +210,21 @@ class Recipe(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def diet(self):
+        """The estimated dietary tags, in display order."""
+        return [tag for tag, field in DIET_FIELDS.items() if getattr(self, field)]
+
+
+# Dietary tag (as shown and as accepted by the API) to its Recipe field.
+DIET_FIELDS = {
+    "vegetarian": "is_vegetarian",
+    "vegan": "is_vegan",
+    "dairy-free": "is_dairy_free",
+    "gluten-free": "is_gluten_free",
+    "nut-free": "is_nut_free",
+}
 
 
 class RecipeIngredient(models.Model):

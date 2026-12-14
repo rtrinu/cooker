@@ -31,6 +31,7 @@ export type RecipeQuery = {
   cuisine?: string
   contributor?: string
   tag?: string
+  diet?: string
   kcalMin?: number
   kcalMax?: number
   proteinMin?: number
@@ -50,6 +51,7 @@ export async function getRecipes({
   cuisine,
   contributor,
   tag,
+  diet,
   kcalMin,
   kcalMax,
   proteinMin,
@@ -66,6 +68,7 @@ export async function getRecipes({
           cuisine: cuisine || undefined,
           contributor: contributor || undefined,
           tag: tag || undefined,
+          diet: diet || undefined,
           kcal_min: kcalMin,
           kcal_max: kcalMax,
           protein_min: proteinMin,

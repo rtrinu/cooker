@@ -7,6 +7,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from recipes.management.commands.import_usda import positive_int
+from recipes.diet import DIET_UPDATE_FIELDS, apply_diet
 from recipes.matching import IngredientIndex
 from recipes.models import Ingredient, Recipe, RecipeIngredient
 from recipes.openrecipearchive import (
@@ -278,6 +279,8 @@ class Command(BaseCommand):
                     )
                 )
             RecipeIngredient.objects.bulk_create(rows)
+            apply_diet(recipe, [item.raw for item in parsed.ingredients])
+            recipe.save(update_fields=DIET_UPDATE_FIELDS)
         return created, len(rows)
 
     def _resolve(self, name):

@@ -289,6 +289,10 @@ export interface components {
             collection: string;
             /** License */
             license: string;
+            /** Diet */
+            diet: string[];
+            /** Diet Contains */
+            diet_contains: string[];
             nutrition?: components["schemas"]["NutritionOut"] | null;
             /** Nutrition Tier */
             nutrition_tier: string;
@@ -369,6 +373,10 @@ export interface components {
             collection: string;
             /** License */
             license: string;
+            /** Diet */
+            diet: string[];
+            /** Diet Contains */
+            diet_contains: string[];
             nutrition?: components["schemas"]["NutritionOut"] | null;
             /** Nutrition Tier */
             nutrition_tier: string;
@@ -552,6 +560,7 @@ export interface operations {
                 cuisine?: string | null;
                 contributor?: string | null;
                 tag?: string | null;
+                diet?: string | null;
                 kcal_min?: number | null;
                 kcal_max?: number | null;
                 protein_min?: number | null;

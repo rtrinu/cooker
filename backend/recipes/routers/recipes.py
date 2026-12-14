@@ -5,7 +5,7 @@ from ninja.errors import HttpError
 from ninja.pagination import PageNumberPagination, paginate
 
 from ..finder import find_recipes, pantry_terms
-from ..models import Recipe
+from ..models import DIET_FIELDS, Recipe
 from ..nutrition_filters import apply_nutrition_filters
 from ..schemas import FinderOut, RecipeDetailOut, RecipeListOut
 
@@ -33,6 +33,7 @@ def list_recipes(
     cuisine: str | None = None,
     contributor: str | None = None,
     tag: str | None = None,
+    diet: str | None = None,
     kcal_min: float | None = None,
     kcal_max: float | None = None,
     protein_min: float | None = None,
@@ -51,6 +52,17 @@ def list_recipes(
         # JSONField containment is not supported on SQLite, so fall back to a
         # text match against the serialized list. Good enough for filtering.
         recipes = recipes.filter(tags__icontains=tag)
+    if diet:
+        # Comma-separated, every tag must hold: "vegan,gluten-free".
+        for name in (part.strip() for part in diet.split(",")):
+            if not name:
+                continue
+            field = DIET_FIELDS.get(name)
+            if field is None:
+                raise HttpError(
+                    400, f"Unknown diet '{name}'; use {', '.join(DIET_FIELDS)}"
+                )
+            recipes = recipes.filter(**{field: True})
     return apply_nutrition_filters(
         recipes,
         kcal_min=kcal_min,

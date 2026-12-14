@@ -4,6 +4,7 @@ import { getRecipeBySlug } from '../api/client'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, LoadingRows } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
+import { containsLabel, dietLabel, ESTIMATE_NOTE } from '../lib/diet'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
@@ -257,6 +258,39 @@ export default function RecipeDetailPage() {
                   </p>
                 )}
               </div>
+
+              {(data.diet.length > 0 || data.diet_contains.length > 0) && (
+                <section
+                  aria-labelledby="diet-heading"
+                  className="on-ink mt-4 bg-ink p-6 text-field md:p-8"
+                >
+                  <h2
+                    id="diet-heading"
+                    className="font-display text-title text-heat"
+                  >
+                    Diet
+                  </h2>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {data.diet.map((item) => (
+                      <li
+                        key={item}
+                        className="border-2 border-heat px-3 py-1 text-small font-semibold text-heat"
+                      >
+                        {dietLabel(item)}
+                      </li>
+                    ))}
+                    {data.diet_contains.map((item) => (
+                      <li
+                        key={item}
+                        className="border-2 border-field/40 px-3 py-1 text-small font-semibold text-field"
+                      >
+                        {containsLabel(item)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 text-small text-field/60">{ESTIMATE_NOTE}</p>
+                </section>
+              )}
 
               <section
                 aria-label="Nutrition"

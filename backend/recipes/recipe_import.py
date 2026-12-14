@@ -22,6 +22,7 @@ from collections import namedtuple
 from django.db import transaction
 from django.utils.text import slugify
 
+from .diet import DIET_UPDATE_FIELDS, apply_diet
 from .directions import directions_text
 from .matching import IngredientIndex
 from .models import (
@@ -224,6 +225,9 @@ def save_recipe(data, slug=None, dry_run=False, metadata=None):
             # "sliced") that the canonical USDA name may not, so it is the
             # context for choosing between that food's household measures.
             pairs.append((ingredient, quantity, normalize_name(name)))
+
+        apply_diet(recipe, [name for _, name in lines])
+        recipe.save(update_fields=DIET_UPDATE_FIELDS)
 
         # Every recipe is measured from its ingredients, including one that
         # prints its own panel. The printed values become the reference that

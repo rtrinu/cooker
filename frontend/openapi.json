@@ -130,6 +130,22 @@
           },
           {
             "in": "query",
+            "name": "diet",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diet"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
             "name": "kcal_min",
             "schema": {
               "anyOf": [
@@ -846,6 +862,20 @@
             "title": "License",
             "type": "string"
           },
+          "diet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet",
+            "type": "array"
+          },
+          "diet_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet Contains",
+            "type": "array"
+          },
           "nutrition": {
             "anyOf": [
               {
@@ -883,6 +913,8 @@
           "source_year",
           "collection",
           "license",
+          "diet",
+          "diet_contains",
           "nutrition_tier",
           "nutrition_flags"
         ],
@@ -1102,6 +1134,20 @@
             "title": "License",
             "type": "string"
           },
+          "diet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet",
+            "type": "array"
+          },
+          "diet_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet Contains",
+            "type": "array"
+          },
           "nutrition": {
             "anyOf": [
               {
@@ -1154,6 +1200,8 @@
           "source_year",
           "collection",
           "license",
+          "diet",
+          "diet_contains",
           "nutrition_tier",
           "nutrition_flags",
           "directions",
