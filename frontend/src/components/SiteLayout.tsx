@@ -118,7 +118,7 @@ function SiteFooter() {
         </div>
 
         <p className="mt-14 text-small">
-          <a href="#main" className={footLink}>
+          <a href="#top" className={footLink}>
             Back to top
           </a>
         </p>
@@ -157,7 +157,7 @@ function RouteMain({ children }: { children?: ReactNode }) {
 
 export default function SiteLayout({ children }: { children?: ReactNode }) {
   return (
-    <div className="kitchen">
+    <div id="top" className="kitchen">
     <div className="wall lamplit flex min-h-svh flex-col">
       <a
         href="#main"
