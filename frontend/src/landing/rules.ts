@@ -49,6 +49,14 @@ export function pickDemo(items: DemoItem[], examples: DemoExample[]): DemoItem[]
   return [...found, ...missing]
 }
 
+// The rail's order. The finder ranks by distinct ingredients to buy, but a
+// ticket counts labels ("salt and pepper" is one ingredient, two labels), so
+// the rail re-sorts by the figure it prints. The sort is stable: ties keep the
+// finder's order, which already breaks them by coverage, then A to Z.
+export function byFewestToBuy<T extends { toBuy: number }>(hits: T[]): T[] {
+  return [...hits].sort((a, b) => a.toBuy - b.toBuy)
+}
+
 // Which of the three tie rules puts `a` ahead of `b`.
 export function decidingRule(a: DemoItem, b: DemoItem, mode: Mode): 0 | 1 | 2 {
   if (mode === 'most') {

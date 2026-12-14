@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ctaText, decidingRule, finderHref, pickDemo, tieRules } from '../src/landing/rules.ts'
+import { byFewestToBuy, ctaText, decidingRule, finderHref, pickDemo, tieRules } from '../src/landing/rules.ts'
 
 test('finder link carries labels and mode', () => {
   assert.equal(finderHref([], 'any'), '/finder')
@@ -49,4 +49,12 @@ test('the demo script peels a label off before it ends', async () => {
   const { DEMO } = await import('../src/landing/rules.ts')
   assert.ok(DEMO.script.some((s) => s.drop), 'one label comes down')
   assert.ok(DEMO.script.findIndex((s) => s.drop) > DEMO.script.findIndex((s) => s.add), 'after a label goes up')
+})
+
+test('rail puts the fewest labels to buy first and keeps finder order on ties', () => {
+  // The finder counts distinct ingredients; the rail counts labels, and
+  // "salt and pepper" is one ingredient but two labels.
+  const hits = [{ slug: 'a', toBuy: 3 }, { slug: 'b', toBuy: 2 }, { slug: 'c', toBuy: 3 }, { slug: 'd', toBuy: 2 }]
+  assert.deepEqual(byFewestToBuy(hits).map((h) => h.slug), ['b', 'd', 'a', 'c'])
+  assert.deepEqual(hits.map((h) => h.slug), ['a', 'b', 'c', 'd'])
 })

@@ -277,9 +277,11 @@ function renderRail(first) {
   const track_w = slotX(want.length) + 40
   track.style.width = track_w + 'px'
   track.style.height = Math.max(maxH + 44, window.innerWidth < 520 ? 460 : 600) + 'px'
-  // snap points, one per ticket, so a swipe lands on a ticket
+  // snap points, one per ticket, so a swipe lands a ticket in the first slot,
+  // under the lamp (the rail's scroll-padding is PAD, so each snap sits at the
+  // ticket's own left edge)
   track.querySelectorAll('.snap').forEach((s) => s.remove())
-  want.forEach((_, i) => { const s = document.createElement('i'); s.className = 'snap'; s.style.left = slotX(i) - PAD() + 'px'; track.appendChild(s) })
+  want.forEach((_, i) => { const s = document.createElement('i'); s.className = 'snap'; s.style.left = slotX(i) + 'px'; track.appendChild(s) })
   $('#top').classList.toggle('ready', !!hits[0] && hits[0].toBuy === 0)
   $('#top').classList.toggle('none', !hits.length)
   if (!hits.length) wrap.scrollLeft = 0
@@ -546,7 +548,7 @@ function railButtons() {
   $('#next').disabled = wrap.scrollLeft >= max
   $('.rail-nav').hidden = max <= 2
 }
-wrap.addEventListener('scroll', () => { railButtons(); placeLamps(); if (!reduced()) wake() }, { passive: true })
+wrap.addEventListener('scroll', () => { railButtons(); if (!reduced()) wake() }, { passive: true })
 $('#prev').addEventListener('click', () => wrap.scrollBy({ left: -(ticketW() + gapW()), behavior: reduced() ? 'auto' : 'smooth' }))
 $('#next').addEventListener('click', () => wrap.scrollBy({ left: ticketW() + gapW(), behavior: reduced() ? 'auto' : 'smooth' }))
 wrap.addEventListener('keydown', (e) => {
@@ -655,7 +657,9 @@ function placeLamps() {
   const pass = $('#top').getBoundingClientRect()
   const w = wrap.getBoundingClientRect()
   const tw = ticketW()
-  const cx = w.left - pass.left + slotX(0) + tw / 2 - wrap.scrollLeft
+  // the lamp hangs over the rail's first slot, not over No 01: scroll the
+  // rail and the tickets pass under it, and the lamp stays on screen
+  const cx = w.left - pass.left + slotX(0) + tw / 2
   const railTop = w.top - pass.top
   const lamp = box.querySelector('.lamp')
   const lw = lamp.offsetWidth || 210

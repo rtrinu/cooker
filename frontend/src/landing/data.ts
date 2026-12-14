@@ -10,7 +10,7 @@ import {
   type Nutrition,
   type RecipeList,
 } from '../api/client'
-import { DEMO, pickDemo, type DemoExample, type DemoItem, type Mode } from './rules'
+import { byFewestToBuy, DEMO, pickDemo, type DemoExample, type DemoItem, type Mode } from './rules'
 
 export type LandingRecipe = {
   slug: string
@@ -277,7 +277,7 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
           coverage: item.pantry_coverage,
         }
       })
-      return { hits, unmatched: res.unmatched, count: res.count }
+      return { hits: byFewestToBuy(hits), unmatched: res.unmatched, count: res.count }
     },
     detail(slug) {
       let p = details.get(slug)
