@@ -71,6 +71,32 @@ KaggleRecipe = namedtuple(
 )
 
 
+UNCLOSED_SIZE = re.compile(
+    r"\((?P<size>\s*[\d.\s/-]+\s*-?\s*(?:fluid ounces?|fl\.? oz|ounces?|oz|pounds?|"
+    r"lbs?|inch(?:es)?|ml|milliliters?|l|liters?|grams?|g|kg))\b(?![^(]*\))",
+    re.I,
+)
+
+
+def _balance_brackets(line):
+    """Repair an opening bracket the source never closed.
+
+    ``1 (10-ounce can soup`` becomes ``1 (10-ounce) can soup`` so the package
+    size is read as a size; a bracket with no size after it
+    (``1 ( fresh ginger``) is dropped.
+    """
+    if line.count("(") <= line.count(")"):
+        return line
+    line = UNCLOSED_SIZE.sub(lambda match: f"({match.group('size').strip()})", line, count=1)
+    surplus = line.count("(") - line.count(")")
+    characters = list(line)
+    for index in range(len(characters) - 1, -1, -1):
+        if surplus > 0 and characters[index] == "(":
+            characters[index] = " "
+            surplus -= 1
+    return " ".join("".join(characters).split())
+
+
 def _json_list(value):
     """Return the strings in a JSON array cell; anything else is empty."""
     try:
@@ -136,9 +162,12 @@ def parse_row(row, categories=None):
         return None
     ingredients = []
     for line in _json_list(row.get("ingredients_raw")):
-        item = parse_ingredient(line)
-        if item is not None:
-            ingredients.append(ParsedIngredient(*item))
+        item = parse_ingredient(_balance_brackets(line))
+        if item is None or not item[1].strip("() "):
+            continue
+        quantity, name, _ = item
+        # The report and the gram resolver read the source wording as given.
+        ingredients.append(ParsedIngredient(quantity, name, line))
     steps = _json_list(row.get("directions_raw"))
     directions = "\n".join(steps)
     if not ingredients or not directions:

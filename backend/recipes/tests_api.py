@@ -256,8 +256,10 @@ class ApiTests(TestCase):
         response = self.client.get("/recipes/", query_params={"protein_min": 50})
         self.assertEqual(response.json()["count"], 0)
 
-    def _panel(self, name, kcal, protein, used, total, method="computed"):
-        recipe = Recipe.objects.create(name=name, servings=1)
+    def _panel(
+        self, name, kcal, protein, used, total, method="computed", servings=1
+    ):
+        recipe = Recipe.objects.create(name=name, servings=servings)
         Nutrition.objects.create(
             recipe=recipe,
             kcal=kcal,
@@ -287,6 +289,24 @@ class ApiTests(TestCase):
                 ("Pickled Beets", "unknown", ["unknown"]),
             ],
         )
+
+    def test_nutrition_filter_keeps_recipes_without_servings_flagged(self):
+        # With no serving count the panel holds the whole recipe, so neither
+        # limit can be judged per serving: a whole cake is not one serving.
+        self._panel("Whole Cake", 3200, 40, used=6, total=6, servings=None)
+        self._panel("Tiny Dip", 90, 1, used=3, total=3, servings=None)
+        self._panel("Printed Soup", 3000, 12, used=0, total=0, method="source",
+                    servings=None)
+        for params in ({"kcal_max": 400}, {"kcal_min": 200}):
+            items = self.client.get("/recipes/", query_params=params).json()["items"]
+            flags = {i["name"]: i["nutrition_flags"] for i in items}
+            self.assertEqual(flags["Whole Cake"], ["per-serving-unknown"])
+            self.assertEqual(flags["Tiny Dip"], ["per-serving-unknown"])
+            self.assertEqual(list(flags)[-2:], ["Tiny Dip", "Whole Cake"])
+        items = self.client.get(
+            "/recipes/", query_params={"kcal_max": 400}
+        ).json()["items"]
+        self.assertNotIn("Printed Soup", [i["name"] for i in items])
 
     def test_nutrition_min_filter_on_lower_bound(self):
         self._panel("Chili", 400, 30, used=7, total=9)

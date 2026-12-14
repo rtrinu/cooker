@@ -71,6 +71,17 @@ class ParseRowTests(SimpleTestCase):
         self.assertTrue(parsed.slug.startswith("k64-easy-penne"))
         self.assertNotIn("korean", parsed.tags)
 
+    def test_unclosed_brackets_from_the_source_are_dropped(self):
+        parsed = parse_row(
+            row(ingredients=["1 (10-ounce can tomato soup", "1 ( fresh ginger, minced", "1 ½ cups ("])
+        )
+
+        self.assertEqual(
+            [(item.quantity, item.name) for item in parsed.ingredients],
+            [("1 can", "tomato soup"), ("1", "fresh ginger")],
+        )
+        self.assertEqual(parsed.ingredients[0].raw, "1 (10-ounce can tomato soup")
+
     def test_rejects_rows_without_title_ingredients_or_directions(self):
         self.assertIsNone(parse_row(row(recipe_title="  ")))
         self.assertIsNone(parse_row(row(ingredients=[])))

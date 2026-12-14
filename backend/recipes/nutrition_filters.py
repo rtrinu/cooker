@@ -10,6 +10,13 @@ dropped, and recipes with no panel at all stay too, flagged unknown.
 Filtered results are ordered by tier -- full panels, then lower bounds, then
 no panel -- and alphabetically within each tier. The filter and the order run
 in the database so pagination stays correct.
+
+A computed panel for a recipe with no serving count holds the whole recipe,
+so its per-serving value is unknown: a whole cake is not one serving. Those
+recipes stay in filtered results, flagged ``per-serving-unknown`` and ordered
+after the lower bounds, instead of being judged as if the batch were one
+portion. A printed (``source``) panel is already per serving and is judged
+normally.
 """
 
 from django.db.models import BooleanField, Case, F, IntegerField, Q, Value, When
@@ -22,6 +29,7 @@ FLAG_CODES = (
     "kcal-may-fall-short",
     "protein-may-exceed",
     "protein-may-fall-short",
+    "per-serving-unknown",
     "unknown",
 )
 
@@ -83,8 +91,17 @@ def apply_nutrition_filters(
         )
     )
     no_panel = Q(nutrition__isnull=True)
-    lower_bound = Q(tier_rank=LOWER_BOUND)
-    flags = {_annotation("unknown"): _flag(no_panel)}
+    no_servings = (
+        (Q(servings__isnull=True) | Q(servings=0))
+        & Q(nutrition__isnull=False)
+        & ~Q(nutrition__method="source")
+    )
+    unjudged = no_panel | no_servings
+    lower_bound = Q(tier_rank=LOWER_BOUND) & ~no_servings
+    flags = {
+        _annotation("unknown"): _flag(no_panel),
+        _annotation("per-serving-unknown"): _flag(no_servings),
+    }
 
     for name, field in NUTRIENTS:
         minimum, maximum = limits[name]
@@ -92,16 +109,25 @@ def apply_nutrition_filters(
         if maximum is not None:
             # A floor above the maximum definitely fails; at or below it, the
             # true value may still be higher.
-            recipes = recipes.filter(no_panel | Q(**{f"{value}__lte": maximum}))
+            recipes = recipes.filter(unjudged | Q(**{f"{value}__lte": maximum}))
             flags[_annotation(f"{name}-may-exceed")] = _flag(lower_bound)
         if minimum is not None:
             # A floor below the minimum may still reach it once the missing
             # lines are counted.
             recipes = recipes.filter(
-                no_panel | lower_bound | Q(**{f"{value}__gte": minimum})
+                unjudged | lower_bound | Q(**{f"{value}__gte": minimum})
             )
             flags[_annotation(f"{name}-may-fall-short")] = _flag(
                 lower_bound & Q(**{f"{value}__lt": minimum})
             )
 
-    return recipes.annotate(**flags).order_by("tier_rank", "name")
+    order_rank = Case(
+        When(no_panel, then=Value(3)),
+        When(no_servings, then=Value(2)),
+        When(lower_bound, then=Value(1)),
+        default=Value(0),
+        output_field=IntegerField(),
+    )
+    return recipes.annotate(**flags, order_rank=order_rank).order_by(
+        "order_rank", "name"
+    )
