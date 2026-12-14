@@ -225,7 +225,7 @@ export default function RecipesPage() {
               <h1 className="hero-rise font-display text-poster">Recipes</h1>
               <p className="mt-6 max-w-xl text-lead text-ink/80">
                 Search every recipe by name, then narrow the list by category,
-                cuisine, calories and protein. Open one to see its ingredients,
+                cuisine, diet, calories and protein. Open one to see its ingredients,
                 method, nutrition and original source.
               </p>
             </div>
