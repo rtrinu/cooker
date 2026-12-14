@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getRecipeBySlug } from '../api/client'
+import { Breadcrumb } from '../components/PageHero'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, LoadingRows } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
@@ -23,7 +24,7 @@ export default function RecipeDetailPage() {
 
   if (recipe.isPending) {
     return (
-      <section className="min-h-[60svh] bg-heat">
+      <section className="min-h-[60svh]">
         <div className="shell pt-12 md:pt-16">
           <LoadingRows label="Loading recipe" rows={3} />
         </div>
@@ -33,17 +34,14 @@ export default function RecipeDetailPage() {
 
   if (recipe.isError) {
     return (
-      <section className="min-h-[60svh] bg-heat">
+      <section className="min-h-[60svh]">
         <div className="shell pt-12 md:pt-16">
           <ErrorState
             message={(recipe.error as Error).message}
             onRetry={() => recipe.refetch()}
           />
-          <p className="mt-6 text-small">
-            <Link
-              to="/recipes"
-              className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-            >
+          <p className="mt-8 text-small">
+            <Link to="/recipes" className="text-link inline-flex min-h-11 items-center">
               Back to recipes
             </Link>
           </p>
@@ -90,9 +88,6 @@ export default function RecipeDetailPage() {
       : 'From the recipe’s printed nutrition panel.'
     : ''
   const pantryActive = pantryTerms.length > 0
-  const pantryMatches = data.ingredients.filter((item) =>
-    pantryTerms.some((term) => termsTouch(term, item.ingredient.name)),
-  )
   const pantryMissing = data.ingredients.filter(
     (item) =>
       !pantryTerms.some((term) => termsTouch(term, item.ingredient.name)),
@@ -118,303 +113,338 @@ export default function RecipeDetailPage() {
 
   return (
     <article>
-      <section className="bg-heat">
-        <div className="shell pb-12 pt-8 md:pb-16 md:pt-10">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex min-w-0 items-center gap-x-1 whitespace-nowrap text-small text-ink/80"
-          >
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-            >
-              Home
-            </Link>
-            <span aria-hidden="true"> / </span>
-            <Link
-              to="/recipes"
-              className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-            >
-              Recipes
-            </Link>
-            <span aria-hidden="true"> / </span>
-            <span className="min-w-0 truncate">{data.name}</span>
-          </nav>
+      <section>
+        <div className="shell pb-12 pt-6 md:pb-16">
+          <Breadcrumb
+            trail={[{ to: '/recipes', label: 'Recipes' }]}
+            current={data.name}
+          />
 
-          <header className="mt-6">
-            <h1 className="hero-rise max-w-5xl font-display text-poster">
+          <header className="mt-4">
+            <h1 className="hero-rise h-poster max-w-[18ch] text-cream">
               {data.name}
             </h1>
 
             {data.description && (
-              <p className="mt-6 max-w-2xl text-lead text-ink/80">
+              <p className="mt-6 max-w-[52ch] text-lead text-cream">
                 {data.description}
               </p>
             )}
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <ButtonLink to={resultHref}>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <ButtonLink to={resultHref} tone="quiet">
                 {pantryActive ? 'Back to results' : 'Browse all recipes'}
               </ButtonLink>
               {meta.length > 0 && (
-                <p className="text-small text-ink/80">{meta.join(' · ')}</p>
+                <p className="meta-chip">{meta.join(' · ')}</p>
               )}
             </div>
           </header>
         </div>
       </section>
 
-      <section className="bg-field section-sm">
-        <div className="shell">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-8">
-            <aside className="lg:col-span-4">
-              <div className="on-ink bg-ink p-6 text-field md:p-8">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-display text-title text-heat">
-                    Ingredients
-                  </h2>
-                  <span className="text-small text-field/60">
-                    {data.ingredients.length}
-                  </span>
-                </div>
+      <section className="pb-[clamp(4.5rem,9vw,8rem)] pt-6">
+        <div className="shell grid items-start gap-14 lg:grid-cols-12 lg:gap-10">
+          <aside className="space-y-14 lg:col-span-5">
+            <IngredientsTicket
+              ingredients={data.ingredients}
+              pantryActive={pantryActive}
+              pantryTerms={pantryTerms}
+              missing={pantryMissing}
+              servingLine={[
+                data.servings ? `Serves ${data.servings}` : '',
+                data.serving_size,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
 
-                {pantryActive && (
-                  <div className="mt-5 bg-field/10 px-4 py-4">
-                    <p className="font-display text-title text-heat">
-                      {pantryMatches.length} of {data.ingredients.length}
-                    </p>
-                    <p className="mt-1 text-small text-field/60">
-                      in your ingredients
-                    </p>
-                    {pantryMissing.length > 0 && (
-                      <p className="mt-3 text-small text-field/70">
-                        Still needed:{' '}
-                        {pantryMissing
-                          .slice(0, 4)
-                          .map((item) => item.ingredient.name)
-                          .join(', ')}
-                        {pantryMissing.length > 4
-                          ? ` and ${pantryMissing.length - 4} more`
-                          : ''}
-                        .
-                      </p>
-                    )}
+            <section
+              aria-labelledby="nutrition-heading"
+              className="paper rotate-[0.5deg] px-6 py-7 md:px-8"
+            >
+              <h2 id="nutrition-heading" className="h-title">
+                Nutrition
+              </h2>
+              {data.nutrition ? (
+                <>
+                  <div className="mt-4">
+                    <NutritionFacts
+                      nutrition={data.nutrition}
+                      servings={data.servings}
+                    />
                   </div>
-                )}
-
-                <ul className="mt-6 space-y-1">
-                  {data.ingredients.map((item) => {
-                    const have =
-                      pantryActive &&
-                      pantryTerms.some((term) =>
-                        termsTouch(term, item.ingredient.name),
-                      )
-                    return (
-                      <li
-                        key={item.id}
-                        className="flex items-start gap-4 px-2 py-2 odd:bg-field/5"
-                      >
-                        <span className="w-24 shrink-0 text-small tabular-nums text-field/60">
-                          <span className="block">
-                            {item.quantity_text || '—'}
-                          </span>
-                          {item.grams != null && (
-                            <span
-                              className="block text-field/50"
-                              title={item.grams_detail || undefined}
-                            >
-                              {formatWeight(item.grams)}
-                            </span>
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1 text-body font-semibold">
-                          {item.ingredient.name}
-                        </span>
-                        {pantryActive && (
-                          <span
-                            className={`shrink-0 px-2 py-0.5 text-small font-semibold ${
-                              have
-                                ? 'bg-heat text-ink'
-                                : 'bg-field/10 text-field/60'
-                            }`}
-                          >
-                            {have ? 'have' : 'need'}
-                          </span>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
-
-                {(data.servings || data.serving_size) && (
-                  <p className="mt-6 text-small text-field/60">
-                    {[
-                      data.servings ? `Serves ${data.servings}` : '',
-                      data.serving_size,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                  <p className="mt-5 text-small text-print-soft">
+                    {data.servings
+                      ? 'Per serving and for the whole recipe. '
+                      : 'Per serving. Whole-recipe totals need a serving count. '}
+                    {nutritionNote}
                   </p>
-                )}
-              </div>
 
-              <section
-                aria-label="Nutrition"
-                className="on-ink mt-4 bg-ink p-6 text-field md:p-8"
-              >
-                <h2 className="font-display text-title text-heat">Nutrition</h2>
-                {data.nutrition ? (
-                  <>
-                    <div className="mt-6">
-                      <NutritionFacts
-                        nutrition={data.nutrition}
-                        servings={data.servings}
-                        inverse
-                      />
-                    </div>
-                    <p className="mt-6 text-small text-field/60">
-                      {data.servings
-                        ? 'Per serving and for the whole recipe. '
-                        : 'Per serving. Whole-recipe totals need a serving count. '}
-                      {nutritionNote}
+                  {nutritionPrimary && (
+                    <p className="mt-3 text-small">
+                      <span className="marked font-semibold">
+                        {nutritionPrimary.label}.
+                      </span>{' '}
+                      {nutritionPrimary.code === 'partial'
+                        ? `Only ${data.nutrition.lines_used} of ${data.nutrition.lines_total} ingredients could be measured.`
+                        : nutritionPrimary.detail}
                     </p>
+                  )}
 
-                    {nutritionPrimary && (
-                      <p className="mt-3 text-small text-heat">
-                        <span className="font-semibold">
-                          {nutritionPrimary.label}.
-                        </span>{' '}
-                        {nutritionPrimary.code === 'partial'
-                          ? `Only ${data.nutrition.lines_used} of ${data.nutrition.lines_total} ingredients could be measured.`
-                          : nutritionPrimary.detail}
-                      </p>
-                    )}
-
-                    {nutritionNotes.length > 0 && (
-                      <details className="group mt-5 border-t border-field/15 pt-5">
-                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-small font-semibold text-field/80 [&::-webkit-details-marker]:hidden">
-                          <span>
-                            How this estimate was built
-                            {nutritionNotes.length > 1
-                              ? ` (${nutritionNotes.length} notes)`
-                              : ''}
-                          </span>
-                          <span
-                            aria-hidden="true"
-                            className="text-lead leading-none text-heat transition-transform group-open:rotate-45"
-                          >
-                            +
-                          </span>
-                        </summary>
-                        <ul className="mt-2 space-y-3">
-                          {nutritionNotes.map((flag) => (
-                            <li
-                              key={flag.code}
-                              className="text-small text-field/70"
-                            >
-                              <span className="font-semibold text-field/90">
-                                {flag.label}.
-                              </span>{' '}
-                              {flag.detail}
-                            </li>
-                          ))}
-                        </ul>
-                      </details>
-                    )}
-                  </>
-                ) : (
-                  <p className="mt-4 text-small text-field/70">
+                  {nutritionNotes.length > 0 && (
+                    <EstimateNotes notes={nutritionNotes} />
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="mt-4 border-t-[6px] border-print pt-4 font-print text-small font-bold uppercase">
+                    kcal not measured
+                  </p>
+                  <p className="mt-2 text-small text-print-soft">
                     This recipe doesn’t have enough measured ingredients for a
                     reliable nutrition estimate. Cooker won’t invent a figure.
                   </p>
-                )}
-              </section>
-            </aside>
+                </>
+              )}
+            </section>
+          </aside>
 
-            <div className="lg:col-span-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-4">
-                <h2 className="font-display text-head">Method</h2>
-                <p className="text-small text-muted-field">
+          <div className="min-w-0 space-y-14 lg:col-span-7">
+            <section
+              aria-labelledby="method-heading"
+              className="paper torn px-6 pt-8 [--torn-pad:2.5rem] md:px-10 md:pt-10"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-4 border-b-2 border-dashed border-print pb-4">
+                <h2 id="method-heading" className="h-head text-[clamp(2.25rem,1.6rem+2vw,3.25rem)]">
+                  Method
+                </h2>
+                <p className="dots text-[0.9375rem]">
                   {steps.length} {steps.length === 1 ? 'step' : 'steps'}
                 </p>
               </div>
 
-              <ol className="mt-8 list-decimal space-y-7 pl-6 marker:font-display marker:text-lead marker:text-ink/60">
+              <ol className="mt-7 space-y-6">
                 {steps.map((step, index) => (
-                  <li key={index} className="pl-2">
-                    <p className="max-w-[62ch] text-body">{step}</p>
+                  <li key={index} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="font-serif text-[1.75rem] font-semibold leading-none tabular-nums text-print/70"
+                    >
+                      {index + 1}
+                    </span>
+                    <p className="max-w-[62ch] text-body">
+                      <span className="sr-only">Step {index + 1}. </span>
+                      {step}
+                    </p>
                   </li>
                 ))}
               </ol>
+            </section>
 
-              {hasSource && (
-                <section
-                  aria-labelledby="source-heading"
-                  className="mt-12 border-t-2 border-ink/15 pt-7"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                    <h2
-                      id="source-heading"
-                      className="font-display text-title"
-                    >
-                      Source
-                    </h2>
-                    {data.license && (
-                      <p className="text-small font-semibold uppercase tracking-wide text-muted-field">
-                        {licenseLabel(data.license)}
-                      </p>
-                    )}
-                  </div>
+            {hasSource && (
+              <SourceDocket
+                attribution={attribution}
+                collection={data.collection}
+                license={data.license}
+                sourceUrl={data.source_url}
+              />
+            )}
 
-                  {attribution && (
-                    <p className="mt-4 max-w-[62ch] text-body text-ink/80">
-                      {attribution}
-                    </p>
-                  )}
-
-                  <div className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-small">
-                    {data.source_url && (
-                      <a
-                        href={data.source_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-                      >
-                        Read the original source →
-                      </a>
-                    )}
-                    {data.collection && (
-                      <span className="text-muted-field">
-                        Collection: {taxonomyLabel(data.collection)}
-                      </span>
-                    )}
-                    <Link
-                      to="/data"
-                      className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-                    >
-                      How Cooker credits data
-                    </Link>
-                  </div>
-                </section>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4">
+              {taxonomy.length > 0 && (
+                <p className="max-w-xl text-small text-cream-soft">
+                  {taxonomy.join(' · ')}
+                </p>
               )}
-
-              <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-4">
-                {taxonomy.length > 0 && (
-                  <p className="max-w-xl text-small text-muted-field">
-                    {taxonomy.join(' · ')}
-                  </p>
-                )}
-                <Link
-                  to="/recipes"
-                  className="inline-flex min-h-11 items-center text-small font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-                >
-                  All recipes
-                </Link>
-              </div>
+              <Link to="/recipes" className="text-link inline-flex min-h-11 items-center text-small">
+                All recipes
+              </Link>
             </div>
           </div>
         </div>
       </section>
     </article>
+  )
+}
+
+type Line = Awaited<ReturnType<typeof getRecipeBySlug>>['ingredients'][number]
+
+function IngredientsTicket({
+  ingredients,
+  pantryActive,
+  pantryTerms,
+  missing,
+  servingLine,
+}: {
+  ingredients: Line[]
+  pantryActive: boolean
+  pantryTerms: string[]
+  missing: Line[]
+  servingLine: string
+}) {
+  return (
+    <section
+      aria-labelledby="ingredients-heading"
+      className="paper torn clip -rotate-[0.6deg] px-6 pt-9 font-print text-[0.875rem] leading-normal [--torn-pad:1.75rem] md:px-8"
+    >
+      <div className="dots flex justify-between gap-3 border-b-2 border-dashed border-print pb-2.5 text-[0.9375rem]">
+        <h2 id="ingredients-heading">Ingredients</h2>
+        <span>{ingredients.length}</span>
+      </div>
+
+      {pantryActive && (
+        <div className="mt-5 border-b-2 border-dashed border-print pb-5">
+          {missing.length === 0 ? (
+            <span className="stamp rotate-[-6deg] border-[4px] px-3 font-serif text-[1.75rem] font-semibold normal-case tracking-normal text-stamp">
+              Ready to cook
+            </span>
+          ) : (
+            <p className="flex items-baseline gap-2.5">
+              <span className="font-serif text-[2.75rem] font-semibold leading-[0.8] tabular-nums">
+                {missing.length}
+              </span>
+              <span className="font-bold uppercase">
+                to buy · {ingredients.length - missing.length} of{' '}
+                {ingredients.length} in your kitchen
+              </span>
+            </p>
+          )}
+        </div>
+      )}
+
+      <ul className="mt-3">
+        {ingredients.map((item) => {
+          const need =
+            pantryActive &&
+            !pantryTerms.some((term) => termsTouch(term, item.ingredient.name))
+          return (
+            <li
+              key={item.id}
+              className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[6.5rem_minmax(0,1fr)] border-b border-dashed border-rule py-2 last:border-b-0"
+            >
+              <span className="tabular-nums text-print-soft">
+                <span className="block">{item.quantity_text || '—'}</span>
+                {item.grams != null && (
+                  <span className="block text-[0.75rem]" title={item.grams_detail || undefined}>
+                    {formatWeight(item.grams)}
+                  </span>
+                )}
+              </span>
+              <span className="flex min-w-0 items-start gap-2">
+                {pantryActive && (
+                  <>
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" className="mt-[4px] shrink-0">
+                      {need ? (
+                        <rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                      ) : (
+                        <path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      )}
+                    </svg>
+                    <span className="sr-only">{need ? 'Need: ' : 'Have: '}</span>
+                  </>
+                )}
+                <span className={need ? 'font-bold' : ''}>
+                  {need ? (
+                    <span className="marked">{item.ingredient.name}</span>
+                  ) : (
+                    item.ingredient.name
+                  )}
+                </span>
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+
+      {servingLine && (
+        <p className="mt-4 border-t-2 border-dashed border-print pt-3 font-bold uppercase">
+          {servingLine}
+        </p>
+      )}
+    </section>
+  )
+}
+
+function EstimateNotes({ notes }: { notes: ReturnType<typeof nutritionWarnings> }) {
+  return (
+    <details className="group mt-5 border-t-2 border-dashed border-print pt-3">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-print text-[0.8125rem] font-bold uppercase [&::-webkit-details-marker]:hidden">
+        <span>
+          How this estimate was built
+          {notes.length > 1 ? ` (${notes.length} notes)` : ''}
+        </span>
+        <svg
+          aria-hidden="true"
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          className="transition-transform group-open:rotate-45"
+        >
+          <path d="M2 7h10M7 2v10" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+      </summary>
+      <ul className="mt-2 space-y-3">
+        {notes.map((flag) => (
+          <li key={flag.code} className="text-small text-print-soft">
+            <span className="font-semibold text-print">{flag.label}.</span>{' '}
+            {flag.detail}
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+function SourceDocket({
+  attribution,
+  collection,
+  license,
+  sourceUrl,
+}: {
+  attribution: string
+  collection: string
+  license: string
+  sourceUrl: string
+}) {
+  return (
+    <section
+      aria-labelledby="source-heading"
+      className="paper clip -rotate-[0.8deg] px-6 pb-8 pt-9 font-print text-[0.875rem] md:px-8"
+    >
+      <h2 id="source-heading" className="h-title">
+        Source
+      </h2>
+      <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 border-t-2 border-dashed border-print pt-4">
+        {attribution && (
+          <>
+            <dt className="font-bold uppercase">From</dt>
+            <dd>{attribution}</dd>
+          </>
+        )}
+        {collection && (
+          <>
+            <dt className="font-bold uppercase">Collection</dt>
+            <dd>{taxonomyLabel(collection)}</dd>
+          </>
+        )}
+        {license && (
+          <>
+            <dt className="font-bold uppercase">Licence</dt>
+            <dd>{licenseLabel(license)}</dd>
+          </>
+        )}
+      </dl>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1">
+        {sourceUrl && (
+          <a href={sourceUrl} target="_blank" rel="noreferrer" className="print-link">
+            Read the original source →
+          </a>
+        )}
+        <Link to="/data" className="print-link">
+          How Cooker credits data
+        </Link>
+      </div>
+    </section>
   )
 }

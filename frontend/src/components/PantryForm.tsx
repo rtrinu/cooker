@@ -15,8 +15,8 @@ type PantryFormProps = {
   initialValue?: string
   onSubmit: (value: string) => void
   compact?: boolean
-  hero?: boolean
-  support?: ReactNode
+  // Extra actions shown beside Browse ingredients.
+  actions?: ReactNode
   id?: string
   status?: ButtonStatus
 }
@@ -25,8 +25,7 @@ export default function PantryForm({
   initialValue = '',
   onSubmit,
   compact = false,
-  hero = false,
-  support,
+  actions,
   id = 'pantry',
   ...submitButton
 }: PantryFormProps) {
@@ -75,23 +74,42 @@ export default function PantryForm({
   }
 
   const selectedList = uniqueTerms.length > 0 && (
-    <ul className="mt-4 flex max-w-3xl flex-wrap gap-2" aria-label="Your ingredients">
-      {uniqueTerms.map((term) => (
-        <li key={term}>
-          <button
-            type="button"
-            onClick={() => toggleIngredient(term)}
-            className="group inline-flex min-h-11 items-center gap-2 bg-ink px-3 py-1 text-small font-semibold text-heat transition-[background-color,color,box-shadow] hover:bg-field hover:text-ink hover:shadow-[inset_0_0_0_2px_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-          >
-            {term}
-            <span aria-hidden="true" className="text-body leading-none">
-              ×
-            </span>
-            <span className="sr-only">Remove</span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="mt-6">
+      <p className="text-small font-semibold">
+        In your kitchen
+        <span className="ml-3 font-medium text-cream-soft">
+          {uniqueTerms.length} {uniqueTerms.length === 1 ? 'label' : 'labels'}
+        </span>
+      </p>
+      <ul className="mt-3 flex max-w-3xl flex-wrap gap-x-2 gap-y-2.5" aria-label="Your ingredients">
+        {uniqueTerms.map((term) => (
+          <li key={term}>
+            <button
+              type="button"
+              onClick={() => toggleIngredient(term)}
+              className="tape group"
+            >
+              {term}
+              <svg
+                aria-hidden="true"
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                className="opacity-45 transition-opacity group-hover:opacity-90"
+              >
+                <path
+                  d="M2.5 2.5l7 7M9.5 2.5l-7 7"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="sr-only">Remove</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 
   function closePicker() {
@@ -100,35 +118,38 @@ export default function PantryForm({
   }
 
   const pickerToggle = (
-    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-      <button
-        ref={pickerButtonRef}
-        type="button"
-        onClick={() => setPickerOpen((current) => !current)}
-        aria-expanded={pickerOpen}
-        aria-controls={pickerId}
-        className="inline-flex min-h-11 items-center gap-2 bg-ink px-4 text-small font-semibold text-heat transition-[background-color,color,box-shadow] hover:bg-field hover:text-ink hover:shadow-[inset_0_0_0_2px_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
-      >
-        <span aria-hidden="true" className="text-body leading-none">
-          {pickerOpen ? '−' : '+'}
-        </span>
-        Browse ingredients
-      </button>
-    </div>
+    <button
+      ref={pickerButtonRef}
+      type="button"
+      onClick={() => setPickerOpen((current) => !current)}
+      aria-expanded={pickerOpen}
+      aria-controls={pickerId}
+      className="btn btn-quiet"
+    >
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+        <path
+          d={pickerOpen ? 'M2 7h10' : 'M2 7h10M7 2v10'}
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+      Browse ingredients
+    </button>
   )
 
   const suggestionList = suggestions.length > 0 && (
-    <div className="mt-4 max-w-3xl">
-      <p className="text-small text-ink/80">Add an ingredient</p>
-      <ul className="mt-2 flex flex-wrap gap-2" aria-label="Ingredient suggestions">
+    <div className="mt-6 max-w-3xl">
+      <p className="text-small font-semibold">More labels</p>
+      <ul className="mt-3 flex flex-wrap gap-x-2 gap-y-2.5" aria-label="Ingredient suggestions">
         {suggestions.map((name) => (
           <li key={name}>
             <button
               type="button"
               onClick={() => addIngredient(name)}
-              className="min-h-11 bg-ink px-3 py-2 text-small font-semibold text-heat transition-[background-color,color,box-shadow] hover:bg-field hover:text-ink hover:shadow-[inset_0_0_0_2px_var(--color-ink)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink"
+              className="tape tape-faded"
             >
-              {name}
+              + {name}
             </button>
           </li>
         ))}
@@ -147,16 +168,13 @@ export default function PantryForm({
     </div>
   )
 
-  if (hero) {
-    return (
-      <form onSubmit={handleSubmit} className="mt-10 md:mt-14">
-        <h1 className="font-display text-poster">
-          Cook from<span className="sr-only"> what you have</span>
-        </h1>
-        <div className="mt-3 bg-ink px-3 py-1 focus-within:outline-3 focus-within:outline-offset-[-3px] focus-within:outline-heat md:px-5">
-          <label htmlFor={id} className="sr-only">
-            Ingredients you already have
-          </label>
+  return (
+    <form onSubmit={handleSubmit} className={compact ? 'mt-0' : 'mt-9'}>
+      <label htmlFor={id} className="text-small font-semibold">
+        Ingredients you already have
+      </label>
+      <div className="mt-3 flex max-w-3xl flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="tape-field min-w-0 flex-1">
           <GhostInput
             id={id}
             type="text"
@@ -164,72 +182,33 @@ export default function PantryForm({
             onValueChange={setValue}
             ghost={ghost}
             onAccept={addIngredient}
-            ghostClassName="py-1 pr-14 font-display text-poster text-heat/50"
+            wrapperClassName="flex min-w-0 flex-1"
+            ghostClassName="px-5 pr-14 pt-1 font-hand text-[1.625rem] text-tape-ink/40"
             onClear={() => setValue('')}
-            placeholder="what you have"
+            placeholder="eggs, flour, butter"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             aria-describedby={`${id}-hint`}
-            className="w-full bg-transparent py-1 pr-14 font-display text-poster text-heat outline-none placeholder:text-heat/80"
+            className="min-h-[58px] w-full min-w-0 bg-transparent px-5 pr-14 pt-1 font-hand text-[1.625rem] leading-none text-tape-ink outline-none"
           />
         </div>
-
-        {support && <div className="mt-5 max-w-2xl">{support}</div>}
-
-        {selectedList}
-
-        <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Button type="submit" tone="ink" status={submitButton.status}>
-            Find recipes
-          </Button>
-          <p id={`${id}-hint`} className="text-small text-ink/80">
-            Separate ingredients with commas. Partial matches count.
-          </p>
-        </div>
-
-        {pickerToggle}
-        {picker}
-        {suggestionList}
-      </form>
-    )
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className={compact ? 'mt-6' : 'mt-9'}>
-      <label htmlFor={id} className="sr-only">
-        Ingredients you already have
-      </label>
-      <div className="flex max-w-3xl flex-col gap-2 sm:flex-row">
-        <GhostInput
-          id={id}
-          type="text"
-          value={value}
-          onValueChange={setValue}
-          ghost={ghost}
-          onAccept={addIngredient}
-          wrapperClassName="flex min-w-0 flex-1"
-          ghostClassName="px-5 pr-14 text-body text-heat/50"
-          onClear={() => setValue('')}
-          placeholder="eggs, flour, butter"
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-describedby={`${id}-hint`}
-          className="min-h-14 w-full min-w-0 bg-ink px-5 pr-14 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
-        />
-        <Button type="submit" tone="ink" status={submitButton.status}>
+        <Button type="submit" big status={submitButton.status}>
           Find recipes
+          <span aria-hidden="true">→</span>
         </Button>
       </div>
-      <p id={`${id}-hint`} className="mt-2 text-small text-ink/80">
+      <p id={`${id}-hint`} className="mt-3 text-small text-cream-soft">
         Separate ingredients with commas. Partial matches count.
       </p>
 
       {selectedList}
-      {pickerToggle}
-      {picker}
       {suggestionList}
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        {pickerToggle}
+        {actions}
+      </div>
+      {picker}
     </form>
   )
 }

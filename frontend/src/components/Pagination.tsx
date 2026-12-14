@@ -11,8 +11,23 @@ function pageWindow(page: number, totalPages: number): number[] {
   return Array.from({ length: end - start + 1 }, (_, index) => start + index)
 }
 
-const navButton =
-  'min-h-11 bg-ink px-4 text-small font-semibold text-heat transition-colors hover:bg-heat hover:text-ink disabled:cursor-not-allowed disabled:bg-ink/10 disabled:text-ink/60'
+function Chevron({ back = false }: { back?: boolean }) {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20">
+      <path
+        d={back ? 'M12.5 4 6.5 10l6 6' : 'm7.5 4 6 6-6 6'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+const stepButton =
+  'btn btn-quiet min-h-11 gap-1.5 px-4 text-[0.875rem] disabled:opacity-40'
 
 export default function Pagination({
   page,
@@ -30,14 +45,15 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-12 flex flex-wrap items-center gap-2"
+      className="mt-14 flex flex-wrap items-center gap-2"
     >
       <button
         type="button"
         onClick={() => onPageChange(page - 1)}
         disabled={page <= 1}
-        className={navButton}
+        className={stepButton}
       >
+        <Chevron back />
         Previous
       </button>
       {pages.map((number) => (
@@ -46,24 +62,26 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(number)}
           aria-current={number === page ? 'page' : undefined}
-          className={`min-h-11 min-w-11 px-3 text-small font-semibold transition-colors ${
+          aria-label={`Page ${number}`}
+          className={`min-h-11 min-w-11 px-3 font-print text-small font-bold tabular-nums transition-colors ${
             number === page
-              ? 'bg-ink text-heat'
-              : 'bg-ink/10 text-ink hover:bg-ink hover:text-heat'
+              ? 'bg-paper text-print shadow-[0_8px_12px_-8px_rgb(0_0_0/0.7)]'
+              : 'text-cream hover:bg-cream/12'
           }`}
         >
-          {number}
+          {String(number).padStart(2, '0')}
         </button>
       ))}
       <button
         type="button"
         onClick={() => onPageChange(page + 1)}
         disabled={page >= totalPages}
-        className={navButton}
+        className={stepButton}
       >
         Next
+        <Chevron />
       </button>
-      <span className="ml-auto text-small text-muted-field">
+      <span className="meta-chip ml-auto">
         Page {page} of {totalPages}
       </span>
     </nav>

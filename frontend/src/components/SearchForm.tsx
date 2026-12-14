@@ -27,21 +27,23 @@ export default function SearchForm({
   }
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="flex w-full">
-      <label htmlFor={id} className="sr-only">
+    <form role="search" onSubmit={handleSubmit} className="w-full">
+      <label htmlFor={id} className="pad-label">
         {label}
       </label>
+      <div className="mt-2 flex gap-2">
       <input
         id={id}
         type="search"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
-        className="min-h-14 min-w-0 flex-1 bg-ink px-5 text-body text-field outline-none placeholder:text-field/50 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
+        className="pad-field min-w-0 flex-1 text-body"
       />
-      <Button type="submit" tone="ink" status={status}>
+      <Button type="submit" tone="quiet" status={status} className="min-h-[3.25rem]">
         {buttonLabel}
       </Button>
+      </div>
     </form>
   )
 }

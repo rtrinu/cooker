@@ -30,19 +30,15 @@ function formatPer100g(value: number, field: string) {
   return field === 'kcal' ? format(value) : per100gFormatter.format(value)
 }
 
+// The printed nutrition label: set on paper, figures in the serif, the
+// working underneath in the printer's type.
 export default function NutritionFacts({
   nutrition,
   servings,
-  inverse = false,
 }: {
   nutrition: Nutrition
   servings?: number | null
-  inverse?: boolean
 }) {
-  const label = inverse ? 'text-field/60' : 'text-muted-field'
-  const value = inverse ? 'text-heat' : 'text-ink'
-  const unit = inverse ? 'text-field/60' : 'text-muted-field'
-  const divider = inverse ? 'border-field/15' : 'border-ink/10'
   const totalLabel = servings
     ? `Whole recipe (${servings} ${servings === 1 ? 'serving' : 'servings'})`
     : 'Whole recipe'
@@ -59,72 +55,81 @@ export default function NutritionFacts({
           Nutrition per serving and for the whole recipe
         </caption>
         <thead>
-          <tr className={`text-small ${label}`}>
-            <th scope="col" className="pb-3 font-normal">
+          <tr className="border-b-[6px] border-print font-print text-[0.75rem] font-bold uppercase tracking-wide">
+            <th scope="col" className="pb-2 font-bold">
               <span className="sr-only">Nutrient</span>
             </th>
-            <th scope="col" className="pb-3 text-right font-normal">
+            <th scope="col" className="pb-2 text-right font-bold">
               Per serving
             </th>
-            <th scope="col" className="pb-3 text-right font-normal">
+            <th scope="col" className="pb-2 pl-3 text-right font-bold">
               {totalLabel}
             </th>
           </tr>
         </thead>
         <tbody>
-          {MACROS.map(([name, field, suffix]) => (
-            <tr key={name} className={`border-t ${divider}`}>
-              <th
-                scope="row"
-                className={`py-3 pr-3 text-small font-normal ${label}`}
+          {MACROS.map(([name, field, suffix], index) => {
+            const big = index === 0
+            const size = big ? 'text-[1.75rem]' : 'text-lead'
+            return (
+              <tr
+                key={name}
+                className={`border-b ${big ? 'border-b-[3px] border-print' : 'border-rule'}`}
               >
-                {name}
-              </th>
-              <td
-                className={`py-3 text-right font-display text-lead tabular-nums ${value}`}
-              >
-                {partial ? '≥ ' : ''}
-                {format(nutrition[field])}
-                <span className={`ml-1 text-small font-normal ${unit}`}>
-                  {suffix}
-                </span>
-              </td>
-              <td
-                className={`py-3 pl-3 text-right font-display text-lead tabular-nums ${
-                  servings ? value : label
-                }`}
-              >
-                {servings ? (
-                  <>
-                    {partial ? '≥ ' : ''}
-                    {format(nutrition[field] * servings)}
-                  </>
-                ) : (
-                  '—'
-                )}
-                {servings ? (
-                  <span className={`ml-1 text-small font-normal ${unit}`}>
+                <th
+                  scope="row"
+                  className={`py-2.5 pr-3 text-left font-print font-bold uppercase ${
+                    big ? 'text-small' : 'text-[0.8125rem]'
+                  }`}
+                >
+                  {name}
+                </th>
+                <td
+                  className={`py-2.5 text-right font-serif font-semibold tabular-nums ${size}`}
+                >
+                  {partial ? '≥ ' : ''}
+                  {format(nutrition[field])}
+                  <span className="ml-1 font-print text-[0.75rem] font-normal">
                     {suffix}
                   </span>
-                ) : null}
-              </td>
-            </tr>
-          ))}
+                </td>
+                <td
+                  className={`py-2.5 pl-3 text-right font-serif font-semibold tabular-nums ${size} ${
+                    servings ? '' : 'text-print-soft'
+                  }`}
+                >
+                  {servings ? (
+                    <>
+                      {partial ? '≥ ' : ''}
+                      {format(nutrition[field] * servings)}
+                      <span className="ml-1 font-print text-[0.75rem] font-normal">
+                        {suffix}
+                      </span>
+                    </>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
 
       {per100g && (
-        <div className={`mt-6 border-t ${divider} pt-5`}>
-          <p className={`text-small ${label}`}>Per 100 g of measured ingredients</p>
-          <dl className="mt-3 grid grid-cols-3 gap-x-4 gap-y-3">
+        <div className="mt-5">
+          <p className="font-print text-[0.75rem] font-bold uppercase tracking-wide">
+            Per 100 g of measured ingredients
+          </p>
+          <dl className="mt-2 grid grid-cols-5 gap-px bg-rule">
             {MACROS.map(([name, field, suffix]) => (
-              <div key={name}>
-                <dt className={`text-small ${label}`}>{name}</dt>
-                <dd
-                  className={`font-display text-lead tabular-nums ${value}`}
-                >
+              <div key={name} className="bg-paper-shade px-2 py-2">
+                <dt className="font-print text-[0.6875rem] uppercase">
+                  {name}
+                </dt>
+                <dd className="font-serif text-[1.125rem] font-semibold tabular-nums">
                   {formatPer100g(per100g[field], field)}
-                  <span className={`ml-1 text-small font-normal ${unit}`}>
+                  <span className="ml-0.5 font-print text-[0.6875rem] font-normal">
                     {suffix}
                   </span>
                 </dd>
@@ -135,31 +140,25 @@ export default function NutritionFacts({
       )}
 
       {(hasMeasure || weight || confidence !== null) && (
-        <dl
-          className={`mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t ${divider} pt-5 text-small`}
-        >
+        <dl className="mt-5 flex flex-wrap gap-x-5 gap-y-1 border-t-2 border-dashed border-print pt-3 font-print text-[0.8125rem]">
           {hasMeasure && (
             <div className="flex items-baseline gap-1.5">
-              <dt className={label}>Ingredients</dt>
-              <dd className={`font-semibold tabular-nums ${value}`}>
+              <dt className="uppercase">Ingredients</dt>
+              <dd className="font-bold tabular-nums">
                 {nutrition.lines_used}/{nutrition.lines_total}
               </dd>
             </div>
           )}
           {weight && (
             <div className="flex items-baseline gap-1.5">
-              <dt className={label}>Measured weight</dt>
-              <dd className={`font-semibold tabular-nums ${value}`}>
-                {weight}
-              </dd>
+              <dt className="uppercase">Measured weight</dt>
+              <dd className="font-bold tabular-nums">{weight}</dd>
             </div>
           )}
           {confidence !== null && (
             <div className="flex items-baseline gap-1.5">
-              <dt className={label}>Confidence</dt>
-              <dd className={`font-semibold tabular-nums ${value}`}>
-                {confidence}%
-              </dd>
+              <dt className="uppercase">Confidence</dt>
+              <dd className="font-bold tabular-nums">{confidence}%</dd>
             </div>
           )}
         </dl>

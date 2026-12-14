@@ -1,6 +1,36 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
+type Crumb = { to: string; label: string }
+
+export function Breadcrumb({
+  trail = [],
+  current,
+}: {
+  trail?: Crumb[]
+  current: string
+}) {
+  return (
+    <nav
+      aria-label="Breadcrumb"
+      className="flex min-w-0 items-center gap-x-2 whitespace-nowrap text-small text-cream-soft"
+    >
+      {[{ to: '/', label: 'Home' }, ...trail].map((crumb) => (
+        <span key={crumb.to} className="contents">
+          <Link
+            to={crumb.to}
+            className="inline-flex min-h-11 items-center font-semibold text-cream underline decoration-2 underline-offset-4 hover:decoration-heat"
+          >
+            {crumb.label}
+          </Link>
+          <span aria-hidden="true">/</span>
+        </span>
+      ))}
+      <span className="min-w-0 truncate">{current}</span>
+    </nav>
+  )
+}
+
 type PageHeroProps = {
   crumb: string
   title: string
@@ -16,20 +46,11 @@ export default function PageHero({
 }: PageHeroProps) {
   return (
     <>
-      <nav aria-label="Breadcrumb" className="text-small text-ink/80">
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-        >
-          Home
-        </Link>
-        <span aria-hidden="true"> / </span>
-        <span>{crumb}</span>
-      </nav>
+      <Breadcrumb current={crumb} />
 
-      <header className="mt-6 max-w-4xl">
-        <h1 className="hero-rise font-display text-poster">{title}</h1>
-        <p className="mt-6 max-w-2xl text-lead text-ink/80">{intro}</p>
+      <header className="mt-4">
+        <h1 className="hero-rise h-poster max-w-[14ch] text-cream">{title}</h1>
+        <p className="mt-6 max-w-[34ch] text-lead text-cream">{intro}</p>
         {children}
       </header>
     </>

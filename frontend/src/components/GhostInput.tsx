@@ -52,9 +52,11 @@ function ClearButton({
         onClear()
         inputRef.current?.focus()
       }}
-      className="absolute inset-y-0 right-0 flex min-w-12 items-center justify-center text-lead leading-none text-heat/80 hover:text-heat focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-heat"
+      className="absolute inset-y-0 right-0 flex min-w-12 items-center justify-center text-tape-ink/60 hover:text-tape-ink focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-print"
     >
-      <span aria-hidden="true">×</span>
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+        <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
     </button>
   )
 }

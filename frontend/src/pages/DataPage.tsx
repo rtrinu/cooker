@@ -53,136 +53,163 @@ export default function DataPage() {
 
   return (
     <>
-      <section className="bg-heat">
-        <div className="shell pb-12 pt-8 md:pb-16 md:pt-10">
-          <PageHero
-            crumb="Data & licences"
-            title="Where the food comes from."
-            intro="Every recipe and every nutrition figure keeps a record of its source. This page says what Cooker uses, what it does not, and what each licence asks of us."
-          />
+      <section>
+        <div className="shell grid items-end gap-14 pb-16 pt-6 lg:grid-cols-12 lg:gap-10 md:pb-24">
+          <div className="lg:col-span-6">
+            <PageHero
+              crumb="Data & licences"
+              title="Where the food comes from."
+              intro="Every recipe and every nutrition figure keeps a record of its source. This page says what Cooker uses, what it does not, and what each licence asks of us."
+            />
+          </div>
 
-          <dl className="mt-10 grid grid-cols-2 gap-6 bg-ink p-6 text-field sm:max-w-xl sm:grid-cols-3 md:p-8">
-            <div className="flex flex-col-reverse">
-              <dt className="text-small text-field/60">Recipes</dt>
-              <dd className="font-display text-stat tabular-nums text-heat">
-                {recipeTotal}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse">
-              <dt className="text-small text-field/60">Collections</dt>
-              <dd className="font-display text-stat tabular-nums text-heat">
-                {collectionTotal}
-              </dd>
-            </div>
-            <div className="flex flex-col-reverse">
-              <dt className="text-small text-field/60">Nutrition source</dt>
-              <dd className="font-display text-title text-heat">USDA</dd>
-            </div>
-          </dl>
+          <div className="lg:col-span-6 lg:pb-2">
+            <div aria-hidden="true" className="rail -mx-2 sm:-mx-6" />
+            <section
+              aria-labelledby="docket-heading"
+              className="paper clip mx-2 -mt-1 -rotate-[1.2deg] px-6 pb-8 pt-9 font-print text-[0.875rem] md:px-8"
+            >
+              <h2 id="docket-heading" className="h-title">
+                Delivery docket
+              </h2>
+              <dl className="mt-4 grid grid-cols-2 border-y-2 border-dashed border-print">
+                <div className="flex flex-col-reverse py-3">
+                  <dt className="mt-1 text-[0.75rem] font-bold uppercase tracking-wide">
+                    Recipes
+                  </dt>
+                  <dd className="font-serif text-[clamp(3rem,2rem+3vw,4.5rem)] font-semibold leading-none tabular-nums">
+                    {recipeTotal}
+                  </dd>
+                </div>
+                <div className="flex flex-col-reverse border-l-2 border-dashed border-print py-3 pl-5">
+                  <dt className="mt-1 text-[0.75rem] font-bold uppercase tracking-wide">
+                    Collections
+                  </dt>
+                  <dd className="font-serif text-[clamp(3rem,2rem+3vw,4.5rem)] font-semibold leading-none tabular-nums">
+                    {collectionTotal}
+                  </dd>
+                </div>
+              </dl>
+              <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2">
+                <dt className="font-bold uppercase">Nutrition source</dt>
+                <dd>USDA FoodData Central</dd>
+              </dl>
+            </section>
+          </div>
         </div>
       </section>
 
-      <section className="bg-field section">
+      <section className="section border-t hairline">
         <div className="shell">
-          <h2 className="font-display text-head">Recipes.</h2>
-          <p className="mt-4 max-w-xl text-body text-muted-field">
-            Importers only accept public-domain or Unlicense content. The
-            attribution stored with each recipe appears under its method.
-          </p>
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <h2 className="h-head text-cream lg:col-span-5">Recipes.</h2>
+            <p className="max-w-[46ch] text-lead text-cream lg:col-span-7">
+              Importers only accept public-domain or Unlicense content. The
+              attribution stored with each recipe appears under its method.
+            </p>
+          </div>
 
-          <ul className="mt-10 grid gap-4 md:grid-cols-3">
+          <ul className="paper torn mt-12 px-6 pt-2 [--torn-pad:1rem] md:px-10">
             {recipeSources.map((source) => (
               <li
                 key={source.name}
-                className="on-ink flex flex-col bg-ink p-6 text-field md:p-8"
+                className="grid gap-x-10 gap-y-3 border-b-2 border-dashed border-print/30 py-7 last:border-b-0 md:grid-cols-12 md:items-start"
               >
-                <p className="text-small font-semibold uppercase tracking-wide text-heat">
-                  {source.licence}
-                </p>
-                <h3 className="mt-3 font-display text-title">{source.name}</h3>
-                <p className="mt-4 flex-1 text-body text-field/70">
-                  {source.body}
-                </p>
-                {source.href && (
-                  <a
-                    href={source.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-6 inline-flex min-h-11 items-center text-small font-semibold text-heat underline decoration-2 underline-offset-4 hover:decoration-4"
-                  >
-                    Visit the collection →
-                  </a>
-                )}
+                <div className="md:col-span-5">
+                  <h3 className="h-title">{source.name}</h3>
+                  <span className="stamp mt-3">{source.licence}</span>
+                </div>
+                <div className="md:col-span-7">
+                  <p className="max-w-[56ch] text-body">{source.body}</p>
+                  {source.href && (
+                    <a
+                      href={source.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="print-link mt-2"
+                    >
+                      Visit the collection →
+                    </a>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section className="bg-heat section">
+      <section className="section border-t hairline">
         <div className="shell">
-          <h2 className="font-display text-head">Nutrition.</h2>
-          <p className="mt-4 max-w-xl text-body text-ink/80">
-            Nutrition is matched to ingredients, converted to grams and summed.
-            Missing values stay missing; they are never counted as zero. Every
-            panel records how many ingredients converted, the weight those lines
-            represent and a confidence score. Warnings name any ambiguous
-            measures or failed sanity checks.
-          </p>
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <h2 className="h-head text-cream lg:col-span-5">Nutrition.</h2>
+            <p className="max-w-[56ch] text-body text-cream lg:col-span-7">
+              Nutrition is matched to ingredients, converted to grams and
+              summed. Missing values stay missing; they are never counted as
+              zero. Every panel records how many ingredients converted, the
+              weight those lines represent and a confidence score. Warnings
+              name any ambiguous measures or failed sanity checks.
+            </p>
+          </div>
 
-          <ul className="mt-10 divide-y-2 divide-ink/15 border-y-2 border-ink/15">
-            {nutritionSources.map((source) => (
-              <li
-                key={source.name}
-                className="grid gap-3 py-6 md:grid-cols-12 md:items-baseline md:gap-8"
-              >
-                <div className="md:col-span-5">
-                  <h3 className="font-display text-title">{source.name}</h3>
-                  <p className="mt-1 text-small font-semibold text-ink/70">
-                    {source.licence}
+          <ul className="mt-12 border-y-2 border-dashed border-cream/30">
+            {nutritionSources.map((source) => {
+              const inUse = source.status === 'In use'
+              return (
+                <li
+                  key={source.name}
+                  className="grid gap-x-10 gap-y-3 border-b-2 border-dashed border-cream/20 py-7 last:border-b-0 md:grid-cols-12 md:items-baseline"
+                >
+                  <div className="md:col-span-5">
+                    <h3 className="h-title text-cream">{source.name}</h3>
+                    <p className="mt-1.5 font-print text-[0.8125rem] font-bold uppercase tracking-wide text-cream-soft">
+                      {source.licence}
+                    </p>
+                  </div>
+                  <p className="max-w-[52ch] text-body text-cream-soft md:col-span-5">
+                    {source.body}
                   </p>
-                </div>
-                <p className="max-w-xl text-body text-ink/80 md:col-span-5">
-                  {source.body}
-                </p>
-                <p className="text-small font-semibold uppercase tracking-wide md:col-span-2 md:text-right">
-                  {source.status}
-                </p>
-              </li>
-            ))}
+                  <p className="md:col-span-2 md:text-right">
+                    <span
+                      className={`stamp ${
+                        inUse ? 'text-heat' : 'text-cream-soft opacity-70'
+                      }`}
+                    >
+                      {source.status}
+                    </span>
+                  </p>
+                </li>
+              )
+            })}
           </ul>
 
-          <p className="mt-8 max-w-2xl text-small text-ink/80">
+          <p className="mt-8 max-w-2xl text-small text-cream-soft">
             This page is an engineering summary, not legal advice. The full
             notes live in <code>DATA_LICENSES.md</code> beside the source code.
           </p>
         </div>
       </section>
 
-      <section className="on-ink bg-ink section text-field">
-        <div className="shell grid gap-10 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <h2 className="font-display text-head text-heat">
-              No invented figures.
-            </h2>
-            <p className="mt-5 max-w-xl text-body text-field/70">
-              When only some ingredients can be measured, the panel is marked
-              as a lower bound. When a recipe has no reliable serving count, it
-              keeps that gap visible instead of guessing.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to="/recipes" tone="heat">
-                Browse the recipes
-              </ButtonLink>
-              <a
-                href="/api/docs"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-12 items-center px-2 text-small font-semibold text-field underline decoration-2 underline-offset-4 hover:decoration-4"
-              >
-                Read the API reference →
-              </a>
-            </div>
+      <section className="section relative isolate overflow-hidden border-t hairline text-center before:absolute before:inset-0 before:-z-10 before:bg-[radial-gradient(ellipse_min(620px,90vw)_300px_at_50%_55%,rgb(255_140_50/0.4),transparent_100%)]">
+        <div className="shell flex flex-col items-center">
+          <h2 className="h-head text-cream">No invented figures.</h2>
+          <p className="mt-6 max-w-[48ch] text-lead text-cream">
+            When only some ingredients can be measured, the panel is marked
+            as a lower bound. When a recipe has no reliable serving count, it
+            keeps that gap visible instead of guessing.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-4">
+            <ButtonLink to="/recipes" big>
+              Browse the recipes
+              <span aria-hidden="true">→</span>
+            </ButtonLink>
+            <a
+              href="/api/docs"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-quiet btn-big"
+            >
+              Read the API reference
+            </a>
           </div>
         </div>
       </section>

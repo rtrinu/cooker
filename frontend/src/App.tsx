@@ -22,40 +22,50 @@ function NotFoundPage() {
   usePageTitle('Page not found')
 
   return (
-    <section className="bg-heat">
-      <div className="shell section">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-8">
-          <div className="lg:col-span-7">
-            <p className="hero-rise font-display text-mega">404</p>
-            <h1 className="mt-6 max-w-3xl font-display text-head">
-              This page isn’t here.
-            </h1>
-            <p className="mt-6 max-w-lg text-lead text-ink/80">
-              The recipes are still where you left them. Start from the finder
-              or browse every recipe.
+    <section className="section">
+      <div className="shell grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="lg:col-span-6">
+          <div
+            aria-hidden="true"
+            className="paper torn clip max-w-sm -rotate-2 px-7 pt-9 font-print"
+          >
+            <p className="dots flex justify-between border-b-2 border-dashed border-print pb-2.5 text-[0.9375rem]">
+              <span>No 404</span>
+              <span>Void</span>
             </p>
+            <p className="mt-4 font-serif text-[clamp(5rem,3rem+8vw,9rem)] font-semibold leading-none tracking-[-0.03em]">
+              404
+            </p>
+            <span className="stamp mt-4 rotate-[-8deg] border-[4px] text-stamp">
+              Not on the rail
+            </span>
           </div>
+        </div>
 
-          <div className="lg:col-span-5">
-            <ul>
-              {elsewhere.map((item) => (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className="group flex min-h-14 items-baseline justify-between gap-4 py-3 font-display text-title transition-colors hover:text-field focus-visible:text-field"
+        <div className="lg:col-span-6">
+          <h1 className="hero-rise h-head text-cream">This page isn’t here.</h1>
+          <p className="mt-6 max-w-[40ch] text-lead text-cream">
+            The recipes are still where you left them. Start from the finder
+            or browse every recipe.
+          </p>
+          <ul className="mt-8 border-t-2 border-dashed border-cream/25">
+            {elsewhere.map((item) => (
+              <li key={item.to} className="border-b-2 border-dashed border-cream/25">
+                <Link
+                  to={item.to}
+                  className="group flex min-h-14 items-baseline justify-between gap-4 py-3 h-title text-cream transition-colors hover:text-heat focus-visible:text-heat"
+                >
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className="font-sans text-lead transition-transform group-hover:translate-x-1"
                   >
-                    {item.label}
-                    <span
-                      aria-hidden="true"
-                      className="text-lead transition-transform group-hover:translate-x-1"
-                    >
-                      →
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -68,7 +78,7 @@ export default function App() {
       <Route
         index
         element={
-          <Suspense fallback={<div className="min-h-screen bg-[#1d0e07]" />}>
+          <Suspense fallback={<div className="min-h-screen bg-wall-deep" />}>
             <HomePage />
           </Suspense>
         }

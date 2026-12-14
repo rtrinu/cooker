@@ -4,18 +4,24 @@ import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition } from '../lib/nutrition'
 
 const MACROS = [
-  ['Calories', 'kcal', 'kcal'],
-  ['Protein', 'protein_g', 'g'],
-  ['Fat', 'fat_g', 'g'],
-  ['Fiber', 'fiber_g', 'g'],
+  ['kcal', 'kcal', ''],
+  ['protein', 'protein_g', 'g'],
+  ['fat', 'fat_g', 'g'],
+  ['fiber', 'fiber_g', 'g'],
 ] as const
 
+const SHOWN = 4
+
+// One recipe as a ticket off the pass: what you'd still need to buy marked up
+// top, what you have ticked below, the nutrition printed at the foot.
 export default function FinderResultCard({
   hit,
   pantry,
+  rank,
 }: {
   hit: FinderRecipe
   pantry: string
+  rank: number
 }) {
   const recipe = hit.recipe
   const target = recipe.slug ? `/recipes/${recipe.slug}` : `/recipes/${recipe.id}`
@@ -24,9 +30,9 @@ export default function FinderResultCard({
     .filter(Boolean)
     .map(taxonomyLabel)
     .join(' · ')
-  const missing = hit.missing.slice(0, 4)
+  const missing = hit.missing.slice(0, SHOWN)
   const remaining = hit.missing.length - missing.length
-  const filled = Math.round(hit.pantry_coverage * 10)
+  const coverage = Math.round(hit.pantry_coverage * 100)
   const partial = recipe.nutrition
     ? isPartialNutrition(recipe.nutrition)
     : false
@@ -34,90 +40,141 @@ export default function FinderResultCard({
   return (
     <Link
       to={targetWithPantry}
-      className="group block bg-ink/[0.04] p-5 text-ink transition-colors hover:bg-ink hover:text-heat focus-visible:bg-ink focus-visible:text-heat md:p-7"
+      className="group block h-full outline-offset-8"
     >
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-7">
-          <h3 className="font-display text-title">{recipe.name}</h3>
-          {categoryLine && (
-            <p className="mt-2 text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-              {categoryLine}
-            </p>
-          )}
+      <article className="paper torn clip flex h-full flex-col px-6 pt-8 font-print text-[0.875rem] leading-normal transition-transform duration-300 ease-[var(--ease-out-expo)] [--torn-pad:1.5rem] group-hover:-translate-y-1 md:px-7">
+        <p className="dots flex justify-between gap-3 border-b-2 print-rule border-dashed pb-2.5 text-[0.9375rem]">
+          <span>No {String(rank).padStart(2, '0')}</span>
+          {recipe.servings ? <span>Serves {recipe.servings}</span> : null}
+        </p>
 
-          <div
-            className="mt-5 flex flex-wrap gap-2"
-            aria-label="Matched ingredients"
-          >
-            {hit.matched.map((item) => (
-              <span
-                key={item}
-                className="bg-ink px-2.5 py-1 text-small font-semibold text-heat transition-colors group-hover:bg-heat group-hover:text-ink group-focus-visible:bg-heat group-focus-visible:text-ink"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-
-          <p className="mt-4 text-body text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-            Uses {hit.matched.length} of your ingredients ·{' '}
-            {hit.matched_ingredients} of {hit.total_ingredients} ingredients
-            matched
+        <h3 className="h-title mt-4 text-[1.625rem]">{recipe.name}</h3>
+        {categoryLine && (
+          <p className="mt-1 text-[0.8125rem] uppercase tracking-wide text-print-soft">
+            {categoryLine}
           </p>
+        )}
 
-          {hit.missing.length > 0 && (
-            <p className="mt-2 max-w-xl text-body text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-              Still needed: {missing.join(', ')}
-              {remaining > 0 ? ` and ${remaining} more` : ''}.
-            </p>
+        <div className="mt-4 flex items-baseline gap-2.5">
+          {hit.missing.length === 0 ? (
+            <span className="stamp rotate-[-6deg] border-[4px] px-3 font-serif text-[1.75rem] font-semibold normal-case tracking-normal text-stamp">
+              Ready to cook
+            </span>
+          ) : (
+            <>
+              <span className="font-serif text-[2.75rem] font-semibold leading-[0.8] tabular-nums">
+                {hit.missing.length}
+              </span>
+              <span className="font-bold uppercase">to buy</span>
+            </>
           )}
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="flex items-baseline gap-3">
-            <span className="font-display text-stat tabular-nums">
-              {Math.round(hit.pantry_coverage * 100)}
-            </span>
-            <span className="text-lead text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-              % of ingredients
-            </span>
-          </div>
-          <div
-            className="meter-fill mt-3 flex gap-1 motion-reduce:animate-none"
-            aria-hidden="true"
-          >
-            {Array.from({ length: 10 }, (_, index) => (
-              <span
-                key={index}
-                className={`h-2 flex-1 transition-colors ${
-                  index < filled
-                    ? 'bg-ink group-hover:bg-heat group-focus-visible:bg-heat'
-                    : 'bg-ink/15 group-hover:bg-heat/20 group-focus-visible:bg-heat/20'
-                }`}
-              />
-            ))}
-          </div>
+        <ul className="mt-4 space-y-1" aria-label="Still needed">
+          {missing.map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <BoxIcon />
+              <span>
+                <span className="marked">{item}</span>
+              </span>
+            </li>
+          ))}
+          {remaining > 0 && (
+            <li className="pl-[1.6rem] text-print-soft">
+              + {remaining} more to buy
+            </li>
+          )}
+        </ul>
 
+        <ul className="mt-2 space-y-0.5" aria-label="Matched ingredients">
+          {hit.matched.map((item) => (
+            <li key={item} className="flex items-start gap-2.5">
+              <TickIcon />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-5">
+          <div
+            aria-hidden="true"
+            className="h-2.5 border-[1.5px] border-print bg-[repeating-linear-gradient(135deg,transparent_0_3px,rgb(255_90_46/0.7)_3px_5px)]"
+          >
+            <div
+              className="meter-fill h-full bg-print"
+              style={{ width: `${coverage}%` }}
+            />
+          </div>
+          <p className="mt-1.5 text-[0.8125rem] font-bold uppercase">
+            {hit.matched_ingredients} of {hit.total_ingredients} ingredients ·{' '}
+            {coverage}%
+          </p>
+        </div>
+
+        <div className="mt-auto pt-5">
           {recipe.nutrition ? (
-            <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <dl className="grid grid-cols-4 gap-2 border-t-2 print-rule border-dashed pt-3">
               {MACROS.map(([label, field, unit]) => (
                 <div key={label}>
-                  <dt className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
+                  <dt className="text-[0.75rem] uppercase text-print-soft">
                     {label}
                   </dt>
-                  <dd className="font-display text-title tabular-nums">
-                    {partial ? '≥ ' : ''}
+                  <dd className="font-bold tabular-nums">
+                    {partial ? '≥' : ''}
                     {Math.round(recipe.nutrition![field])}
-                    <span className="ml-1 text-small font-normal text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-                      {unit}
-                    </span>
+                    {unit}
                   </dd>
                 </div>
               ))}
             </dl>
-          ) : null}
+          ) : (
+            <p className="border-t-2 print-rule border-dashed pt-3 font-bold">
+              kcal not measured
+            </p>
+          )}
+
+          <span className="print-link mt-2 -mb-2">
+            Open the recipe
+            <span
+              aria-hidden="true"
+              className="transition-transform group-hover:translate-x-1"
+            >
+              →
+            </span>
+          </span>
         </div>
-      </div>
+      </article>
     </Link>
+  )
+}
+
+function TickIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="mt-[3px] shrink-0">
+      <path
+        d="M3 8.5 6.5 12 13 4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function BoxIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="mt-[3px] shrink-0">
+      <rect
+        x="2.5"
+        y="2.5"
+        width="11"
+        height="11"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+    </svg>
   )
 }

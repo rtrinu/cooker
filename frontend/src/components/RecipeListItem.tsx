@@ -3,6 +3,7 @@ import type { NutritionLimits, RecipeList } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition, nutritionFlagLabel } from '../lib/nutrition'
 
+// One line on the menu card.
 export default function RecipeListItem({
   recipe,
   limits,
@@ -26,34 +27,31 @@ export default function RecipeListItem({
   return (
     <Link
       to={target}
-      className="group -mx-4 grid min-h-16 gap-3 px-4 py-5 text-ink transition-colors hover:bg-ink hover:text-heat focus-visible:bg-ink focus-visible:text-heat md:-mx-5 md:grid-cols-[1fr_auto] md:items-baseline md:px-5 md:py-6"
+      className="group grid min-h-16 gap-x-6 gap-y-1.5 px-5 py-4 transition-colors -outline-offset-3 hover:bg-mark/10 focus-visible:bg-mark/10 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline md:px-8 md:py-5"
     >
-      <h3 className="min-w-0 font-display text-title">{recipe.name}</h3>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 md:justify-end">
-        {recipe.nutrition && (
-          <span className="text-small tabular-nums text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
+      <h3 className="h-title min-w-0 text-[clamp(1.3125rem,1.15rem+0.5vw,1.625rem)]">
+        {recipe.name}
+      </h3>
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft md:justify-end">
+        {recipe.nutrition ? (
+          <span className="font-bold text-print tabular-nums">
             {partial ? '≥ ' : ''}
             {Math.round(recipe.nutrition.kcal)} kcal ·{' '}
             {partial ? '≥ ' : ''}
             {Math.round(recipe.nutrition.protein_g)} g protein
           </span>
+        ) : (
+          <span>kcal not measured</span>
         )}
         {flags.map((label) => (
-          <span
-            key={label}
-            className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80"
-          >
+          <span key={label} className="normal-case tracking-normal">
             {label}
           </span>
         ))}
-        {facets.length > 0 && (
-          <span className="text-small text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
-            {facets.join(' · ')}
-          </span>
-        )}
+        {facets.length > 0 && <span>{facets.join(' · ')}</span>}
         <span
           aria-hidden="true"
-          className="text-lead transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1"
+          className="font-sans text-lead leading-none text-print transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1"
         >
           →
         </span>

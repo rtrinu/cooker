@@ -45,8 +45,8 @@ export default function RangeSlider({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-small font-semibold">{label}</span>
-        <span className="text-small tabular-nums text-muted-field">
+        <span className="pad-label">{label}</span>
+        <span className="font-print text-[0.8125rem] font-bold tabular-nums">
           {formatSummary(value, min, max, unit)}
         </span>
       </div>
@@ -54,11 +54,11 @@ export default function RangeSlider({
       <div className="relative mt-2 h-8">
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-ink/20"
+          className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 bg-print/20"
         />
         <div
           aria-hidden="true"
-          className="absolute top-1/2 h-1 -translate-y-1/2 bg-ink"
+          className="absolute top-1/2 h-1 -translate-y-1/2 bg-print"
           style={{ left: `${lowPercent}%`, right: `${100 - highPercent}%` }}
         />
         <input
@@ -85,7 +85,7 @@ export default function RangeSlider({
         />
       </div>
 
-      <div className="mt-1 flex justify-between text-small tabular-nums text-muted-field">
+      <div className="mt-1 flex justify-between font-print text-[0.75rem] tabular-nums text-print-soft">
         <span>
           {min} {unit}
         </span>

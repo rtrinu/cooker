@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getFinder, type FinderMode } from '../api/client'
 import { Button, type ButtonStatus } from '../components/Button'
@@ -67,21 +67,16 @@ function FinderTabs({
     <div
       role="group"
       aria-label="Which recipes to show"
-      className="mb-8 flex flex-wrap gap-2"
+      className="flex flex-wrap gap-3"
     >
       {TABS.map((tab) => {
-        const selected = tab.mode === mode
         return (
           <button
             key={tab.mode}
             type="button"
-            aria-pressed={selected}
+            aria-pressed={tab.mode === mode}
             onClick={() => onChange(tab.mode)}
-            className={`min-h-11 px-4 py-2 text-small transition-colors ${
-              selected
-                ? 'bg-ink text-field'
-                : 'text-ink ring-1 ring-ink/30 hover:bg-ink/10'
-            }`}
+            className="ptab"
           >
             {tab.label}
           </button>
@@ -168,15 +163,19 @@ export default function FinderPage() {
     setParams(next)
   }
 
+  const data = ingredients.trim() ? results.data : undefined
+  const firstRank = (page - 1) * PAGE_SIZE + 1
+
   return (
     <>
-      <section className="bg-heat">
-        <div className="shell pb-12 pt-8 md:pb-16 md:pt-10">
+      <section>
+        <div className="shell pb-14 pt-6 md:pb-20">
           <PageHero
             crumb="Finder"
             title="What can you make?"
             intro="Rank recipes by the ingredients you already have. The list shows what each recipe still needs, and every card carries its calories, protein, fat and fibre."
-          >
+          />
+          <div className="mt-10 max-w-4xl">
             <PantryForm
               key={ingredients}
               initialValue={ingredients}
@@ -184,20 +183,26 @@ export default function FinderPage() {
               id="finder-pantry"
               status={statuses.form}
               onSubmit={(value) => search(value, 'form')}
+              actions={
+                <Button
+                  type="button"
+                  tone="quiet"
+                  status={statuses.example}
+                  onClick={() => search(EXAMPLE, 'example')}
+                >
+                  Try {EXAMPLE}
+                </Button>
+              }
             />
-            <Button
-              type="button"
-              className="mt-4 w-full sm:w-auto"
-              status={statuses.example}
-              onClick={() => search(EXAMPLE, 'example')}
-            >
-              Try {EXAMPLE}
-            </Button>
-          </PageHero>
+          </div>
         </div>
       </section>
 
-      <section ref={resultsRef} className="bg-field section-sm">
+      <section
+        ref={resultsRef}
+        aria-label="Results"
+        className="section-sm border-t hairline scroll-mt-6"
+      >
         <div className="shell">
           <FoundStatus settled={status === 'success'} data={results.data} />
           {!ingredients.trim() && (
@@ -218,46 +223,71 @@ export default function FinderPage() {
             />
           )}
 
-          {results.data && ingredients.trim() && (
+          {data && (
             <>
-              <FinderTabs mode={mode} onChange={showMode} />
-
-              <div>
-                <h2 className="font-display text-head">
-                  {foundLabel(results.data.count)}
-                </h2>
-                <p className="mt-2 max-w-2xl text-body text-muted-field">
-                  Using {results.data.ingredients.join(', ')}.
-                </p>
+              <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+                <div>
+                  <h2 className="h-head text-cream">{foundLabel(data.count)}</h2>
+                  <p className="mt-3 max-w-2xl text-body text-cream-soft">
+                    Using {data.ingredients.join(', ')}.
+                  </p>
+                </div>
+                <FinderTabs mode={mode} onChange={showMode} />
               </div>
 
-              {results.data.unmatched.length > 0 && (
-                <div className="mt-6 bg-ink px-5 py-4 text-small text-field/80">
-                  No recipe uses: {results.data.unmatched.join(', ')}. Try a
-                  broader ingredient or remove it.
-                </div>
+              {data.unmatched.length > 0 && (
+                <p className="hand mt-6 max-w-2xl -rotate-1 text-[1.5rem] text-heat">
+                  No recipe uses: {data.unmatched.join(', ')}. Try a broader
+                  ingredient or remove it.
+                </p>
               )}
 
-              {results.data.items.length === 0 ? (
-                <div className="mt-8">
+              {data.items.length === 0 ? (
+                <div className="mt-10">
                   <EmptyState title="Nothing matched yet.">
                     Try one ingredient at a time, or a broader word such as
                     eggs, flour or milk.
                   </EmptyState>
                 </div>
               ) : (
-                <ul className="mt-8 space-y-1">
-                  {results.data.items.map((hit) => (
-                    <li key={hit.recipe.id} className="min-w-0">
-                      <FinderResultCard hit={hit} pantry={ingredients} />
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-12">
+                  <div className="flex justify-end">
+                    <span className="meta-chip">
+                      Closest first · {firstRank}–
+                      {firstRank + data.items.length - 1} of {data.count}
+                    </span>
+                  </div>
+                  <ul
+                    key={`${ingredients}|${mode}|${page}`}
+                    className="mt-4 grid gap-x-7 gap-y-12 sm:grid-cols-2 xl:grid-cols-3"
+                  >
+                    {data.items.map((hit, index) => (
+                      <li key={hit.recipe.id} className="on-rail min-w-0">
+                        <div
+                        className="swing-in h-full"
+                        style={
+                          {
+                            '--i': index,
+                            '--tilt': `${index % 2 ? 0.5 : -0.4}deg`,
+                            '--swing-from': `${index % 2 ? 3 : -3}deg`,
+                          } as CSSProperties
+                        }
+                      >
+                        <FinderResultCard
+                          hit={hit}
+                          pantry={ingredients}
+                          rank={firstRank + index}
+                        />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
 
               <Pagination
                 page={page}
-                count={results.data.count}
+                count={data.count}
                 pageSize={PAGE_SIZE}
                 onPageChange={goToPage}
               />

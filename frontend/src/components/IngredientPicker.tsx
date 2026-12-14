@@ -122,10 +122,11 @@ type Props = {
   onClose: () => void
 }
 
-const chipBase =
-  'inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-small font-semibold transition-colors'
-const chipOff = 'bg-ink/[0.06] text-ink hover:bg-ink hover:text-heat'
-const chipOn = 'bg-ink text-heat'
+// Shelf filters are printed toggles; ingredients are tape labels.
+const shelfBase =
+  'inline-flex min-h-11 min-w-11 items-center justify-center px-3 font-print text-[0.8125rem] font-bold uppercase tracking-wide transition-colors'
+const shelfOff = 'text-print shadow-[inset_0_0_0_2px_var(--color-print)] hover:bg-print/10'
+const shelfOn = 'bg-print text-paper'
 
 export default function IngredientPicker({
   selected,
@@ -225,10 +226,10 @@ export default function IngredientPicker({
       id="ingredient-picker"
       role="group"
       aria-label="Browse ingredients"
-      className="mt-3 max-w-4xl bg-field p-4 text-ink md:p-5"
+      className="paper mt-5 max-w-4xl p-5 md:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-small font-semibold">
+        <p className="dots text-[0.9375rem]">
           Browse ingredients
           {selected.size > 0 ? ` · ${selected.size} selected` : ''}
         </p>
@@ -237,7 +238,7 @@ export default function IngredientPicker({
             <button
               type="button"
               onClick={onClear}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center text-small font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
+              className="print-link min-w-11 justify-center"
             >
               Clear all
             </button>
@@ -245,7 +246,7 @@ export default function IngredientPicker({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-small font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
+            className="print-link min-w-11 justify-center"
           >
             Done
           </button>
@@ -267,7 +268,7 @@ export default function IngredientPicker({
         }}
         placeholder="Search ingredients"
         autoFocus
-        className="mt-3 min-h-12 w-full bg-ink px-4 text-body text-heat outline-none placeholder:text-heat/80 focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
+        className="pad-field mt-4 text-body"
       />
 
       <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible">
@@ -275,7 +276,7 @@ export default function IngredientPicker({
           type="button"
           aria-pressed={!group}
           onClick={() => setGroup('')}
-          className={`${chipBase} shrink-0 ${!group ? chipOn : chipOff}`}
+          className={`${shelfBase} shrink-0 ${!group ? shelfOn : shelfOff}`}
         >
           All
         </button>
@@ -285,8 +286,8 @@ export default function IngredientPicker({
             type="button"
             aria-pressed={group === label}
             onClick={() => setGroup((current) => (current === label ? '' : label))}
-            className={`${chipBase} shrink-0 ${
-              group === label ? chipOn : chipOff
+            className={`${shelfBase} shrink-0 ${
+              group === label ? shelfOn : shelfOff
             }`}
           >
             {label} ({count})
@@ -294,7 +295,7 @@ export default function IngredientPicker({
         ))}
       </div>
 
-      <p className="mt-4 text-small text-muted-field" aria-live="polite">
+      <p className="mt-5 font-print text-[0.8125rem] font-bold uppercase text-print-soft" aria-live="polite">
         {status}
       </p>
 
@@ -302,20 +303,20 @@ export default function IngredientPicker({
         <button
           type="button"
           onClick={() => ingredients.refetch()}
-          className="mt-2 inline-flex min-h-11 items-center text-small font-semibold text-ink underline decoration-2 underline-offset-4 hover:decoration-4"
+          className="print-link mt-2"
         >
           Try again
         </button>
       )}
 
       {ingredients.data && filtered.length === 0 && (
-        <p className="mt-3 text-body text-muted-field">
+        <p className="mt-3 text-body text-print-soft">
           Nothing matches that search.
         </p>
       )}
 
       {visible.length > 0 && (
-        <ul className="mt-2 flex max-h-80 flex-wrap gap-2 overflow-y-auto">
+        <ul className="-mx-1 mt-3 flex max-h-80 flex-wrap gap-x-2 gap-y-2.5 overflow-y-auto px-1 py-1">
           {visible.map(({ id, name }) => {
             const isSelected = selected.has(name.toLowerCase())
             return (
@@ -324,11 +325,8 @@ export default function IngredientPicker({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onToggle(name)}
-                  className={`${chipBase} ${
-                    isSelected ? chipOn : chipOff
-                  }`}
+                  className="tape text-[1.1875rem]"
                 >
-                  {isSelected ? '✓ ' : ''}
                   {name}
                 </button>
               </li>
@@ -338,7 +336,7 @@ export default function IngredientPicker({
       )}
 
       {filtered.length > visible.length && (
-        <p className="mt-3 text-small text-muted-field">
+        <p className="mt-3 text-small text-print-soft">
           Showing the first {visible.length}. Keep typing to narrow it.
         </p>
       )}

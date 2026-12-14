@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { getRecipes, getStats, type NutritionLimits } from '../api/client'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
+import PageHero from '../components/PageHero'
 import Pagination from '../components/Pagination'
 import RangeSlider, { type RangeValue } from '../components/RangeSlider'
 import RecipeListItem from '../components/RecipeListItem'
@@ -192,48 +193,26 @@ export default function RecipesPage() {
 
   return (
     <>
-      <section className="bg-heat">
-        <div className="shell pb-12 pt-8 md:pb-16 md:pt-10">
-          <nav aria-label="Breadcrumb" className="text-small text-ink/80">
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4"
-            >
-              Home
-            </Link>
-            <span aria-hidden="true"> / </span>
-            <span>Recipes</span>
-          </nav>
-
-          <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-8">
-            <div className="lg:col-span-8">
-              <h1 className="hero-rise font-display text-poster">Recipes</h1>
-              <p className="mt-6 max-w-xl text-lead text-ink/80">
-                Search every recipe by name, then narrow the list by category,
-                cuisine, calories and protein. Open one to see its ingredients,
-                method, nutrition and original source.
-              </p>
-            </div>
-
-            <div className="lg:col-span-4 lg:pb-2">
-              <p
-                aria-live="polite"
-                className="font-display text-stat tabular-nums"
-              >
-                {total ?? '—'}
-              </p>
-              <p className="mt-2 text-small text-ink/80">
-                {hasFilters ? 'matching recipes' : 'recipes to cook'}
-              </p>
-            </div>
-          </div>
+      <section>
+        <div className="shell pb-12 pt-6 md:pb-16">
+          <PageHero
+            crumb="Recipes"
+            title="Recipes"
+            intro="Search every recipe by name, then narrow the list by category, cuisine, calories and protein. Open one to see its ingredients, method, nutrition and original source."
+          />
         </div>
       </section>
 
-      <section className="bg-field section-sm">
-        <div className="shell">
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-[1fr_220px_220px]">
-            <div className="md:col-span-2 lg:col-span-1">
+      <section className="pb-[clamp(4.5rem,9vw,8rem)]">
+        <div className="shell grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+          <aside
+            aria-label="Filters"
+            className="paper torn px-6 pt-7 [--torn-pad:1.75rem] lg:sticky lg:top-6 lg:col-span-4 md:px-7"
+          >
+            <p className="dots border-b-2 print-rule border-dashed pb-2.5 text-[0.9375rem]">
+              Find a recipe
+            </p>
+            <div className="mt-5">
               <SearchForm
                 key={q}
                 initialValue={q}
@@ -243,86 +222,89 @@ export default function RecipesPage() {
                 placeholder="Search by recipe name"
               />
             </div>
-            <div>
-              <label htmlFor="category" className="sr-only">
-                Filter by category
-              </label>
-              <select
-                id="category"
-                value={category}
-                onChange={(event) => updateParam('category', event.target.value)}
-                className="min-h-14 w-full bg-ink px-5 text-body text-heat outline-none focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
-              >
-                <option value="">Every category</option>
-                {stats.data?.categories.map((item) => (
-                  <option key={item.category} value={item.category}>
-                    {taxonomyLabel(item.category)} ({item.count})
-                  </option>
-                ))}
-              </select>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+              <div>
+                <label htmlFor="category" className="pad-label">
+                  Category
+                </label>
+                <select
+                  id="category"
+                  value={category}
+                  onChange={(event) => updateParam('category', event.target.value)}
+                  className="pad-field mt-2 text-body"
+                >
+                  <option value="">Every category</option>
+                  {stats.data?.categories.map((item) => (
+                    <option key={item.category} value={item.category}>
+                      {taxonomyLabel(item.category)} ({item.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="cuisine" className="pad-label">
+                  Cuisine
+                </label>
+                <select
+                  id="cuisine"
+                  value={cuisine}
+                  onChange={(event) => updateParam('cuisine', event.target.value)}
+                  className="pad-field mt-2 text-body"
+                >
+                  <option value="">Every cuisine</option>
+                  {stats.data?.cuisines.map((item) => (
+                    <option key={item.cuisine} value={item.cuisine}>
+                      {taxonomyLabel(item.cuisine)} ({item.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div>
-              <label htmlFor="cuisine" className="sr-only">
-                Filter by cuisine
-              </label>
-              <select
-                id="cuisine"
-                value={cuisine}
-                onChange={(event) => updateParam('cuisine', event.target.value)}
-                className="min-h-14 w-full bg-ink px-5 text-body text-heat outline-none focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-heat"
-              >
-                <option value="">Every cuisine</option>
-                {stats.data?.cuisines.map((item) => (
-                  <option key={item.cuisine} value={item.cuisine}>
-                    {taxonomyLabel(item.cuisine)} ({item.count})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
 
-          <div className="mt-6 border-t border-ink/15 pt-6">
-            <p className="text-small font-semibold uppercase tracking-wide text-muted-field">
-              Nutrition per serving
-            </p>
-            <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-10">
-              <RangeSlider
-                label="Calories"
-                min={KCAL.min}
-                max={KCAL.max}
-                step={KCAL.step}
-                unit="kcal"
-                value={kcalRange}
-                onChange={setKcalRange}
-              />
-              <RangeSlider
-                label="Protein"
-                min={PROTEIN.min}
-                max={PROTEIN.max}
-                step={PROTEIN.step}
-                unit="g"
-                value={proteinRange}
-                onChange={setProteinRange}
-              />
+            <div className="mt-7 border-t-2 print-rule border-dashed pt-5">
+              <p className="dots text-[0.9375rem]">Nutrition per serving</p>
+              <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
+                <RangeSlider
+                  label="Calories"
+                  min={KCAL.min}
+                  max={KCAL.max}
+                  step={KCAL.step}
+                  unit="kcal"
+                  value={kcalRange}
+                  onChange={setKcalRange}
+                />
+                <RangeSlider
+                  label="Protein"
+                  min={PROTEIN.min}
+                  max={PROTEIN.max}
+                  step={PROTEIN.step}
+                  unit="g"
+                  value={proteinRange}
+                  onChange={setProteinRange}
+                />
+              </div>
+              <p className="mt-4 text-small text-print-soft">
+                Narrowing a range only includes recipes that have nutrition data.
+              </p>
             </div>
-            <p className="mt-4 text-small text-muted-field">
-              Narrowing a range only includes recipes that have nutrition data.
-            </p>
-          </div>
 
-          {hasFilters && (
-            <div className="mt-2 flex justify-end">
+            {hasFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-11 items-center text-small font-semibold text-ink underline decoration-2 underline-offset-4 hover:decoration-4"
+                className="print-link mt-3"
               >
                 Clear filters
               </button>
-            </div>
-          )}
+            )}
+          </aside>
 
-          <div ref={resultsRef} className="mt-8">
+          <div ref={resultsRef} className="min-w-0 lg:col-span-8">
+            <div className="mb-4 flex justify-end">
+              <span aria-live="polite" className="meta-chip">
+                {total ?? '—'} {hasFilters ? 'matching recipes' : 'recipes to cook'}
+              </span>
+            </div>
             {recipes.isPending && <LoadingRows label="Loading recipes" rows={6} />}
             {recipes.isError && (
               <ErrorState
@@ -337,9 +319,12 @@ export default function RecipesPage() {
               </EmptyState>
             )}
             {recipes.data && recipes.data.items.length > 0 && (
-              <ul className="space-y-1">
+              <ul className="paper torn pt-2 [--torn-pad:0.5rem]">
                 {recipes.data.items.map((recipe) => (
-                  <li key={recipe.id} className="min-w-0">
+                  <li
+                    key={recipe.id}
+                    className="min-w-0 border-b-2 print-rule border-dashed border-print/25 last:border-b-0"
+                  >
                     <RecipeListItem
                       recipe={recipe}
                       limits={recipes.data.limits}
@@ -348,16 +333,16 @@ export default function RecipesPage() {
                 ))}
               </ul>
             )}
-          </div>
 
-          {recipes.data && (
-            <Pagination
-              page={page}
-              count={recipes.data.count}
-              pageSize={PAGE_SIZE}
-              onPageChange={(nextPage) => updateParam('page', String(nextPage))}
-            />
-          )}
+            {recipes.data && (
+              <Pagination
+                page={page}
+                count={recipes.data.count}
+                pageSize={PAGE_SIZE}
+                onPageChange={(nextPage) => updateParam('page', String(nextPage))}
+              />
+            )}
+          </div>
         </div>
       </section>
     </>

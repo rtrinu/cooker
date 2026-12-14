@@ -1,45 +1,27 @@
-import {
-  useEffect,
-  useRef,
-  type ReactNode,
-} from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ButtonLink } from './Button'
 
 const navItems = [
-  { to: '/finder', label: 'Finder' },
   { to: '/recipes', label: 'Recipes' },
+  { to: '/data', label: 'Data' },
 ]
 
-const linkClass =
-  'inline-flex min-h-11 items-center hover:underline hover:decoration-2 hover:underline-offset-4'
+const footLink =
+  'inline-flex min-h-11 items-center text-cream-soft underline-offset-4 hover:text-cream hover:underline'
 
 function SiteHeader() {
   return (
-    <header className="bg-heat">
-      <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
-        <Link
-          to="/"
-          className="font-display text-title leading-none"
-        >
-          Cooker
+    <header className="relative z-10">
+      <div className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pb-4 pt-[calc(1.125rem+env(safe-area-inset-top,0px))]">
+        <Link to="/" className="mark" aria-label="Cooker, the front page">
+          <span>Cooker</span>
         </Link>
         <nav
           aria-label="Main"
-          className="-mx-1 flex flex-wrap items-center gap-x-4 text-small font-semibold sm:gap-x-6"
+          className="flex flex-wrap items-center gap-x-[clamp(1rem,2.2vw,2rem)] gap-y-1 text-small font-semibold"
         >
           {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `inline-flex min-h-11 items-center px-1 ${
-                  isActive
-                    ? 'underline decoration-2 underline-offset-4'
-                    : 'hover:underline hover:decoration-2 hover:underline-offset-4'
-                }`
-              }
-            >
+            <NavLink key={item.to} to={item.to} className="nav-link">
               {item.label}
             </NavLink>
           ))}
@@ -47,10 +29,13 @@ function SiteHeader() {
             href="/api/docs"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-11 items-center px-1 hover:underline hover:decoration-2 hover:underline-offset-4"
+            className="nav-link"
           >
             API
           </a>
+          <NavLink to="/finder" className="btn btn-quiet ml-2 min-h-11 px-4 text-[0.875rem]">
+            Open the Finder
+          </NavLink>
         </nav>
       </div>
     </header>
@@ -59,82 +44,84 @@ function SiteHeader() {
 
 function SiteFooter() {
   return (
-    <footer className="on-ink bg-ink text-field">
-      <div className="shell pt-16 md:pt-24">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-8">
-            <h2 className="font-display text-head text-heat">
-              Still hungry?
-            </h2>
-            <p className="mt-5 max-w-md text-lead text-field/80">
-              Tell Cooker what is in your kitchen and cook the closest match.
-            </p>
-            <ButtonLink to="/finder" tone="heat" className="mt-7">
-              Open the finder
-            </ButtonLink>
+    <footer className="border-t hairline bg-wall-deep/80 pb-[calc(3rem+env(safe-area-inset-bottom,0px))] pt-16 md:pt-24">
+      <div className="shell">
+        <p className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
+          <span className="h-poster text-[clamp(3.5rem,2rem+7vw,9rem)] text-cream">
+            Kitchen closed.
+          </span>
+          <span className="font-serif text-title font-semibold tabular-nums text-heat [text-shadow:0_0_18px_rgb(255_122_31/0.45)]">
+            23:58
+          </span>
+        </p>
+
+        <div className="mt-14 grid gap-10 text-small sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="sm:col-span-2 lg:col-span-5">
+            <Link to="/" className="mark" aria-label="Cooker, the front page">
+              <span>Cooker</span>
+            </Link>
+            <p className="mt-4 text-cream-soft">Cook from what you have.</p>
+            <p className="mt-1 text-cream-soft">No account. No tracking.</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 text-small lg:col-span-4">
-            <div>
-              <p className="font-semibold text-heat">Browse</p>
-              <ul className="mt-2 text-field/80">
-                <li>
-                  <Link to="/recipes" className={linkClass}>
-                    All recipes
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/finder" className={linkClass}>
-                    Finder
-                  </Link>
-                </li>
-              </ul>
-            </div>
-            <div className="lg:text-right">
-              <p className="font-semibold text-heat">Elsewhere</p>
-              <ul className="mt-2 text-field/80">
-                <li>
-                  <Link to="/data" className={`${linkClass} lg:justify-end`}>
-                    Data &amp; licences
-                  </Link>
-                </li>
-                <li>
-                  <a
-                    href="/api/docs"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`${linkClass} lg:justify-end`}
-                  >
-                    API reference
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/api/openapi.json"
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`${linkClass} lg:justify-end`}
-                  >
-                    OpenAPI schema
-                  </a>
-                </li>
-              </ul>
-            </div>
+          <div className="lg:col-span-3">
+            <h2 className="font-semibold text-heat">Browse</h2>
+            <ul className="mt-2">
+              <li>
+                <Link to="/finder" className={footLink}>
+                  The Finder
+                </Link>
+              </li>
+              <li>
+                <Link to="/recipes" className={footLink}>
+                  All recipes
+                </Link>
+              </li>
+              <li>
+                <Link to="/" className={footLink}>
+                  The front page
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4">
+            <h2 className="font-semibold text-heat">Credits</h2>
+            <ul className="mt-2">
+              <li>
+                <Link to="/data" className={footLink}>
+                  Data and licences
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="/api/docs"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={footLink}
+                >
+                  API reference
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/api/openapi.json"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={footLink}
+                >
+                  OpenAPI schema
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-end justify-between gap-4 text-small text-field/60">
-          <p>Cook from what you have. No accounts, no tracking.</p>
-          <a href="#main" className={linkClass}>
+        <p className="mt-14 text-small">
+          <a href="#main" className={footLink}>
             Back to top
           </a>
-        </div>
-
-        <div className="mt-6 overflow-hidden" aria-hidden="true">
-          <p className="wordmark translate-y-[16%] whitespace-nowrap text-center font-display text-heat">
-            Cooker
-          </p>
-        </div>
+        </p>
       </div>
     </footer>
   )
@@ -170,16 +157,18 @@ function RouteMain({ children }: { children?: ReactNode }) {
 
 export default function SiteLayout({ children }: { children?: ReactNode }) {
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="kitchen">
+    <div className="wall lamplit flex min-h-svh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-3 focus:text-small focus:font-semibold focus:text-heat"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-small focus:font-semibold focus:text-print"
       >
         Skip to content
       </a>
       <SiteHeader />
       <RouteMain>{children}</RouteMain>
       <SiteFooter />
+    </div>
     </div>
   )
 }
