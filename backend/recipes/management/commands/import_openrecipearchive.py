@@ -77,15 +77,19 @@ class Command(BaseCommand):
             help="delete previously imported Open Recipe Archive recipes first",
         )
 
+    # Subclasses importing another corpus override these, ``_prepare``,
+    # ``_parsed_records`` and, when the corpus carries more fields, ``_values``.
+    source = SOURCE
+    corpus_name = "Open Recipe Archive"
+
     def handle(self, *args, **options):
         if options["offset"] < 0:
             raise CommandError("--offset must be zero or greater")
-        paths = self._expand(options["paths"])
-        selected = self._selected_collections(options["collections"])
+        self._prepare(options)
 
         if options["reset"]:
             if options["dry_run"]:
-                self.stdout.write("dry run: would reset Open Recipe Archive recipes")
+                self.stdout.write(f"dry run: would reset {self.corpus_name} recipes")
             else:
                 recipes, ingredients = self._reset()
                 self.stdout.write(
@@ -102,74 +106,37 @@ class Command(BaseCommand):
 
         counts = Counter()
         eligible = 0
-        stop = False
 
-        for path in paths:
-            if stop:
-                break
+        for location, parsed in self._parsed_records(options, counts):
+            if eligible < options["offset"]:
+                eligible += 1
+                continue
+            eligible += 1
+
             try:
-                handle = path.open(encoding="utf-8")
-            except OSError as exc:
-                raise CommandError(f"could not read {path}: {exc}") from exc
-            with handle:
-                for line_number, line in enumerate(handle, start=1):
-                    if not line.strip():
-                        continue
-                    counts["scanned"] += 1
-                    try:
-                        record = json.loads(line)
-                    except json.JSONDecodeError as exc:
-                        counts["failures"] += 1
-                        self.stderr.write(f"{path}:{line_number}: invalid JSON ({exc})")
-                        continue
+                created, ingredients = self._import(parsed, options["dry_run"])
+            except Exception as exc:
+                counts["failures"] += 1
+                self.stderr.write(f"{location}: {parsed.source_id}: {exc}")
+                continue
 
-                    collection = str(record.get("collection") or path.parent.name).strip()
-                    record["collection"] = collection
-                    if selected is not None and collection not in selected:
-                        counts["collection_skipped"] += 1
-                        continue
-                    if str(record.get("license") or "") != "public-domain":
-                        counts["license_skipped"] += 1
-                        continue
+            counts["created" if created else "updated"] += 1
+            counts["ingredients"] += ingredients
+            counts["processed"] += 1
+            for ingredient in parsed.ingredients:
+                if not ingredient.quantity:
+                    self.no_amount[ingredient.name] += 1
+            if parsed.servings is None:
+                self.unknown_servings.append(parsed)
 
-                    parsed = parse_record(record)
-                    if parsed is None:
-                        counts["skipped"] += 1
-                        continue
-                    if eligible < options["offset"]:
-                        eligible += 1
-                        continue
-                    eligible += 1
-
-                    try:
-                        created, ingredients = self._import(
-                            parsed, options["dry_run"]
-                        )
-                    except Exception as exc:
-                        counts["failures"] += 1
-                        self.stderr.write(
-                            f"{path}:{line_number}: {parsed.source_id}: {exc}"
-                        )
-                        continue
-
-                    counts["created" if created else "updated"] += 1
-                    counts["ingredients"] += ingredients
-                    counts["processed"] += 1
-                    for ingredient in parsed.ingredients:
-                        if not ingredient.quantity:
-                            self.no_amount[ingredient.name] += 1
-                    if parsed.servings is None:
-                        self.unknown_servings.append(parsed)
-
-                    if counts["processed"] % options["batch_size"] == 0:
-                        self.stderr.write(
-                            f"progress processed={counts['processed']} "
-                            f"created={counts['created']} updated={counts['updated']} "
-                            f"scanned={counts['scanned']}"
-                        )
-                    if options["limit"] and counts["processed"] >= options["limit"]:
-                        stop = True
-                        break
+            if counts["processed"] % options["batch_size"] == 0:
+                self.stderr.write(
+                    f"progress processed={counts['processed']} "
+                    f"created={counts['created']} updated={counts['updated']} "
+                    f"scanned={counts['scanned']}"
+                )
+            if options["limit"] and counts["processed"] >= options["limit"]:
+                break
 
         self._save_aliases()
         if options["report"]:
@@ -201,24 +168,50 @@ class Command(BaseCommand):
 
         if counts["failures"]:
             raise CommandError(
-                f"Open Recipe Archive import completed with "
+                f"{self.corpus_name} import completed with "
                 f"{counts['failures']} error(s)"
             )
 
-    def _import(self, parsed, dry_run):
-        existing = Recipe.objects.filter(
-            source=SOURCE, source_id=parsed.source_id
-        ).first()
-        if dry_run:
-            if existing is None:
-                created = True
-            else:
-                created = False
-            for item in parsed.ingredients:
-                self._note_match(item.name, item.quantity, parsed.source_id)
-            return created, len(parsed.ingredients)
+    def _prepare(self, options):
+        self.paths = self._expand(options["paths"])
+        self.selected = self._selected_collections(options["collections"])
 
-        values = {
+    def _parsed_records(self, options, counts):
+        """Yield ``(location, parsed)`` for every importable record."""
+        for path in self.paths:
+            try:
+                handle = path.open(encoding="utf-8")
+            except OSError as exc:
+                raise CommandError(f"could not read {path}: {exc}") from exc
+            with handle:
+                for line_number, line in enumerate(handle, start=1):
+                    if not line.strip():
+                        continue
+                    counts["scanned"] += 1
+                    try:
+                        record = json.loads(line)
+                    except json.JSONDecodeError as exc:
+                        counts["failures"] += 1
+                        self.stderr.write(f"{path}:{line_number}: invalid JSON ({exc})")
+                        continue
+
+                    collection = str(record.get("collection") or path.parent.name).strip()
+                    record["collection"] = collection
+                    if self.selected is not None and collection not in self.selected:
+                        counts["collection_skipped"] += 1
+                        continue
+                    if str(record.get("license") or "") != "public-domain":
+                        counts["license_skipped"] += 1
+                        continue
+
+                    parsed = parse_record(record)
+                    if parsed is None:
+                        counts["skipped"] += 1
+                        continue
+                    yield f"{path}:{line_number}", parsed
+
+    def _values(self, parsed):
+        return {
             "name": parsed.title,
             "description": "",
             "servings": parsed.servings,
@@ -236,11 +229,26 @@ class Command(BaseCommand):
             "attribution": parsed.attribution,
             "collection": parsed.collection,
         }
+
+    def _import(self, parsed, dry_run):
+        existing = Recipe.objects.filter(
+            source=self.source, source_id=parsed.source_id
+        ).first()
+        if dry_run:
+            if existing is None:
+                created = True
+            else:
+                created = False
+            for item in parsed.ingredients:
+                self._note_match(item.name, item.quantity, parsed.source_id)
+            return created, len(parsed.ingredients)
+
+        values = self._values(parsed)
         with transaction.atomic():
             if existing is None:
                 recipe = Recipe.objects.create(
                     slug=self._unique_slug(parsed),
-                    source=SOURCE,
+                    source=self.source,
                     source_id=parsed.source_id,
                     **values,
                 )
@@ -327,7 +335,7 @@ class Command(BaseCommand):
         slug = parsed.slug
         if (
             Recipe.objects.filter(slug=slug)
-            .exclude(source=SOURCE, source_id=parsed.source_id)
+            .exclude(source=self.source, source_id=parsed.source_id)
             .exists()
         ):
             digest = hashlib.sha1(parsed.source_id.encode("utf-8")).hexdigest()[:12]
@@ -390,8 +398,8 @@ class Command(BaseCommand):
         )
 
     def _reset(self):
-        recipes = Recipe.objects.filter(source=SOURCE).count()
-        Recipe.objects.filter(source=SOURCE).delete()
+        recipes = Recipe.objects.filter(source=self.source).count()
+        Recipe.objects.filter(source=self.source).delete()
         orphans = (
             Ingredient.objects.filter(
                 nutrition__isnull=True, measures__isnull=True
