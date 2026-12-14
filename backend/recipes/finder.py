@@ -65,14 +65,6 @@ def pantry_terms(raw):
     return terms
 
 
-def ingredient_tokens(ingredient):
-    """Significant tokens for an ingredient name and every alias it carries."""
-    tokens = set(significant(tokenize(ingredient.name)))
-    for alias in ingredient.aliases or []:
-        tokens.update(significant(tokenize(alias)))
-    return frozenset(tokens)
-
-
 def terms_touch(left, right):
     """True when either token set describes the other, ignoring empty sets."""
     if not left or not right:
@@ -80,42 +72,88 @@ def terms_touch(left, right):
     return left <= right or right <= left
 
 
+def _ingredient_tokens(ingredient_ids):
+    """``{id: (name, tokens)}`` for the given ingredient ids, in one query."""
+    from .models import Ingredient
+
+    info = {}
+    rows = Ingredient.objects.filter(pk__in=ingredient_ids).values_list(
+        "pk", "name", "aliases"
+    )
+    for pk, name, aliases in rows:
+        tokens = set(significant(tokenize(name)))
+        for alias in aliases or []:
+            tokens.update(significant(tokenize(alias)))
+        info[pk] = (name, frozenset(tokens))
+    return info
+
+
+def _matching_ingredient_ids(terms):
+    """Ids of every ingredient a pantry term touches, scanning names once."""
+    from .models import Ingredient
+
+    matched = set()
+    rows = Ingredient.objects.values_list("pk", "name", "aliases").iterator(
+        chunk_size=5000
+    )
+    for pk, name, aliases in rows:
+        tokens = set(significant(tokenize(name)))
+        for alias in aliases or []:
+            tokens.update(significant(tokenize(alias)))
+        if any(terms_touch(term.tokens, tokens) for term in terms):
+            matched.add(pk)
+    return matched
+
+
 def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     """Return a :class:`FinderResult` for a pantry.
 
-    ``recipes`` is an iterable of ``Recipe`` objects with ``nutrition`` and
-    ``ingredients__ingredient`` selected. Both modes list every recipe that
-    uses at least one pantry term. ``mode="any"`` ranks by fewest ingredients
-    still to buy, so a nearly complete short recipe beats a long one the
-    pantry barely starts. ``mode="most"`` ranks by how many pantry terms the
-    recipe uses first, so the recipe that uses up most of the pantry leads.
-    Ties fall to fewer to buy, then the larger share covered, then name.
+    ``recipes`` is a ``Recipe`` queryset. Only recipes that use at least one
+    pantry term can be listed, so the candidates are narrowed in the database
+    and ranked from ``(recipe, ingredient)`` id pairs; full ``Recipe`` objects,
+    with ``nutrition`` and ``ingredients__ingredient`` loaded, are fetched for
+    the returned page only. Both modes list every recipe that uses at least
+    one pantry term. ``mode="any"`` ranks by fewest ingredients still to buy,
+    so a nearly complete short recipe beats a long one the pantry barely
+    starts. ``mode="most"`` ranks by how many pantry terms the recipe uses
+    first, so the recipe that uses up most of the pantry leads. Ties fall to
+    fewer to buy, then the larger share covered, then name.
     """
+    from .models import RecipeIngredient
+
     terms = pantry_terms(raw_ingredients)
     if not terms:
         return FinderResult(0, [], [])
 
-    all_ingredient_tokens = {}
+    matched_ids = _matching_ingredient_ids(terms)
+    if not matched_ids:
+        return FinderResult(0, [], [term.display for term in terms])
+
+    candidates = recipes.filter(ingredients__ingredient_id__in=matched_ids).values(
+        "pk"
+    )
+    lines = (
+        RecipeIngredient.objects.filter(recipe_id__in=candidates)
+        .order_by("recipe_id", "position", "pk")
+        .values_list("recipe_id", "ingredient_id")
+    )
+    recipe_lines = {}
+    for recipe_id, ingredient_id in lines:
+        recipe_lines.setdefault(recipe_id, []).append(ingredient_id)
+    info = _ingredient_tokens({i for ids in recipe_lines.values() for i in ids})
+    names = dict(
+        recipes.model.objects.filter(pk__in=recipe_lines).values_list("pk", "name")
+    )
+
     matched_terms_seen = set()
     hits = []
-
-    for recipe in recipes:
-        lines = list(recipe.ingredients.all())
+    for recipe_id, ingredient_ids in recipe_lines.items():
         matched = []
-        recipe_token_sets = []
-        ingredient_ids = set()
-        for line in lines:
-            ingredient_ids.add(line.ingredient_id)
-            tokens = all_ingredient_tokens.get(line.ingredient_id)
-            if tokens is None:
-                tokens = ingredient_tokens(line.ingredient)
-                all_ingredient_tokens[line.ingredient_id] = tokens
-            recipe_token_sets.append((line, tokens))
-
         matched_ingredient_ids = set()
         missing = []
         missing_seen = set()
-        for line, tokens in recipe_token_sets:
+        for ingredient_id in ingredient_ids:
+            name, tokens = info[ingredient_id]
             # Every term a line touches counts as used: "chicken breast" uses
             # both a "chicken" and a "chicken breast" pantry term, and the
             # most-ingredients ranking must see both.
@@ -127,21 +165,21 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
                         matched.append(term.display)
                     matched_terms_seen.add(term.display)
             if line_matched:
-                matched_ingredient_ids.add(line.ingredient_id)
+                matched_ingredient_ids.add(ingredient_id)
             else:
-                key = line.ingredient.name.casefold()
+                key = name.casefold()
                 if key not in missing_seen:
                     missing_seen.add(key)
-                    missing.append(line.ingredient.name)
+                    missing.append(name)
 
         if matched_ingredient_ids:
             hits.append(
                 FinderHit(
-                    recipe=recipe,
+                    recipe=recipe_id,
                     matched=matched,
                     missing=missing,
                     matched_ingredients=len(matched_ingredient_ids),
-                    total_ingredients=len(ingredient_ids),
+                    total_ingredients=len(set(ingredient_ids)),
                 )
             )
 
@@ -150,7 +188,7 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
             -len(hit.matched) if mode == "most" else 0,
             hit.to_buy,
             -hit.pantry_coverage,
-            hit.recipe.name.casefold(),
+            names[hit.recipe].casefold(),
         )
     )
 
@@ -161,8 +199,8 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     page = max(1, int(page or 1))
     page_size = min(50, max(1, int(page_size or 20)))
     start = (page - 1) * page_size
-    return FinderResult(
-        count=len(hits),
-        items=hits[start : start + page_size],
-        unmatched=unmatched,
-    )
+    items = hits[start : start + page_size]
+    loaded = recipes.in_bulk([hit.recipe for hit in items])
+    for hit in items:
+        hit.recipe = loaded[hit.recipe]
+    return FinderResult(count=len(hits), items=items, unmatched=unmatched)
