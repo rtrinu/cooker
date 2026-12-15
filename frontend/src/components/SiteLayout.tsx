@@ -1,5 +1,6 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import TileWall from './TileWall'
 
 const navItems = [
   { to: '/recipes', label: 'Recipes' },
@@ -123,9 +124,12 @@ function RouteMain({ children }: { children?: ReactNode }) {
 }
 
 export default function SiteLayout({ children }: { children?: ReactNode }) {
+  // Once the WebGL wall draws, the CSS wall and lamp glow stand down for it.
+  const [glWall, setGlWall] = useState(false)
   return (
-    <div id="top" className="kitchen">
-    <div className="wall lamplit flex min-h-svh flex-col">
+    <div id="top" className="kitchen relative isolate">
+    <TileWall onReady={setGlWall} />
+    <div className={`${glWall ? 'wall-gl' : 'wall lamplit'} flex min-h-svh flex-col`}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-small focus:font-semibold focus:text-print"
