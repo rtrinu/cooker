@@ -2,7 +2,8 @@
 // Desktop checks for the homepage (the kitchen pass) against a running app
 // with its API: widths, the call to action, the mini rail, the
 // recipe count it prints, and that it unmounts cleanly. Exits 0 when all pass.
-const { chromium } = require('playwright')
+// Playwright is a frontend dev dependency; find it there.
+const { chromium } = require(require.resolve('playwright', { paths: [__dirname, require('path').join(__dirname, '../../../../frontend')] }))
 const BASE = (process.argv[2] || 'http://127.0.0.1:4173').replace(/\/$/, '')
 const fails = []
 const fail = (m) => fails.push(m)

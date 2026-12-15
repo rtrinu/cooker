@@ -88,6 +88,15 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build
 
 CI runs both on every push.
 
+The homepage has browser checks too, run against the dev servers. They need
+Playwright's Chromium once (`npx playwright install chromium`):
+
+```sh
+cd frontend
+npm run check:home
+npm run check:home-edges
+```
+
 ## Windows notes
 
 - Set `PYTHONUTF8=1` for the management commands and for

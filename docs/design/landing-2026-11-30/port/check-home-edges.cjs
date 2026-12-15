@@ -3,7 +3,8 @@
 // branch review: one example failing to load, autoplay never choosing the
 // Finder's mode, stale rankings, the not-yet-ranked slip, quiet autoplay
 // for screen readers, resizing, and tape size. Exits 0 when all pass.
-const { chromium } = require('playwright')
+// Playwright is a frontend dev dependency; find it there.
+const { chromium } = require(require.resolve('playwright', { paths: [__dirname, require('path').join(__dirname, '../../../../frontend')] }))
 const BASE = (process.argv[2] || 'http://127.0.0.1:4173').replace(/\/$/, '')
 const fails = []
 const fail = (m) => fails.push(m)
@@ -72,14 +73,10 @@ const toSection = (p) => p.evaluate(() => document.querySelector('#ranking').scr
     const s = await p.evaluate(async () => {
       const tapes = [...document.querySelectorAll('#ranking .dtapes .tape')].map((t) => t.dataset.t)
       const shown = [...document.querySelectorAll('#ranking .st')].sort((a, b) => a.querySelector('.no').textContent.localeCompare(b.querySelector('.no').textContent)).map((s) => s.dataset.slug)
-      // every page: at full size the examples can rank past the first 50
-      const all = []
-      for (let page = 1; ; page++) {
-        const res = await (await fetch('/api/recipes/finder?' + new URLSearchParams({ ingredients: tapes.join(', '), mode: 'any', page_size: '50', page: String(page) }))).json()
-        all.push(...res.items)
-        if (!res.items.length || all.length >= res.count) break
-      }
-      const order = all.map((i) => i.recipe.slug).filter((s) => shown.includes(s))
+      // the finder ranks just these, in the order they hold among all results
+      // (paging through everything takes minutes on the full archive)
+      const res = await (await fetch('/api/recipes/finder?' + new URLSearchParams({ ingredients: tapes.join(', '), mode: 'any', page_size: '50', slugs: shown.join(',') }))).json()
+      const order = res.items.map((i) => i.recipe.slug)
       return { shown, order }
     })
     if (s.shown.join() !== s.order.join()) fail(`I3: rail ${s.shown.join()} but the finder says ${s.order.join()}`)

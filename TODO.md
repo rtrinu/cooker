@@ -164,8 +164,11 @@ Still to do:
   part of a USDA name ("Spices, cumin seed" gives "cumin seed") and strips
   prep words. "cumi", "cilan", "mozz", "parm", "papr" and "oreg" now complete.
   The sheet reads the recipe's wording, so labels no longer read "spices".
-- [ ] **Homepage browser check.** `check-home.cjs` needs Playwright, which
-  isn't installed locally.
+- [x] **Homepage browser checks.** Playwright's Chromium is installed.
+  `npm run check:home` and `npm run check:home-edges` run against the dev
+  server (both pass), and the scripts find Playwright in `frontend/`. The edge
+  check paged through every Finder result, which takes minutes on the full
+  archive. It now asks the Finder to rank only the recipes shown.
 - [x] **Homepage sheet.** The homepage sheet now shows the "ingredient list
   looks incomplete" warning under the ingredients, worded as on the recipe
   page.
