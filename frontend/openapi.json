@@ -1405,6 +1405,10 @@
             "title": "Raw Text",
             "type": "string"
           },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
           "position": {
             "title": "Position",
             "type": "integer"
@@ -1447,6 +1451,7 @@
           "ingredient",
           "quantity_text",
           "raw_text",
+          "display_name",
           "position"
         ],
         "title": "RecipeIngredientOut",

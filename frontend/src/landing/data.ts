@@ -229,7 +229,7 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
   const settled = await Promise.allSettled(
     DEMO.slugs.map(async (slug) => {
       const d = await getRecipeBySlug(slug)
-      const total = d.ingredients.flatMap((line) => cardParts(line.ingredient.name)).length
+      const total = d.ingredients.flatMap((line) => cardParts(line.display_name)).length
       return { slug, name: cleanTitle(d.name), total }
     }),
   )
@@ -295,7 +295,7 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
           lines: [...d.ingredients]
             .sort((a, b) => a.position - b.position)
             .flatMap((line) =>
-              cardParts(line.ingredient.name).map((part, j) => ({ n: labelName(part), q: j === 0 ? line.quantity_text.trim() : '' })),
+              cardParts(line.display_name).map((part, j) => ({ n: labelName(part), q: j === 0 ? line.quantity_text.trim() : '' })),
             ),
           steps: d.directions
             .split('\n')

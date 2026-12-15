@@ -440,6 +440,8 @@ export interface components {
             quantity_text: string;
             /** Raw Text */
             raw_text: string;
+            /** Display Name */
+            display_name: string;
             /** Position */
             position: number;
             /** Grams */

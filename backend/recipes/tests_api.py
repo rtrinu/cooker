@@ -545,3 +545,45 @@ class ApiTests(TestCase):
         payload = response.json()
         self.assertEqual(payload["name"], "Flour")
         self.assertEqual(payload["aliases"], ["all-purpose flour"])
+
+
+class WordingTests(TestCase):
+    def test_display_name_keeps_the_recipes_words_after_the_amount(self):
+        from .wording import display_name
+
+        cases = {
+            "2 large eggs, beaten": "eggs, beaten",
+            "3/4 cup ketchup": "ketchup",
+            "4 chicken cutlets (about 1 pound total)": "chicken cutlets (about 1 pound total)",
+            "salt and pepper to taste": "salt and pepper to taste",
+            "Cooked diced chicken,": "Cooked diced chicken",
+            "2 (12 fluid ounce) bottles beer": "beer",
+            "1 (8 ounce) box manicotti pasta": "manicotti pasta",
+            "1 stick butter": "butter",
+            "": "Egg, whole",
+        }
+        for raw, expected in cases.items():
+            with self.subTest(raw=raw):
+                self.assertEqual(display_name(raw, "Egg, whole"), expected)
+
+    def test_api_and_finder_use_the_recipes_words(self):
+        spice = Ingredient.objects.create(name="Spices, chili powder")
+        egg = Ingredient.objects.create(name="Egg, whole, raw")
+        catsup = Ingredient.objects.create(name="Catsup")
+        recipe = Recipe.objects.create(slug="chili", name="Chili", servings=1)
+        for position, (ingredient, raw) in enumerate(
+            ((egg, "2 eggs"), (spice, "1 tbsp chili powder"), (catsup, "1/4 cup ketchup")), 1
+        ):
+            RecipeIngredient.objects.create(
+                recipe=recipe, ingredient=ingredient, quantity_text="1",
+                raw_text=raw, position=position,
+            )
+        client = TestClient(api)
+        lines = client.get("/recipes/slug/chili").json()["ingredients"]
+        self.assertEqual(
+            [line["display_name"] for line in lines], ["eggs", "chili powder", "ketchup"]
+        )
+        # "chili powder" still finds its food; "ketchup" does not find
+        # "Catsup", so the to-buy line keeps the name that does.
+        hit = client.get("/recipes/finder", query_params={"ingredients": "egg"}).json()
+        self.assertEqual(hit["items"][0]["missing"], ["chili powder", "Catsup"])

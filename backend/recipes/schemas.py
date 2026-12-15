@@ -3,6 +3,7 @@ from datetime import date, datetime
 from ninja import Schema
 
 from .nutrition_filters import nutrition_flags, nutrition_tier
+from .wording import display_name
 
 
 class IngredientOut(Schema):
@@ -59,6 +60,9 @@ class RecipeIngredientOut(Schema):
     ingredient: IngredientOut
     quantity_text: str
     raw_text: str
+    # The food in the recipe's own words; ``ingredient.name`` is what it was
+    # matched to for nutrition.
+    display_name: str
     position: int
     # The line's resolved mass and how it was obtained. ``grams`` is null when
     # the amount could not be converted; the method and detail explain why.
@@ -66,6 +70,10 @@ class RecipeIngredientOut(Schema):
     grams_method: str = ""
     grams_detail: str = ""
     grams_confidence: float | None = None
+
+    @staticmethod
+    def resolve_display_name(obj):
+        return display_name(obj.raw_text, obj.ingredient.name)
 
 
 class NutritionOut(Schema):

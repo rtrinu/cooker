@@ -150,9 +150,11 @@ Still to do:
 
 ## 8. Smaller issues found along the way
 
-- [ ] **USDA names.** Recipe ingredient lists show USDA food names such as
-  "Sugars, granulated" and "Egg, whole, raw, fresh" instead of the recipe's
-  own wording.
+- [x] **USDA names.** Recipe pages, the homepage sheet and Finder to-buy
+  lists now use the recipe's own wording ("white sugar", "eggs, beaten").
+  This is the API's new `display_name`. The matched USDA food still drives
+  nutrition. A to-buy line uses the wording only when it still finds the same
+  food, so ticking it off keeps working.
 - [ ] **Label names.** Homepage label suggestions use USDA names, so typing
   "cumi", "cilan" or "mozz" suggests nothing, and some labels read "spices".
   This was set aside earlier.
@@ -160,12 +162,9 @@ Still to do:
   isn't installed locally.
 - [ ] **Homepage sheet.** The homepage recipe sheet doesn't show the "ingredient
   list looks incomplete" warning. This was set aside earlier.
-- [ ] **Node version.** The frontend needs Node 20.19+ or 22.12+, but nothing
-  says so. Add `engines` to `package.json` and a `.nvmrc`.
-- [ ] **README.** Document setup from scratch: migrate, the USDA and Kaggle
-  imports, `recompute_nutrition`, then `compute_diet`. Also note that
-  `make_engine.py` needs `PYTHONUTF8=1` on Windows. The data isn't in the
-  repo.
+- [x] **Node version.** `engines` in `package.json` and `frontend/.nvmrc` (22).
+- [x] **README.** A top-level `README.md` covers setup from scratch, the
+  rework commands, checks and the Windows notes.
 - [ ] **First search.** The first Finder search after the backend starts takes
   about 1.5 s while it builds its cache. Each backend process holds its own
   copy, which may matter if it's deployed with several workers.

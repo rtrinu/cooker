@@ -16,6 +16,7 @@ from django.db.models import Count, Max, Sum, TextField
 from django.db.models.functions import Cast, Length
 
 from .matching import significant, tokenize
+from .wording import food_name
 
 
 @dataclass(frozen=True)
@@ -175,6 +176,31 @@ def _touching_ingredients(term, catalogue):
     return touched
 
 
+def _line_wording(recipe_ids):
+    """recipe id -> [(ingredient id, source wording)] in line order."""
+    from .models import RecipeIngredient
+
+    lines = defaultdict(list)
+    rows = (
+        RecipeIngredient.objects.filter(recipe_id__in=recipe_ids)
+        .order_by("recipe_id", "position", "pk")
+        .values_list("recipe_id", "ingredient_id", "raw_text")
+    )
+    for recipe_id, ingredient_id, raw_text in rows:
+        lines[recipe_id].append((ingredient_id, raw_text))
+    return lines
+
+
+def _shopping_name(raw_text, name, tokens):
+    """What a to-buy line calls its food: the recipe's word for it ("chili
+    powder", not "Spices, chili powder") when that word still finds the same
+    ingredient, so putting it in the pantry ticks the line off."""
+    wording = food_name(raw_text)
+    if wording and terms_touch(frozenset(significant(tokenize(wording))), tokens):
+        return wording
+    return name
+
+
 def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     """Return a :class:`FinderResult` for a pantry.
 
@@ -262,14 +288,15 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     items = hits[start : start + page_size]
     loaded = recipes.in_bulk([hit.recipe for hit in items])
     ingredients = catalogue.ingredients
+    wording = _line_wording([hit.recipe for hit in items])
     for hit in items:
         # What is still to buy is only shown for this page, so only this page
         # pays for it.
         missing_seen = set()
-        for ingredient_id in catalogue.lines[hit.recipe]:
+        for ingredient_id, raw_text in wording.get(hit.recipe, []):
             if ingredient_id in touching:
                 continue
-            name = ingredients[ingredient_id][0]
+            name = _shopping_name(raw_text, *ingredients[ingredient_id])
             key = name.casefold()
             if key not in missing_seen:
                 missing_seen.add(key)

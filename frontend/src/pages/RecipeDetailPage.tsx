@@ -17,6 +17,15 @@ import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
 import { usePageTitle } from '../lib/usePageTitle'
 
+// A pantry term covers a line when it touches either the recipe's wording
+// ("ketchup") or the food it was matched to ("Catsup").
+function haveLine(
+  term: string,
+  item: { display_name: string; ingredient: { name: string } },
+) {
+  return termsTouch(term, item.display_name) || termsTouch(term, item.ingredient.name)
+}
+
 export default function RecipeDetailPage() {
   const { slug = '' } = useParams()
   const [searchParams] = useSearchParams()
@@ -97,7 +106,7 @@ export default function RecipeDetailPage() {
   const pantryActive = pantryTerms.length > 0
   const pantryMissing = data.ingredients.filter(
     (item) =>
-      !pantryTerms.some((term) => termsTouch(term, item.ingredient.name)),
+      !pantryTerms.some((term) => haveLine(term, item)),
   )
   const resultHref = pantryActive
     ? `/finder?ingredients=${encodeURIComponent(pantry)}`
@@ -368,7 +377,7 @@ function IngredientsTicket({
         {ingredients.map((item) => {
           const need =
             pantryActive &&
-            !pantryTerms.some((term) => termsTouch(term, item.ingredient.name))
+            !pantryTerms.some((term) => haveLine(term, item))
           return (
             <li
               key={item.id}
@@ -397,9 +406,9 @@ function IngredientsTicket({
                 )}
                 <span className={need ? 'font-bold' : ''}>
                   {need ? (
-                    <span className="marked">{item.ingredient.name}</span>
+                    <span className="marked">{item.display_name}</span>
                   ) : (
-                    item.ingredient.name
+                    item.display_name
                   )}
                 </span>
               </span>
