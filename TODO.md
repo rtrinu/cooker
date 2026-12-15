@@ -92,8 +92,18 @@ What changed:
 - [x] **Broken alias targets.** Fixed "raisins" and "Parmesan".
 
 Still to do:
-- [ ] **More aliases.** The next 1,000 names cover about another 15,000 lines.
-  `manage.py nutrition_gaps --report` ranks them.
+- [x] **Core names (big-fixes).** A name that misses is retried in shorter
+  forms, looked up exactly and never fuzzy-matched: "apples - peeled, cored"
+  → "apples", "container frozen whipped topping, thawed" → "whipped
+  topping". The alias file now also overrides aliases an older fuzzy pass
+  saved: fresh tomatoes had been counted as canned crushed, chicken tenders
+  as breaded and smoked sausage as turkey. Together with the ambiguous names
+  below, unmatched lines fell from 57,747 to 45,233. At least 75% measured
+  went from 12,200 to 14,760 recipes, and complete panels from about 2,900
+  to 4,080.
+- [ ] **More aliases.** `manage.py nutrition_gaps --report` ranks what's
+  left (16,293 names). Weighed-but-unmatched mains (short ribs, brisket,
+  flank steak, pork tenderloin, venison) come first.
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.
@@ -103,13 +113,17 @@ Still to do:
   lines match), and M and X follow from the order. The importer decodes them
   all, in directions too. Migration 0020 fixed the 33 stored lines and 4
   direction steps.
-- [ ] **Main ingredient weighed but not matched.** "1 pound salmon filet"
-  resolves to 453 g but has no USDA food, so salmon recipes' panels count only
-  the sauce (shown as "~134 kcal per 100 g"). Lines with a known mass and no
-  nutrition are the first aliases to add.
-- [ ] **Ambiguous names left unmatched.** Almond milk, whipped cream, generic
-  applesauce, rice vinegar, garam masala, Italian seasoning, almond extract,
-  cinnamon sticks and others have no clear single USDA row.
+- [x] **Main ingredient weighed but not matched.** "salmon filet" and most
+  of its kind now resolve through core names.
+- [x] **Ambiguous names.** Matched to the lower-calorie reading, so a panel
+  stays a lower bound: almond, soy and oat milk unsweetened, applesauce
+  unsweetened, whipped cream as the pressurised topping, whipped topping as
+  Cool Whip. Rice vinegar, Italian seasoning, garam masala and almond
+  extract use the nearest plain row (distilled vinegar, dried oregano,
+  coriander seed, vanilla extract), a few kcal off at spoon amounts.
+  Cinnamon sticks and bay leaves count as 0, since they come out again.
+- [x] **Frying oil note.** Recipes that fry (471) say under their nutrition
+  that frying oil isn't counted and how to measure it.
 
 ## Halal tag (done)
 
@@ -149,8 +163,11 @@ Still to do:
   figures on the page's basis: whole-recipe totals or per 100 g. A partly
   measured panel is marked "≥" in all and "~" per 100 g, where it's only an
   estimate.
-- [ ] **More cuisine coverage.** A title-based guess ("tacos", "pad thai",
-  "risotto") could reach more recipes, but it would be a guess.
+- [x] **More cuisine coverage.** A recipe with no cuisine gets one from its
+  title: a cuisine word ("Mexican Lasagna") or a dish one cuisine owns
+  (tacos, risotto, pad thai, biryani, pierogi). Words that travel (curry,
+  dumplings, kebab, fried rice) are left out, as are Swiss cheese, Danish
+  pastry and Pennsylvania Dutch. Recipes with a cuisine: 3,187 → 6,963.
 
 ## 7. Rail dragging (done)
 

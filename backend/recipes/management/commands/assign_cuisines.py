@@ -1,21 +1,24 @@
-"""Set each Kaggle 64K recipe's cuisine from its category names.
+"""Set recipes' cuisine from their category names, or failing that their title.
 
-The importer does this for the recipes it writes; run this once for recipes
-imported before it did, or after the rules in ``recipes.cuisines`` change.
+Kaggle 64K recipes take their cuisine from category names ("Mexican Main
+Dishes"); a recipe of any collection with no cuisine then gets one guessed
+from its title ("Chicken Tikka Masala"). The importers do the same for the
+recipes they write; run this after the rules in ``recipes.cuisines`` change.
+A cuisine an importer read from its source tags is never replaced.
 """
 
 from collections import Counter
 
 from django.core.management.base import BaseCommand
 
-from recipes.cuisines import cuisine_for_categories
+from recipes.cuisines import cuisine_for_categories, cuisine_for_title
 from recipes.kaggle64k import SOURCE
 from recipes.models import Recipe
 from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
-    help = "Set Kaggle 64K recipes' cuisine from their category names"
+    help = "Set recipes' cuisine from category names, or guess it from the title"
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -28,8 +31,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         counts = Counter()
         changed = []
-        for recipe in Recipe.objects.filter(source=SOURCE).only("pk", "tags", "cuisine"):
-            cuisine = cuisine_for_categories(recipe.tags)
+        for recipe in Recipe.objects.only("pk", "source", "name", "tags", "cuisine"):
+            if recipe.source == SOURCE:
+                cuisine = cuisine_for_categories(recipe.tags) or cuisine_for_title(recipe.name)
+            else:
+                cuisine = recipe.cuisine or cuisine_for_title(recipe.name)
             counts[cuisine or "none"] += 1
             if cuisine != recipe.cuisine:
                 recipe.cuisine = cuisine

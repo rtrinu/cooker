@@ -14,8 +14,9 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
-from recipes.matching import without_alternative
+from recipes.matching import core_names, without_alternative
 from recipes.models import Ingredient, RecipeIngredient
+from recipes.wording import food_name
 from recipes.caching import clears_api_cache
 
 ALIASES = Path(__file__).resolve().parents[2] / "data" / "aliases.json"
@@ -68,6 +69,8 @@ class Command(BaseCommand):
                 continue
             targets[card.casefold()] = target
 
+        moved, moved_lines = self._move_aliases(targets, options["dry_run"])
+
         # Names and aliases of measured rows, for names that only differ from
         # one by a dangling "or" ("salt, or").
         measured = {}
@@ -82,6 +85,12 @@ class Command(BaseCommand):
             target = targets.get(key) or targets.get(stripped)
             if target is None and stripped != key:
                 target = measured.get(stripped)
+            # A shorter wording that names a measured food or alias exactly:
+            # "apples - peeled, cored" -> "apples".
+            for core in core_names(bare.name) if target is None else ():
+                target = targets.get(core) or measured.get(core)
+                if target is not None:
+                    break
             if target is None or target.pk == bare.pk:
                 continue
             rows = RecipeIngredient.objects.filter(ingredient=bare)
@@ -115,6 +124,7 @@ class Command(BaseCommand):
 
         summary = (
             f"repointed={repointed} aliases={aliases_added} removed={removed} "
+            f"moved_aliases={moved} moved_lines={moved_lines} "
             f"unresolved_names={len(unresolved)} "
             f"unresolved_lines={sum(unresolved.values())}"
         )
@@ -122,6 +132,42 @@ class Command(BaseCommand):
             self.stdout.write(f"dry run: {summary}")
         else:
             self.stdout.write(self.style.SUCCESS(summary))
+
+    def _move_aliases(self, targets, dry_run):
+        """Make the alias file win over aliases an older fuzzy pass saved.
+
+        When the file maps a wording to one food and another measured row
+        carries it as an alias, the alias moves to the file's food, and so do
+        that row's lines whose own wording is the alias.
+        """
+        holders = {}
+        for ingredient in Ingredient.objects.filter(nutrition__isnull=False).distinct():
+            for alias in ingredient.aliases or []:
+                holders.setdefault(str(alias).casefold(), []).append(ingredient)
+        moves = {}
+        for card, target in targets.items():
+            for holder in holders.get(card, []):
+                if holder.pk != target.pk:
+                    moves.setdefault(holder.pk, (holder, {}))[1][card] = target
+
+        aliases = lines = 0
+        for holder, cards in moves.values():
+            aliases += len(cards)
+            for row in RecipeIngredient.objects.filter(ingredient=holder):
+                target = cards.get((food_name(row.raw_text) or "").casefold())
+                if target is None:
+                    continue
+                lines += 1
+                if not dry_run:
+                    row.ingredient = target
+                    row.save(update_fields=["ingredient"])
+            if dry_run:
+                continue
+            holder.aliases = [a for a in holder.aliases if str(a).casefold() not in cards]
+            holder.save(update_fields=["aliases"])
+            for card, target in cards.items():
+                add_alias(target, card)
+        return aliases, lines
 
     def _read(self, path):
         try:

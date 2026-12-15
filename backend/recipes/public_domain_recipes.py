@@ -18,7 +18,7 @@ import re
 from collections import namedtuple
 from pathlib import Path
 
-from .cuisines import cuisine_for_tags, normalize_tags
+from .cuisines import cuisine_for_tags, cuisine_for_title, normalize_tags
 from .directions import clean_directions
 from .ingredient_cleanup import canonical_ingredient_name, is_equipment
 from .models import Ingredient, RecipeIngredient
@@ -605,7 +605,7 @@ def parse_recipe(text, filename="recipe.md"):
         prep_mins=times.get("prep_mins"),
         cook_mins=times.get("cook_mins"),
         tags=tags,
-        cuisine=cuisine,
+        cuisine=cuisine or cuisine_for_title(title),
         author=author,
         source_year=source_year,
         source_url=f"{SITE_URL}/{source_id}/",

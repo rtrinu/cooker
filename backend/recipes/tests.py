@@ -1777,6 +1777,14 @@ class ComputeNutritionTests(TestCase):
         self.assertEqual(result.lines[1].method, "negligible")
         self.assertIsNone(result.lines[1].grams)
 
+    def test_aromatics_taken_out_again_count_as_zero(self):
+        for name in ("cinnamon sticks, broken in half", "bay leaves", "dried bay leaf"):
+            with self.subTest(name=name):
+                self.assertTrue(is_negligible(name))
+        for name in ("ground cinnamon", "stick butter", "cinnamon sugar"):
+            with self.subTest(name=name):
+                self.assertFalse(is_negligible(name))
+
     def test_other_unmeasured_lines_still_count_against_the_panel(self):
         for name in ("salt pork", "red pepper flakes", "pepper jack cheese"):
             with self.subTest(name=name):
@@ -2244,6 +2252,25 @@ class MatchingIndexTests(NutritionFactoryMixin, TestCase):
         match = IngredientIndex().match("Kale, raw")
 
         self.assertEqual((match.ingredient, match.strategy), (food, "exact"))
+
+    def test_core_wording_matches_a_known_name_exactly(self):
+        food = Ingredient.objects.create(name="Apples, raw", aliases=["apples"])
+        self.create_nutrition(ingredient=food)
+
+        match = IngredientIndex().match("apples - peeled, cored")
+
+        self.assertEqual((match.ingredient, match.strategy), (food, "core"))
+
+    def test_core_names_drop_preparation_but_keep_frying_oil_whole(self):
+        from .matching import core_names
+
+        self.assertEqual(
+            core_names("uncooked medium shrimp, peeled and deveined"),
+            ["uncooked medium shrimp", "medium shrimp", "shrimp"],
+        )
+        self.assertEqual(core_names("crispy rice cereal (such as Rice Krispies®)"), ["crispy rice cereal"])
+        self.assertEqual(core_names("vegetable oil for frying, or"), ["vegetable oil for frying"])
+        self.assertEqual(core_names("Salt"), [])
 
     def test_casefold_match_ignores_capitalisation(self):
         food = self.add_food("Kale, raw")
@@ -3018,6 +3045,42 @@ class RematchIngredientsCommandTests(TestCase):
         self.assertFalse(Ingredient.objects.filter(name="butter").exists())
         target.refresh_from_db()
         self.assertIn("butter", target.aliases)
+
+    def test_a_shorter_wording_resolves_to_a_known_food(self):
+        target = self.measured("Shrimp, raw")
+        target.aliases = ["shrimp"]
+        target.save()
+        bare = Ingredient.objects.create(name="uncooked medium shrimp, peeled and deveined")
+        recipe = Recipe.objects.create(name="Scampi", servings=4)
+        RecipeIngredient.objects.create(recipe=recipe, ingredient=bare, quantity_text="1 lb", position=1)
+
+        call_command("rematch_ingredients", "--aliases", str(self.aliases({})), stdout=StringIO())
+
+        self.assertEqual(RecipeIngredient.objects.get().ingredient, target)
+
+    def test_the_alias_file_moves_an_alias_saved_on_another_food(self):
+        canned = self.measured("Tomatoes, crushed, canned")
+        canned.aliases = ["ripe tomatoes", "crushed tomatoes"]
+        canned.save()
+        raw = self.measured("Tomatoes, raw")
+        recipe = Recipe.objects.create(name="Salad", servings=4)
+        for position, text in enumerate(("2 ripe tomatoes", "1 cup crushed tomatoes"), 1):
+            RecipeIngredient.objects.create(
+                recipe=recipe, ingredient=canned, quantity_text=text.split(" ", 1)[0],
+                raw_text=text, position=position,
+            )
+
+        call_command(
+            "rematch_ingredients", "--aliases", str(self.aliases({"ripe tomatoes": raw.name})),
+            stdout=StringIO(),
+        )
+
+        lines = RecipeIngredient.objects.order_by("position")
+        self.assertEqual([line.ingredient for line in lines], [raw, canned])
+        canned.refresh_from_db()
+        raw.refresh_from_db()
+        self.assertEqual(canned.aliases, ["crushed tomatoes"])
+        self.assertIn("ripe tomatoes", raw.aliases)
 
     def test_a_dangling_or_resolves_to_the_food_before_it(self):
         target = self.measured("Salt, table")

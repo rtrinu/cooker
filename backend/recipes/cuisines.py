@@ -169,7 +169,14 @@ NOT_A_CUISINE = re.compile(
     r"\b(?:french (?:toast|fries|onion|bread|dressing|silk)|german chocolate|"
     r"swiss (?:chard|rolls?|steak|cheese)|mediterranean diet|english muffins?|"
     r"danish(?:es)?$|italian (?:dressing|seasoning|sausage)|spanish rice|"
-    r"irish cream|american cheese|swedish meatballs|dutch ovens?|dutch bab(?:y|ies))\b"
+    r"irish cream|american cheese|swedish meatballs|dutch ovens?|dutch bab(?:y|ies)|"
+    # Swiss cheese and Swiss meringue; Danish pastries; Pennsylvania Dutch
+    # (American) keeps its "pennsylvania".
+    r"(?:and|&|mushroom|crab|bacon|ham|turkey|chicken|corned beef)[- ]swiss|"
+    r"swiss (?:dip|burgers?|bites|meatloaf|quiche|meringue|smash|sliders?|sandwich(?:es)?|melts?|"
+    r"bake|casserole|pie|roll-ups?)|"
+    r"danish (?:pastr(?:y|ies)|dream cake|bars?|coffee ?cake|braid|rolls?)|(?:apple|cheese|cherry) danish|"
+    r"(?<=pennsylvania )dutch)\b"
 )
 
 
@@ -189,5 +196,75 @@ def cuisine_for_categories(categories):
     for tag, cuisine in CUISINE_TAGS:
         pattern = re.compile(rf"\b{re.escape(tag)}\b")
         if any(pattern.search(name) for name in text):
+            return cuisine
+    return ""
+
+
+# Dishes that belong to one cuisine, for recipes filed under none. Words that
+# travel ("curry", "dumplings", "kebab", "fried rice", "adobo") are left out:
+# a miss leaves a recipe unfiled, a wrong guess files it in the wrong place.
+DISH_CUISINES = (
+    ("southeast-asian", r"pad thai|pad see ew|satay|ph[oở]|banh mi|tom (?:yum|kha)|larb|lumpia|"
+     r"pancit|nasi goreng|rendang|laksa|thai (?:red|green|yellow) curry|massaman"),
+    ("south-asian", r"tikka|masala|biryani|korma|vindaloo|tandoori|naan|dh?aa?l|samosas?|chana|"
+     r"paneer|saag|aloo|raita|pakoras?|chapatis?|rogan josh|palak|gulab jamun|lassi"),
+    ("east-asian", r"teriyaki|sushi|ramen|miso|tempura|yakitori|katsu|udon|soba|gyoza|bulgogi|"
+     r"bibimbap|kimchi|japchae|gochujang|lo mein|chow mein|kung pao|general tso'?s?|wontons?|"
+     r"egg foo young|mapo|char siu|mu shu|moo shu|sesame chicken|orange chicken|okonomiyaki|onigiri"),
+    ("middle-eastern", r"hummus|falafel|shawarma|tabb?ouleh|baba (?:ganoush|ghanoush)|fattoush|"
+     r"shakshuka|za'?atar|kofta|kibbeh|labneh|muhammara|mujadara"),
+    ("greek", r"moussaka|spanakopita|tzatziki|souvlaki|gyros?|pastitsio|avgolemono|dolmades|"
+     r"baklava|horiatiki"),
+    ("italian", r"risotto|lasagnas?|lasagne|carbonara|bolognese|tiramisu|bruschetta|gnocchi|"
+     r"focaccia|panna cotta|minestrone|osso buco|piccata|cacciatore|parmigiana|ravioli|"
+     r"cannoli|biscotti|arancini|polenta|calzones?|cioppino|saltimbocca|caprese|pesto|"
+     r"alfredo|marsala|ciabatta|panzanella|ribollita|zabaglione|affogato|limoncello|"
+     r"amaretti|scampi|pasta e fagioli|fettuccine|linguine|orecchiette|ziti|manicotti|tortellini"),
+    ("french", r"ratatouille|quiches?|coq au vin|bouillabaisse|cr[eê]pes?|croissants?|"
+     r"bourguignon|souffl[eé]s?|cassoulet|madeleines|[eé]clairs?|cr[eè]me br[uû]l[eé]e|"
+     r"profiteroles|ni[cç]oise|vichyssoise|gratin dauphinois|tarte tatin|clafoutis|"
+     r"croque (?:monsieur|madame)|beurre blanc|pot de cr[eè]me|financiers"),
+    ("spanish", r"paella|gazpacho|patatas bravas|tortilla espa[nñ]ola|romesco|crema catalana|"
+     r"chorizo y|pisto"),
+    ("mexican", r"tacos?|enchiladas?|burritos?|quesadillas?|fajitas?|tamales?|salsa|guacamole|"
+     r"pozole|carnitas|chilaquiles|elote|tostadas?|mole|horchata|carne asada|al pastor|"
+     r"barbacoa|birria|sopes|flautas|taquitos|chimichangas?|queso fundido|pico de gallo|"
+     r"tres leches|menudo|nachos"),
+    ("jewish", r"challah|latkes?|matzo|matzah|kugel|babka|rugelach|hamantaschen|knishes|"
+     r"blintzes|gefilte"),
+    ("british", r"shepherd'?s pie|cottage pie|scones?|bangers|yorkshire pudding|toad in the hole|"
+     r"trifle|crumpets|fish and chips|cornish pasty|sticky toffee|rarebit|bubble and squeak|"
+     r"eton mess|spotted dick|scotch eggs?|bakewell|treacle tart|kedgeree"),
+    ("irish", r"soda bread|colcannon|boxty|champ"),
+    ("german", r"schnitzel|sauerbraten|sp[aä]etzle|spatzle|bratwurst|kuchen|stollen|"
+     r"rouladen|black forest|lebkuchen|bienenstich"),
+    ("austrian", r"strudel|sachertorte|linzer"),
+    ("eastern-european", r"pierogi|pierogies|borscht|goulash|stroganoff|blini|blintz|"
+     r"paprikash|kolaches?|golabki|halushki|pelmeni|syrniki|chicken kiev|kielbasa"),
+    ("caribbean", r"jerk|mofongo|ropa vieja|picadillo|tostones|pernil|callaloo|"
+     r"rice and peas|arroz con gandules"),
+    ("latin-american", r"empanadas?|feijoada|chimichurri|ceviche|arepas?|pupusas?|"
+     r"lomo saltado|p[aã]o de queijo|brigadeiros?|alfajores|dulce de leche|arroz con pollo"),
+    ("african", r"tagine|jollof|injera|bobotie|bunny chow|suya|chakalaka|shakshouka|harira|"
+     r"berbere|doro wat|piri piri|peri peri"),
+    ("nordic", r"lefse|gravlax|aebleskiver|kringle|krumkake|lutefisk|smorrebrod"),
+)
+DISH_PATTERNS = tuple(
+    (cuisine, re.compile(rf"\b(?:{words})\b")) for cuisine, words in DISH_CUISINES
+)
+
+
+def cuisine_for_title(name):
+    """A guess at a recipe's cuisine from its name, or ``""``.
+
+    A cuisine word in the name ("Mexican Lasagna") wins; otherwise the first
+    dish in :data:`DISH_CUISINES` order that the name mentions.
+    """
+    title = str(name or "").casefold()
+    cuisine = cuisine_for_categories([title])
+    if cuisine:
+        return cuisine
+    for cuisine, pattern in DISH_PATTERNS:
+        if pattern.search(title):
             return cuisine
     return ""

@@ -210,3 +210,49 @@ class CuisineForCategoriesTests(SimpleTestCase):
         ):
             with self.subTest(name=name):
                 self.assertEqual(cuisine_for_categories([name]), "")
+
+
+class CuisineForTitleTests(SimpleTestCase):
+    def test_guesses_from_a_dish_one_cuisine_owns(self):
+        from .cuisines import cuisine_for_title
+
+        for name, cuisine in (
+            ("Chicken Tikka Masala", "south-asian"),
+            ("Beef Tacos", "mexican"),
+            ("Mushroom Risotto", "italian"),
+            ("Easy Pad Thai", "southeast-asian"),
+            ("Grandma's Pierogi", "eastern-european"),
+            ("Mexican Lasagna", "mexican"),
+            ("Best Pennsylvania Dutch Chicken Corn Soup", "american"),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(cuisine_for_title(name), cuisine)
+
+    def test_leaves_ambiguous_titles_unfiled(self):
+        from .cuisines import cuisine_for_title
+
+        for name in (
+            "Chicken Curry", "Pork Dumplings", "Fried Rice", "French Toast Casserole",
+            "Mushroom Swiss Burger", "Ham and Swiss Dip", "Cream Cheese Danish Coffeecake",
+            "Vanilla Cupcakes with Swiss Meringue Buttercream", "Chocolate Champagne Cake",
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(cuisine_for_title(name), "")
+
+
+class AssignCuisinesTests(TestCase):
+    def test_fills_a_blank_cuisine_from_the_title_but_keeps_a_tagged_one(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from .models import Recipe
+
+        blank = Recipe.objects.create(slug="a", name="Chicken Enchiladas")
+        tagged = Recipe.objects.create(slug="b", name="Beef Tacos", cuisine="american")
+
+        call_command("assign_cuisines", stdout=StringIO())
+
+        blank.refresh_from_db()
+        tagged.refresh_from_db()
+        self.assertEqual((blank.cuisine, tagged.cuisine), ("mexican", "american"))

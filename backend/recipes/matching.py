@@ -50,6 +50,49 @@ def without_alternative(name):
     """``name`` without a dangling trailing "or", e.g. "salt, or" -> "salt"."""
     return DANGLING_OR.sub("", " ".join(str(name or "").split())).strip()
 
+# Words a card puts before the food that say how it's bought or prepared.
+# Dropped only from the front, and only to look the rest up exactly.
+LEADING_QUALIFIERS = STOPWORDS | frozenset({
+    "uncooked", "unpeeled", "deveined", "bulk", "very", "extra", "boneless",
+    "skinless", "fully", "pitted", "unsalted", "salted", "plain", "whole",
+    "lean", "chilled", "toasted", "roasted", "jumbo", "baby", "mini",
+    # The pack it comes in: "container frozen whipped topping".
+    "container", "containers", "tub", "tubs", "can", "cans", "jar", "jars",
+    "package", "packages", "envelope", "envelopes", "packet", "packets",
+    "bottle", "bottles", "box", "boxes", "bag", "bags", "carton", "cartons",
+    "thawed", "pure",
+})
+PARENTHETICAL = re.compile(r"\s*\([^)]*\)")
+TRADEMARK = re.compile(r"[®™]")
+
+
+def core_names(name):
+    """Shorter wordings of ``name`` that still name the same food, longest first.
+
+    ``"uncooked medium shrimp, peeled and deveined"`` gives ``"uncooked medium
+    shrimp"`` and ``"shrimp"``. They are only ever looked up exactly (names
+    and aliases), never fuzzy-matched, so a core that names no known food is
+    simply a miss.
+    """
+    text = " ".join(TRADEMARK.sub("", PARENTHETICAL.sub("", str(name or ""))).split())
+    text = without_alternative(text.casefold())
+    cores = []
+
+    def add(candidate):
+        candidate = candidate.strip(" ,-;:")
+        if candidate and candidate not in cores:
+            cores.append(candidate)
+
+    add(text)
+    head = re.split(r"\s+-\s+|,", text, maxsplit=1)[0]
+    add(head)
+    words = head.split()
+    while len(words) > 1 and words[0] in LEADING_QUALIFIERS:
+        words = words[1:]
+        add(" ".join(words))
+    return cores[1:] if cores and cores[0] == " ".join(str(name or "").casefold().split()) else cores
+
+
 Match = namedtuple("Match", ("ingredient", "strategy", "score"))
 
 
@@ -169,6 +212,11 @@ class IngredientIndex:
         bare = without_alternative(normalized)
         if bare and bare != normalized:
             return self.match(bare, threshold)
+
+        for core in core_names(normalized):
+            found = self.by_casefold.get(core) or self.by_alias.get(core)
+            if found is not None and found.pk in self.nutrition_ids:
+                return Match(found, "core", 0.95)
 
         card_tokens = significant(tokenize(normalized))
         card_set = set(card_tokens)

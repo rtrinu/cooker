@@ -170,16 +170,21 @@ def nutrition_confidence(nutrition):
 # energy, so a line that is nothing else counts as measured at 0 g instead of
 # leaving the whole recipe a lower bound. A line with an amount that converts
 # is still measured normally.
-NEGLIGIBLE_FOODS = frozenset({"salt", "pepper", "peppercorn", "spray", "water", "ice"})
+# Cinnamon sticks and bay leaves flavour a pot and come out again.
+NEGLIGIBLE_FOODS = frozenset({
+    "salt", "pepper", "peppercorn", "spray", "water", "ice", "stick", "bay",
+})
 NEGLIGIBLE_WORDS = NEGLIGIBLE_FOODS | frozenset({
     "black", "white", "ground", "freshly", "kosher", "sea", "table", "coarse",
     "fine", "cooking", "nonstick", "spice", "cube", "tap", "drinking",
     "boiling", "lukewarm", "beverage", "taste", "needed", "as", "whole", "cover",
+    "cinnamon", "broken", "half", "piece", "garnish", "laurel", "turkish", "leave",
 })
 
 
 def is_negligible(name):
-    """Whether ``name`` is only salt, pepper, water, ice or cooking spray."""
+    """Whether ``name`` is only salt, pepper, water, ice, cooking spray, or an
+    aromatic that is taken out again (cinnamon sticks, bay leaves)."""
     tokens = set(significant(tokenize(name)))
     return bool(tokens & NEGLIGIBLE_FOODS) and tokens <= NEGLIGIBLE_WORDS
 
