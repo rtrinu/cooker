@@ -98,6 +98,19 @@ class ApiTests(TestCase):
     def _finder(self, **params):
         return self.client.get("/recipes/finder", query_params=params).json()
 
+    def test_finder_sees_ingredient_and_line_changes_after_a_search(self):
+        self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
+        # A save goes through Django's signals...
+        cocoa = Ingredient.objects.create(name="Cocoa")
+        RecipeIngredient.objects.create(recipe=self.recipe, ingredient=cocoa, position=3)
+        self.assertEqual(self._finder(ingredients="cocoa")["count"], 1)
+        # ...while bulk writes, like the importers' and rematch's, do not.
+        Ingredient.objects.filter(pk=self.sugar.pk).update(aliases=["caster sugar"])
+        hit = self._finder(ingredients="caster")["items"][0]
+        self.assertEqual(hit["matched"], ["caster"])
+        RecipeIngredient.objects.filter(ingredient=cocoa).update(ingredient=self.flour)
+        self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
+
     def test_finder_ranks_by_fewest_to_buy(self):
         self._recipe_with(
             "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True
@@ -111,6 +124,21 @@ class ApiTests(TestCase):
             ["Omelette", "Soup", "Fried Bread", "Wellington"],
         )
         self.assertEqual(payload["count"], 4)
+
+    def test_finder_ranks_only_the_named_slugs_in_full_order(self):
+        for name, lines in (
+            ("Wellington", ["Egg", "Oil", "Beef", "Mushroom"]),
+            ("Soup", ["Egg", "Oil", "Broth"]),
+            ("Omelette", ["Egg"]),
+            ("Fried Bread", ["Oil", "Bread"]),
+        ):
+            recipe = self._recipe_with(name, lines)
+            recipe.slug = name.lower().replace(" ", "-")
+            recipe.save()
+        payload = self._finder(ingredients="egg, oil", slugs="wellington, soup")
+        self.assertEqual(
+            [i["recipe"]["name"] for i in payload["items"]], ["Soup", "Wellington"]
+        )
 
     def test_finder_most_mode_ranks_by_pantry_ingredients_used(self):
         self._recipe_with(
@@ -165,6 +193,23 @@ class ApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         names = [item["name"] for item in response.json()]
         self.assertEqual(names, ["Flour"])
+
+    def test_popular_ingredients_are_used_ones_most_used_first(self):
+        Ingredient.objects.create(name="Unused flour", category="baking")
+        names = [item["name"] for item in self.client.get("/ingredients/popular").json()]
+        self.assertNotIn("Unused flour", names)
+        self.assertTrue(names)
+        top = names[0]
+        second = Recipe.objects.create(name="Second", slug="second")
+        for name in names[1:]:
+            RecipeIngredient.objects.create(
+                recipe=second, ingredient=Ingredient.objects.get(name=name)
+            )
+        names = [item["name"] for item in self.client.get("/ingredients/popular").json()]
+        self.assertNotEqual(names[0], top)
+        self.assertEqual(names[-1], top)
+        one = self.client.get("/ingredients/popular", query_params={"limit": 1}).json()
+        self.assertEqual(len(one), 1)
 
     def _suggest(self, q):
         response = self.client.get(
@@ -256,8 +301,10 @@ class ApiTests(TestCase):
         response = self.client.get("/recipes/", query_params={"protein_min": 50})
         self.assertEqual(response.json()["count"], 0)
 
-    def _panel(self, name, kcal, protein, used, total, method="computed"):
-        recipe = Recipe.objects.create(name=name, servings=1)
+    def _panel(
+        self, name, kcal, protein, used, total, method="computed", servings=1
+    ):
+        recipe = Recipe.objects.create(name=name, servings=servings)
         Nutrition.objects.create(
             recipe=recipe,
             kcal=kcal,
@@ -287,6 +334,24 @@ class ApiTests(TestCase):
                 ("Pickled Beets", "unknown", ["unknown"]),
             ],
         )
+
+    def test_nutrition_filter_keeps_recipes_without_servings_flagged(self):
+        # With no serving count the panel holds the whole recipe, so neither
+        # limit can be judged per serving: a whole cake is not one serving.
+        self._panel("Whole Cake", 3200, 40, used=6, total=6, servings=None)
+        self._panel("Tiny Dip", 90, 1, used=3, total=3, servings=None)
+        self._panel("Printed Soup", 3000, 12, used=0, total=0, method="source",
+                    servings=None)
+        for params in ({"kcal_max": 400}, {"kcal_min": 200}):
+            items = self.client.get("/recipes/", query_params=params).json()["items"]
+            flags = {i["name"]: i["nutrition_flags"] for i in items}
+            self.assertEqual(flags["Whole Cake"], ["per-serving-unknown"])
+            self.assertEqual(flags["Tiny Dip"], ["per-serving-unknown"])
+            self.assertEqual(list(flags)[-2:], ["Tiny Dip", "Whole Cake"])
+        items = self.client.get(
+            "/recipes/", query_params={"kcal_max": 400}
+        ).json()["items"]
+        self.assertNotIn("Printed Soup", [i["name"] for i in items])
 
     def test_nutrition_min_filter_on_lower_bound(self):
         self._panel("Chili", 400, 30, used=7, total=9)

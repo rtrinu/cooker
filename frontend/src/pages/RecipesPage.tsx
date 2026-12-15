@@ -10,6 +10,7 @@ import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { taxonomyLabel } from '../lib/labels'
+import { DIETS, ESTIMATE_NOTE, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
 
 const PAGE_SIZE = 20
@@ -76,6 +77,8 @@ export default function RecipesPage() {
   const q = params.get('q') ?? ''
   const category = params.get('category') ?? ''
   const cuisine = params.get('cuisine') ?? ''
+  const diets = parseDiets(params.get('diet'))
+  const diet = diets.join(',')
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
 
   const [kcalRange, setKcalRange] = useState<RangeValue>(() =>
@@ -120,7 +123,17 @@ export default function RecipesPage() {
   const recipes = useQuery({
     queryKey: [
       'recipes',
-      { q, category, cuisine, kcalMin, kcalMax, proteinMin, proteinMax, page },
+      {
+        q,
+        category,
+        cuisine,
+        diet,
+        kcalMin,
+        kcalMax,
+        proteinMin,
+        proteinMax,
+        page,
+      },
     ],
     // The limits travel with the page they produced: while the next page
     // loads, the previous one stays on screen and its flags must still be
@@ -130,6 +143,7 @@ export default function RecipesPage() {
         q,
         category,
         cuisine,
+        diet,
         ...limits,
         page,
         pageSize: PAGE_SIZE,
@@ -188,7 +202,8 @@ export default function RecipesPage() {
     kcalRange[1] < KCAL.max ||
     proteinRange[0] > PROTEIN.min ||
     proteinRange[1] < PROTEIN.max
-  const hasFilters = Boolean(q || category || cuisine) || hasNutritionFilters
+  const hasFilters =
+    Boolean(q || category || cuisine || diet) || hasNutritionFilters
   const total = recipes.data?.count
 
   return (
@@ -198,7 +213,7 @@ export default function RecipesPage() {
           <PageHero
             crumb="Recipes"
             title="Recipes"
-            intro="Search every recipe by name, then narrow the list by category, cuisine, calories and protein. Open one to see its ingredients, method, nutrition and original source."
+            intro="Search every recipe by name, then narrow the list by category, cuisine, diet, calories and protein. Open one to see its ingredients, method, nutrition and original source."
           />
         </div>
       </section>
@@ -260,6 +275,28 @@ export default function RecipesPage() {
                 </select>
               </div>
             </div>
+
+            <fieldset className="mt-7 border-t-2 print-rule border-dashed pt-5">
+              <legend className="dots float-left w-full text-[0.9375rem]">
+                Diet
+              </legend>
+              <div className="clear-left flex flex-wrap gap-2 pt-4">
+                {DIETS.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={diets.includes(item.value)}
+                    onClick={() =>
+                      updateParam('diet', toggleDiet(diets, item.value))
+                    }
+                    className="print-toggle"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>
+            </fieldset>
 
             <div className="mt-7 border-t-2 print-rule border-dashed pt-5">
               <p className="dots text-[0.9375rem]">Nutrition per serving</p>

@@ -2521,7 +2521,7 @@ class RecipeImportCommandTests(TestCase):
 
     def test_shipped_alias_file_is_a_valid_nonempty_object(self):
         alias_file = Path(__file__).with_name("data") / "aliases.json"
-        mapping = json.loads(alias_file.read_text())
+        mapping = json.loads(alias_file.read_text(encoding="utf-8"))
 
         self.assertIsInstance(mapping, dict)
         self.assertTrue(mapping)
@@ -2539,7 +2539,7 @@ class RecipeImportCommandTests(TestCase):
         # more calorie-dense reading. Aliases without a lower option are dropped
         # rather than left pointing at the higher one.
         alias_file = Path(__file__).with_name("data") / "aliases.json"
-        mapping = json.loads(alias_file.read_text())
+        mapping = json.loads(alias_file.read_text(encoding="utf-8"))
 
         self.assertEqual(mapping["lard or butter"], "Butter, salted")
         self.assertEqual(mapping["raisins or currants"], "Currants, zante, dried")
@@ -2586,7 +2586,7 @@ class RecipeImportCommandTests(TestCase):
         )
 
         self.assertTrue(report.exists())
-        self.assertIn("Cooked chicken strips", report.read_text())
+        self.assertIn("Cooked chicken strips", report.read_text(encoding="utf-8"))
 
     @patch("recipes.management.commands.import_recipe.parse_pdf")
     def test_unresolved_lines_keep_the_recipe_but_skip_nutrition(self, parse_pdf):
@@ -2923,7 +2923,7 @@ class RecomputeNutritionCommandTests(TestCase):
             "recompute_nutrition", "--report", str(report), stdout=StringIO()
         )
 
-        self.assertIn("Mystery", report.read_text())
+        self.assertIn("Mystery", report.read_text(encoding="utf-8"))
 
 
 class RematchIngredientsCommandTests(TestCase):
@@ -3020,7 +3020,7 @@ class RematchIngredientsCommandTests(TestCase):
             stdout=StringIO(),
         )
 
-        self.assertIn("Mystery", report.read_text())
+        self.assertIn("Mystery", report.read_text(encoding="utf-8"))
 
 
 class ValidateNutritionCommandTests(TestCase):
@@ -3112,7 +3112,7 @@ class ValidateNutritionCommandTests(TestCase):
             "validate_nutrition", "--report", str(report), stdout=StringIO()
         )
 
-        text = report.read_text()
+        text = report.read_text(encoding="utf-8")
         self.assertIn("Partial", text)
         self.assertIn("Mystery", text)
 
@@ -3165,7 +3165,7 @@ class NutritionGapsCommandTests(TestCase):
             "nutrition_gaps", "--report", str(report), stdout=StringIO()
         )
 
-        self.assertIn("no amount=1", report.read_text())
+        self.assertIn("no amount=1", report.read_text(encoding="utf-8"))
 
     def test_rejects_an_out_of_range_score(self):
         with self.assertRaisesMessage(CommandError, "--min-score"):
@@ -3580,7 +3580,7 @@ class OpenRecipeArchiveImportCommandTests(TestCase):
             stdout=StringIO(),
         )
 
-        self.assertIn("ye-old-american/tomato-soup", report.read_text())
+        self.assertIn("ye-old-american/tomato-soup", report.read_text(encoding="utf-8"))
 
     def test_english_collections_and_public_domain_license_are_required(self):
         path = self.jsonl([
@@ -3660,7 +3660,7 @@ class OpenRecipeArchiveImportCommandTests(TestCase):
             stdout=StringIO(),
         )
 
-        text = report.read_text()
+        text = report.read_text(encoding="utf-8")
         self.assertIn("water", text)
         self.assertIn("e.g. ye-old-american/tomato-soup", text)
         self.assertIn("(no close candidate)", text)

@@ -8,7 +8,12 @@ other way round, so ``sugar`` finds ``white sugar`` and ``chicken breast``
 finds ``chicken``.
 """
 
+import threading
+from collections import defaultdict
 from dataclasses import dataclass, field
+
+from django.db.models import Count, Max, Sum, TextField
+from django.db.models.functions import Cast, Length
 
 from .matching import significant, tokenize
 
@@ -65,14 +70,6 @@ def pantry_terms(raw):
     return terms
 
 
-def ingredient_tokens(ingredient):
-    """Significant tokens for an ingredient name and every alias it carries."""
-    tokens = set(significant(tokenize(ingredient.name)))
-    for alias in ingredient.aliases or []:
-        tokens.update(significant(tokenize(alias)))
-    return frozenset(tokens)
-
-
 def terms_touch(left, right):
     """True when either token set describes the other, ignoring empty sets."""
     if not left or not right:
@@ -80,89 +77,202 @@ def terms_touch(left, right):
     return left <= right or right <= left
 
 
+# The catalogue the finder ranks against: every ingredient's tokens and every
+# recipe's ingredient lines. Tokenising tens of thousands of names and reading
+# every line on each search took seconds once the imported corpora arrived, so
+# it is built once and reused. A cheap fingerprint of both tables is checked on
+# every search, which also notices writes from other processes (an import run
+# from the command line); writes in this process clear it at once.
+_catalogue = None
+_catalogue_lock = threading.Lock()
+
+
+@dataclass
+class _Catalogue:
+    fingerprint: tuple
+    # ingredient id -> (name, significant tokens of the name and its aliases)
+    ingredients: dict
+    # token -> ids of the ingredients that have it
+    by_token: dict
+    # recipe id -> ingredient ids in line order
+    lines: dict
+    # ingredient id -> ids of the recipes that use it
+    used_by: dict
+
+
+def _fingerprint():
+    from .models import Ingredient, RecipeIngredient
+
+    ingredients = Ingredient.objects.aggregate(
+        count=Count("pk"),
+        top=Max("pk"),
+        names=Sum(Length("name")),
+        aliases=Sum(Length(Cast("aliases", TextField()))),
+    )
+    # Repointing a line at another ingredient changes the id sum, not the count.
+    lines = RecipeIngredient.objects.aggregate(
+        count=Count("pk"), top=Max("pk"), ingredients=Sum("ingredient_id")
+    )
+    return tuple(ingredients.values()) + tuple(lines.values())
+
+
+def _build(fingerprint):
+    from .models import Ingredient, RecipeIngredient
+
+    ingredients = {}
+    by_token = defaultdict(set)
+    rows = Ingredient.objects.values_list("pk", "name", "aliases").iterator(
+        chunk_size=5000
+    )
+    for pk, name, aliases in rows:
+        tokens = set(significant(tokenize(name)))
+        for alias in aliases or []:
+            tokens.update(significant(tokenize(alias)))
+        tokens = frozenset(tokens)
+        ingredients[pk] = (name, tokens)
+        for token in tokens:
+            by_token[token].add(pk)
+
+    lines = {}
+    used_by = defaultdict(set)
+    rows = (
+        RecipeIngredient.objects.order_by("recipe_id", "position", "pk")
+        .values_list("recipe_id", "ingredient_id")
+        .iterator(chunk_size=20000)
+    )
+    for recipe_id, ingredient_id in rows:
+        lines.setdefault(recipe_id, []).append(ingredient_id)
+        used_by[ingredient_id].add(recipe_id)
+    return _Catalogue(fingerprint, ingredients, dict(by_token), lines, dict(used_by))
+
+
+def _current_catalogue():
+    global _catalogue
+    fingerprint = _fingerprint()
+    with _catalogue_lock:
+        if _catalogue is None or _catalogue.fingerprint != fingerprint:
+            _catalogue = _build(fingerprint)
+        return _catalogue
+
+
+def forget_catalogue(**kwargs):
+    """Drop the cached catalogue; connected to ingredient and line writes."""
+    global _catalogue
+    with _catalogue_lock:
+        _catalogue = None
+
+
+def _touching_ingredients(term, catalogue):
+    """Ids of the ingredients ``term`` touches, by the rule of :func:`terms_touch`."""
+    by_token = catalogue.by_token
+    sets = [by_token.get(token, set()) for token in term.tokens]
+    # The ingredient's tokens include every term token...
+    touched = set.intersection(*sets) if all(sets) else set()
+    # ...or the term's tokens include every ingredient token.
+    for pk in set().union(*sets) - touched:
+        if catalogue.ingredients[pk][1] <= term.tokens:
+            touched.add(pk)
+    return touched
+
+
 def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     """Return a :class:`FinderResult` for a pantry.
 
-    ``recipes`` is an iterable of ``Recipe`` objects with ``nutrition`` and
-    ``ingredients__ingredient`` selected. Both modes list every recipe that
-    uses at least one pantry term. ``mode="any"`` ranks by fewest ingredients
-    still to buy, so a nearly complete short recipe beats a long one the
-    pantry barely starts. ``mode="most"`` ranks by how many pantry terms the
-    recipe uses first, so the recipe that uses up most of the pantry leads.
-    Ties fall to fewer to buy, then the larger share covered, then name.
+    ``recipes`` is a ``Recipe`` queryset; only recipes in it are ranked.
+    Ranking runs on the cached ingredient tokens and recipe lines, and full
+    ``Recipe`` objects, with whatever ``recipes`` selects and prefetches, are
+    fetched for the returned page only. Both modes list every recipe that uses
+    at least one pantry term. ``mode="any"`` ranks by fewest ingredients still
+    to buy, so a nearly complete short recipe beats a long one the pantry
+    barely starts. ``mode="most"`` ranks by how many pantry terms the recipe
+    uses first, so the recipe that uses up most of the pantry leads. Ties fall
+    to fewer to buy, then the larger share covered, then name. Recipes whose
+    ingredient list is incomplete follow all the others in both modes: their
+    short lists would otherwise pass for nearly finished shopping.
     """
     terms = pantry_terms(raw_ingredients)
     if not terms:
         return FinderResult(0, [], [])
 
-    all_ingredient_tokens = {}
+    catalogue = _current_catalogue()
+    # ingredient id -> indexes of the pantry terms it touches, in term order
+    touching = defaultdict(list)
+    for position, term in enumerate(terms):
+        for pk in _touching_ingredients(term, catalogue):
+            touching[pk].append(position)
+    if not touching:
+        return FinderResult(0, [], [term.display for term in terms])
+
+    candidates = set()
+    for pk in touching:
+        candidates |= catalogue.used_by.get(pk, set())
+    facts = {
+        pk: (incomplete, name.casefold())
+        for pk, name, incomplete in recipes.values_list(
+            "pk", "name", "ingredients_incomplete"
+        )
+        if pk in candidates
+    }
+
     matched_terms_seen = set()
     hits = []
-
-    for recipe in recipes:
-        lines = list(recipe.ingredients.all())
+    # Recipe id order, so ties that survive every sort key keep a fixed order.
+    for recipe_id in sorted(facts):
+        ingredient_ids = catalogue.lines[recipe_id]
+        # Every term a line touches counts as used: "chicken breast" uses
+        # both a "chicken" and a "chicken breast" pantry term, and the
+        # most-ingredients ranking must see both.
+        used = set()
         matched = []
-        recipe_token_sets = []
-        ingredient_ids = set()
-        for line in lines:
-            ingredient_ids.add(line.ingredient_id)
-            tokens = all_ingredient_tokens.get(line.ingredient_id)
-            if tokens is None:
-                tokens = ingredient_tokens(line.ingredient)
-                all_ingredient_tokens[line.ingredient_id] = tokens
-            recipe_token_sets.append((line, tokens))
-
-        matched_ingredient_ids = set()
-        missing = []
-        missing_seen = set()
-        for line, tokens in recipe_token_sets:
-            # Every term a line touches counts as used: "chicken breast" uses
-            # both a "chicken" and a "chicken breast" pantry term, and the
-            # most-ingredients ranking must see both.
-            line_matched = False
-            for term in terms:
-                if terms_touch(term.tokens, tokens):
-                    line_matched = True
-                    if term.display not in matched:
-                        matched.append(term.display)
-                    matched_terms_seen.add(term.display)
-            if line_matched:
-                matched_ingredient_ids.add(line.ingredient_id)
-            else:
-                key = line.ingredient.name.casefold()
-                if key not in missing_seen:
-                    missing_seen.add(key)
-                    missing.append(line.ingredient.name)
-
-        if matched_ingredient_ids:
-            hits.append(
-                FinderHit(
-                    recipe=recipe,
-                    matched=matched,
-                    missing=missing,
-                    matched_ingredients=len(matched_ingredient_ids),
-                    total_ingredients=len(ingredient_ids),
-                )
+        for ingredient_id in ingredient_ids:
+            for position in touching.get(ingredient_id, ()):
+                if position not in used:
+                    used.add(position)
+                    matched.append(position)
+        matched_terms_seen.update(used)
+        distinct = set(ingredient_ids)
+        hits.append(
+            FinderHit(
+                recipe=recipe_id,
+                matched=[terms[position].display for position in matched],
+                matched_ingredients=len(distinct & touching.keys()),
+                total_ingredients=len(distinct),
             )
+        )
 
     hits.sort(
         key=lambda hit: (
+            facts[hit.recipe][0],
             -len(hit.matched) if mode == "most" else 0,
             hit.to_buy,
             -hit.pantry_coverage,
-            hit.recipe.name.casefold(),
+            facts[hit.recipe][1],
         )
     )
 
     unmatched = [
-        term.display for term in terms if term.display not in matched_terms_seen
+        term.display
+        for position, term in enumerate(terms)
+        if position not in matched_terms_seen
     ]
 
     page = max(1, int(page or 1))
     page_size = min(50, max(1, int(page_size or 20)))
     start = (page - 1) * page_size
-    return FinderResult(
-        count=len(hits),
-        items=hits[start : start + page_size],
-        unmatched=unmatched,
-    )
+    items = hits[start : start + page_size]
+    loaded = recipes.in_bulk([hit.recipe for hit in items])
+    ingredients = catalogue.ingredients
+    for hit in items:
+        # What is still to buy is only shown for this page, so only this page
+        # pays for it.
+        missing_seen = set()
+        for ingredient_id in catalogue.lines[hit.recipe]:
+            if ingredient_id in touching:
+                continue
+            name = ingredients[ingredient_id][0]
+            key = name.casefold()
+            if key not in missing_seen:
+                missing_seen.add(key)
+                hit.missing.append(name)
+        hit.recipe = loaded[hit.recipe]
+    return FinderResult(count=len(hits), items=items, unmatched=unmatched)

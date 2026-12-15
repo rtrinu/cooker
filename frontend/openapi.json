@@ -130,6 +130,22 @@
           },
           {
             "in": "query",
+            "name": "diet",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diet"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
             "name": "kcal_min",
             "schema": {
               "anyOf": [
@@ -283,6 +299,22 @@
               ],
               "title": "Mode",
               "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "slugs",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slugs"
             },
             "required": false
           }
@@ -504,6 +536,44 @@
           }
         },
         "description": "Autocomplete limited to ingredients some recipe actually uses.\n\nThe USDA import adds thousands of foods nobody can cook with on their own\n(babyfood, restaurant items); sending those to the pantry input would make\nthe suggestion list useless.",
+        "tags": [
+          "ingredients"
+        ]
+      }
+    },
+    "/api/ingredients/popular": {
+      "get": {
+        "operationId": "recipes_routers_ingredients_popular_ingredients",
+        "summary": "Popular Ingredients",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 2000,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "The ingredients most recipes use, most used first, in one response.\n\nFor lists that must be whole on the client, such as the pantry picker and\nthe homepage's spelling vocabulary. Paging through every used ingredient\ntook hundreds of requests once the catalogue held tens of thousands of\nimported names, most of them used by a single recipe.",
         "tags": [
           "ingredients"
         ]
@@ -846,6 +916,31 @@
             "title": "License",
             "type": "string"
           },
+          "diet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet",
+            "type": "array"
+          },
+          "diet_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet Contains",
+            "type": "array"
+          },
+          "missing_ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Ingredients",
+            "type": "array"
+          },
+          "ingredients_incomplete": {
+            "title": "Ingredients Incomplete",
+            "type": "boolean"
+          },
           "nutrition": {
             "anyOf": [
               {
@@ -883,6 +978,10 @@
           "source_year",
           "collection",
           "license",
+          "diet",
+          "diet_contains",
+          "missing_ingredients",
+          "ingredients_incomplete",
           "nutrition_tier",
           "nutrition_flags"
         ],
@@ -1102,6 +1201,31 @@
             "title": "License",
             "type": "string"
           },
+          "diet": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet",
+            "type": "array"
+          },
+          "diet_contains": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Diet Contains",
+            "type": "array"
+          },
+          "missing_ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Ingredients",
+            "type": "array"
+          },
+          "ingredients_incomplete": {
+            "title": "Ingredients Incomplete",
+            "type": "boolean"
+          },
           "nutrition": {
             "anyOf": [
               {
@@ -1154,6 +1278,10 @@
           "source_year",
           "collection",
           "license",
+          "diet",
+          "diet_contains",
+          "missing_ingredients",
+          "ingredients_incomplete",
           "nutrition_tier",
           "nutrition_flags",
           "directions",

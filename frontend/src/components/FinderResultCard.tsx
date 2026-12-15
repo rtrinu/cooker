@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../api/client'
+import { incompleteNote } from '../lib/diet'
 import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition } from '../lib/nutrition'
 
@@ -69,6 +70,12 @@ export default function FinderResultCard({
             </>
           )}
         </div>
+
+        {recipe.ingredients_incomplete && (
+          <p className="mt-4 border-l-4 border-stamp pl-3 font-sans text-small font-semibold">
+            {incompleteNote(recipe.missing_ingredients)}
+          </p>
+        )}
 
         <ul className="mt-4 space-y-1" aria-label="Still needed">
           {missing.map((item) => (

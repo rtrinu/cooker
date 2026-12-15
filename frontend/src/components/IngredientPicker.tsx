@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { getAllIngredients, type Ingredient } from '../api/client'
+import { getPopularIngredients, type Ingredient } from '../api/client'
 import { commonRank, groupRank, ingredientGroup } from '../lib/ingredients'
 import { pantryName } from '../lib/pantry'
 
@@ -137,8 +137,8 @@ export default function IngredientPicker({
   const [q, setQ] = useState('')
   const [group, setGroup] = useState('')
   const ingredients = useQuery({
-    queryKey: ['ingredients', 'all'],
-    queryFn: getAllIngredients,
+    queryKey: ['ingredients', 'popular'],
+    queryFn: getPopularIngredients,
     staleTime: 5 * 60_000,
   })
 
@@ -154,7 +154,7 @@ export default function IngredientPicker({
 
   const all = useMemo<PickItem[]>(() => {
     const byKey = new Map<string, PickItem>()
-    for (const ingredient of ingredients.data?.items ?? []) {
+    for (const ingredient of ingredients.data ?? []) {
       const raw = ingredient.name.trim()
       if (!isClean(raw)) {
         continue

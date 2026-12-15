@@ -5,6 +5,7 @@ from ninja import Router
 from ninja.errors import HttpError
 from ninja.pagination import PageNumberPagination, paginate
 
+from django.db.models import Count
 from django.db.models.functions import Length
 
 from ..models import Ingredient
@@ -112,6 +113,26 @@ def suggest_ingredients(request, q: str = "", limit: int = 12):
     for word in words:
         used = used.filter(name__icontains=word)
     return _suggestion_rows(used, limit)
+
+
+POPULAR_LIMIT = 5000
+
+
+@router.get("/popular", response=list[IngredientOut])
+def popular_ingredients(request, limit: int = 2000):
+    """The ingredients most recipes use, most used first, in one response.
+
+    For lists that must be whole on the client, such as the pantry picker and
+    the homepage's spelling vocabulary. Paging through every used ingredient
+    took hundreds of requests once the catalogue held tens of thousands of
+    imported names, most of them used by a single recipe.
+    """
+    limit = max(1, min(POPULAR_LIMIT, limit))
+    return (
+        Ingredient.objects.annotate(uses=Count("recipeingredient"))
+        .filter(uses__gt=0)
+        .order_by("-uses", "name")[:limit]
+    )
 
 
 @router.get("/{ingredient_id}", response=IngredientDetailOut)

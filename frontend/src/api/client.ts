@@ -31,6 +31,7 @@ export type RecipeQuery = {
   cuisine?: string
   contributor?: string
   tag?: string
+  diet?: string
   kcalMin?: number
   kcalMax?: number
   proteinMin?: number
@@ -50,6 +51,7 @@ export async function getRecipes({
   cuisine,
   contributor,
   tag,
+  diet,
   kcalMin,
   kcalMax,
   proteinMin,
@@ -66,6 +68,7 @@ export async function getRecipes({
           cuisine: cuisine || undefined,
           contributor: contributor || undefined,
           tag: tag || undefined,
+          diet: diet || undefined,
           kcal_min: kcalMin,
           kcal_max: kcalMax,
           protein_min: proteinMin,
@@ -105,6 +108,8 @@ export type FinderQuery = {
   mode?: FinderMode
   page?: number
   pageSize?: number
+  // Rank only these recipes, in the order they hold among all the results.
+  slugs?: string[]
 }
 
 export async function getFinder({
@@ -112,6 +117,7 @@ export async function getFinder({
   mode = 'any',
   page = 1,
   pageSize = 20,
+  slugs,
 }: FinderQuery) {
   return unwrap(
     await api.GET('/api/recipes/finder', {
@@ -121,6 +127,7 @@ export async function getFinder({
           mode,
           page,
           page_size: pageSize,
+          slugs: slugs?.length ? slugs.join(',') : undefined,
         },
       },
     }),
@@ -135,36 +142,17 @@ export async function getIngredientSuggestions(q: string) {
   )
 }
 
-const INGREDIENT_PAGE_SIZE = 100
+// Enough to browse and to spell-check against: past this, ingredients are
+// mostly one-off names from a single imported recipe.
+const POPULAR_INGREDIENTS = 2000
 
-export async function getAllIngredients() {
-  // The API caps a page at 100 rows, so walk every page once and merge them.
-  const first = await unwrap(
-    await api.GET('/api/ingredients/', {
-      params: { query: { page: 1, page_size: INGREDIENT_PAGE_SIZE } },
+/** The most used ingredients, most used first, in one request. */
+export async function getPopularIngredients() {
+  return unwrap(
+    await api.GET('/api/ingredients/popular', {
+      params: { query: { limit: POPULAR_INGREDIENTS } },
     }),
   )
-  const pageCount = Math.ceil(first.count / INGREDIENT_PAGE_SIZE)
-  if (pageCount <= 1) {
-    return first
-  }
-
-  const rest = await Promise.all(
-    Array.from({ length: pageCount - 1 }, async (_, index) => {
-      return unwrap(
-        await api.GET('/api/ingredients/', {
-          params: {
-            query: { page: index + 2, page_size: INGREDIENT_PAGE_SIZE },
-          },
-        }),
-      )
-    }),
-  )
-
-  return {
-    ...first,
-    items: [...first.items, ...rest.flatMap((page) => page.items)],
-  }
 }
 
 export async function getStats() {

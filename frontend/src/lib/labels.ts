@@ -6,6 +6,7 @@ const LABELS: Record<string, string> = {
 
 const LICENSES: Record<string, string> = {
   'public-domain': 'Public domain',
+  'unverified: Kaggle CC0 claim': 'Unverified (listed as CC0 on Kaggle)',
 }
 
 export function taxonomyLabel(value: string) {

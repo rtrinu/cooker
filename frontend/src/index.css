@@ -609,6 +609,35 @@
   }
 
   /* Tabs: tape; the selected one orange with a grease-pencil underline. */
+  /* an on/off filter printed on the paper: outlined, filled when on */
+  .print-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 12px;
+    box-shadow: inset 0 0 0 2px var(--color-print);
+    color: var(--color-print);
+    font: 700 0.8125rem/1 var(--font-print);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .print-toggle:hover {
+    background: color-mix(in srgb, var(--color-print) 10%, transparent);
+  }
+
+  .print-toggle[aria-pressed="true"] {
+    background: var(--color-print);
+    color: var(--color-paper);
+  }
+
+  .print-toggle:focus-visible {
+    outline: 3px solid var(--color-mark);
+    outline-offset: 2px;
+  }
+
   .ptab {
     position: relative;
     min-height: 48px;

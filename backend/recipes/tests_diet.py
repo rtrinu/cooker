@@ -1,0 +1,202 @@
+import csv
+import json
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
+from ninja.testing import TestClient
+
+from .api import api
+from .diet import classify
+from .models import DIET_FIELDS, Ingredient, Recipe, RecipeIngredient
+
+
+def tags(*lines):
+    return classify(lines).tags
+
+
+def contains(*lines):
+    return classify(lines).contains
+
+
+class ClassifyTests(SimpleTestCase):
+    def test_plain_vegetable_recipe_gets_every_tag(self):
+        self.assertEqual(
+            tags("2 potatoes", "1 tablespoon olive oil", "salt to taste"),
+            ["vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free"],
+        )
+
+    def test_empty_recipe_gets_no_tags(self):
+        self.assertEqual(tags(), [])
+
+    def test_meat_and_fish_block_vegetarian_and_vegan(self):
+        for line in (
+            "1 pound pork belly",
+            "1 (5 ounce) can tuna, drained",
+            "2 cups chicken broth",
+            "1 tablespoon Worcestershire sauce",
+            "1 (3 ounce) package gelatin",
+            "4 slices bacon",
+            "1 pound ground beef",
+        ):
+            with self.subTest(line=line):
+                self.assertNotIn("vegetarian", tags(line))
+                self.assertNotIn("vegan", tags(line))
+
+    def test_meatless_and_vegetable_variants_stay_vegetarian(self):
+        self.assertIn("vegetarian", tags("1 package vegetarian sausage"))
+        self.assertIn("vegan", tags("2 cups vegetable broth", "1 eggplant"))
+        self.assertIn("vegan", tags("1 cup hummus", "1 hamburger bun"))
+
+    def test_dairy_eggs_and_honey_block_vegan_only_where_they_should(self):
+        self.assertEqual(
+            tags("2 eggs", "1 tablespoon honey"),
+            ["vegetarian", "dairy-free", "gluten-free", "nut-free"],
+        )
+        cheese = tags("1 cup shredded Cheddar cheese")
+        self.assertIn("vegetarian", cheese)
+        self.assertNotIn("vegan", cheese)
+        self.assertNotIn("dairy-free", cheese)
+
+    def test_plant_milks_and_nut_butters_are_not_dairy(self):
+        result = tags("1 cup coconut milk", "2 tablespoons peanut butter")
+        self.assertIn("dairy-free", result)
+        self.assertIn("vegan", result)
+        self.assertNotIn("nut-free", result)
+        self.assertIn("dairy-free", tags("1 teaspoon cream of tartar"))
+
+    def test_gluten_sources_block_gluten_free(self):
+        for line in (
+            "2 cups all-purpose flour",
+            "1 (16 ounce) package penne pasta",
+            "2 tablespoons soy sauce",
+            "1/2 cup beer",
+            "1 cup panko bread crumbs",
+            "4 flour tortillas",
+            "1 cup rolled oats",
+            "1 (10.75 ounce) can condensed cream of mushroom soup",
+        ):
+            with self.subTest(line=line):
+                self.assertNotIn("gluten-free", tags(line))
+
+    def test_gluten_free_variants_stay_gluten_free(self):
+        for line in (
+            "2 tablespoons gluten-free soy sauce",
+            "1 cup almond flour",
+            "4 corn tortillas",
+            "8 ounces rice noodles",
+            "1 teaspoon buckwheat",
+        ):
+            with self.subTest(line=line):
+                self.assertIn("gluten-free", tags(line))
+
+    def test_nuts_block_nut_free_but_nutmeg_and_coconut_do_not(self):
+        self.assertNotIn("nut-free", tags("1/2 cup chopped pecans"))
+        self.assertNotIn("nut-free", tags("1 cup mixed nuts"))
+        self.assertIn("nut-free", tags("1/4 teaspoon ground nutmeg", "1 cup coconut"))
+        self.assertIn("nut-free", tags("1 butternut squash", "2 doughnuts"))
+
+    def test_contains_warnings_name_what_was_found(self):
+        self.assertEqual(
+            contains("4 slices bacon", "1 cup dry white wine", "1 pound shrimp"),
+            ["pork", "alcohol", "shellfish"],
+        )
+
+    def test_contains_ignores_vinegars_extracts_and_oyster_mushrooms(self):
+        self.assertEqual(
+            contains(
+                "2 tablespoons red wine vinegar",
+                "1 teaspoon vanilla extract",
+                "1 cup oyster mushrooms",
+                "1 tablespoon apple cider vinegar",
+                "2 tablespoons fresh ginger",
+                "1 hamburger bun",
+            ),
+            [],
+        )
+        self.assertEqual(contains("2 tablespoons oyster sauce"), ["shellfish"])
+        self.assertEqual(contains("1 pound turkey bacon"), [])
+
+
+class DietStorageTests(TestCase):
+    def setUp(self):
+        self.client = TestClient(api)
+
+    def recipe(self, name, *lines):
+        recipe = Recipe.objects.create(name=name, slug=name.lower().replace(" ", "-"))
+        for position, line in enumerate(lines, start=1):
+            ingredient, _ = Ingredient.objects.get_or_create(name=line.split()[-1])
+            RecipeIngredient.objects.create(
+                recipe=recipe,
+                ingredient=ingredient,
+                quantity_text="",
+                raw_text=line,
+                position=position,
+            )
+        return recipe
+
+    def test_compute_diet_backfills_tags_and_contains(self):
+        salad = self.recipe("Bean Salad", "1 can black beans", "1 lime")
+        carbonara = self.recipe("Carbonara", "8 ounces spaghetti", "4 slices bacon")
+        output = StringIO()
+
+        call_command("compute_diet", stdout=output)
+
+        salad.refresh_from_db()
+        carbonara.refresh_from_db()
+        self.assertEqual(salad.diet, list(DIET_FIELDS))
+        self.assertEqual(salad.diet_contains, [])
+        self.assertEqual(carbonara.diet, ["dairy-free", "nut-free"])
+        self.assertEqual(carbonara.diet_contains, ["pork"])
+        self.assertIn("recipes=2", output.getvalue())
+
+    def test_compute_diet_dry_run_writes_nothing(self):
+        salad = self.recipe("Bean Salad", "1 can black beans")
+
+        call_command("compute_diet", "--dry-run", stdout=StringIO())
+
+        salad.refresh_from_db()
+        self.assertEqual(salad.diet, [])
+
+    def test_api_exposes_and_filters_by_diet(self):
+        self.recipe("Bean Salad", "1 can black beans", "1 lime")
+        self.recipe("Cheese Toast", "1 slice bread", "1 slice cheddar cheese")
+        self.recipe("Carbonara", "8 ounces spaghetti", "4 slices bacon")
+        call_command("compute_diet", stdout=StringIO())
+
+        response = self.client.get("/recipes/?diet=vegetarian")
+        names = sorted(item["name"] for item in response.json()["items"])
+        self.assertEqual(names, ["Bean Salad", "Cheese Toast"])
+
+        response = self.client.get("/recipes/?diet=vegetarian,gluten-free")
+        items = response.json()["items"]
+        self.assertEqual([item["name"] for item in items], ["Bean Salad"])
+        self.assertEqual(items[0]["diet"], list(DIET_FIELDS))
+        self.assertEqual(items[0]["diet_contains"], [])
+
+        response = self.client.get("/recipes/?diet=halal")
+        self.assertEqual(response.status_code, 400)
+
+    def test_kaggle_import_sets_diet(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "recipes_extended.csv"
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(
+                ["recipe_title", "category", "subcategory", "description",
+                 "ingredients_raw", "directions_raw"]
+            )
+            writer.writerow(
+                ["Pork Belly Bites", "Air Fryer", "Air Fryer", "",
+                 json.dumps(["1 pound pork belly", "2 tablespoons soy sauce"]),
+                 json.dumps(["Air fry."])]
+            )
+
+        call_command("import_kaggle64k", str(path), stdout=StringIO())
+
+        recipe = Recipe.objects.get()
+        self.assertEqual(recipe.diet, ["dairy-free", "nut-free"])
+        self.assertEqual(recipe.diet_contains, ["pork"])

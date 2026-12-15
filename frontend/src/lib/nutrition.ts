@@ -121,6 +121,8 @@ export function nutritionFlagLabel(
       return `May exceed ${proteinMax} g protein`
     case 'protein-may-fall-short':
       return `May be under ${proteinMin} g protein`
+    case 'per-serving-unknown':
+      return 'No serving count: whole-recipe values'
     case 'unknown':
       return 'Nutrition unknown'
     default:

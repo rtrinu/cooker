@@ -5,6 +5,7 @@ import { Breadcrumb } from '../components/PageHero'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, LoadingRows } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
+import { containsLabel, dietLabel, ESTIMATE_NOTE, incompleteNote } from '../lib/diet'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
@@ -151,6 +152,11 @@ export default function RecipeDetailPage() {
               pantryActive={pantryActive}
               pantryTerms={pantryTerms}
               missing={pantryMissing}
+              incomplete={
+                data.ingredients_incomplete
+                  ? incompleteNote(data.missing_ingredients)
+                  : ''
+              }
               servingLine={[
                 data.servings ? `Serves ${data.servings}` : '',
                 data.serving_size,
@@ -158,6 +164,33 @@ export default function RecipeDetailPage() {
                 .filter(Boolean)
                 .join(' · ')}
             />
+
+            {(data.diet.length > 0 || data.diet_contains.length > 0) && (
+              <section
+                aria-labelledby="diet-heading"
+                className="paper -rotate-[0.3deg] px-6 py-7 md:px-8"
+              >
+                <h2 id="diet-heading" className="h-title">
+                  Diet
+                </h2>
+                <ul className="mt-4 flex flex-wrap gap-2 font-print text-[0.8125rem] font-bold uppercase tracking-wide">
+                  {data.diet.map((item) => (
+                    <li key={item} className="bg-print px-3 py-2 text-paper">
+                      {dietLabel(item)}
+                    </li>
+                  ))}
+                  {data.diet_contains.map((item) => (
+                    <li
+                      key={item}
+                      className="px-3 py-2 text-stamp shadow-[inset_0_0_0_2px_var(--color-stamp)]"
+                    >
+                      {containsLabel(item)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>
+              </section>
+            )}
 
             <section
               aria-labelledby="nutrition-heading"
@@ -275,12 +308,14 @@ function IngredientsTicket({
   pantryActive,
   pantryTerms,
   missing,
+  incomplete,
   servingLine,
 }: {
   ingredients: Line[]
   pantryActive: boolean
   pantryTerms: string[]
   missing: Line[]
+  incomplete: string
   servingLine: string
 }) {
   return (
@@ -292,6 +327,13 @@ function IngredientsTicket({
         <h2 id="ingredients-heading">Ingredients</h2>
         <span>{ingredients.length}</span>
       </div>
+
+      {incomplete && (
+        <p className="mt-5 border-l-4 border-stamp pl-3 font-sans text-small font-semibold text-print">
+          {incomplete} Read the method before you shop, and don’t rely on this
+          list for allergies.
+        </p>
+      )}
 
       {pantryActive && (
         <div className="mt-5 border-b-2 border-dashed border-print pb-5">

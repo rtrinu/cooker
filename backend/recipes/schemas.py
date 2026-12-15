@@ -101,6 +101,14 @@ class RecipeListOut(Schema):
     source_year: str
     collection: str
     license: str
+    # Dietary tags estimated from the ingredient lines, and pork, alcohol or
+    # shellfish when a line names them. Estimates, not certifications.
+    diet: list[str]
+    diet_contains: list[str]
+    # Foods the directions use but the ingredient list leaves out, and whether
+    # there are enough of them to call the list incomplete.
+    missing_ingredients: list[str]
+    ingredients_incomplete: bool
     nutrition: NutritionOut | None = None
     # How complete the panel is (full, lower_bound, unknown), and which
     # active nutrition filters this recipe only might meet.
