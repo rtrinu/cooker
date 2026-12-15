@@ -127,7 +127,7 @@ class Command(BaseCommand):
 
     def _load_aliases(self, path):
         try:
-            mapping = json.loads(path.read_text())
+            mapping = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
             raise CommandError(f"no such alias file: {path}")
         except (OSError, json.JSONDecodeError) as exc:
@@ -149,7 +149,7 @@ class Command(BaseCommand):
                 lines.append("    (no close candidate)")
             for match in suggestions:
                 lines.append(f"    {match.score:.2f}  {match.ingredient.name}")
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         self.stdout.write(f"report: wrote {len(names)} names to {path}")
 
     @staticmethod

@@ -1,5 +1,4 @@
 import csv
-import sys
 from pathlib import Path
 
 from django.core.management.base import CommandError
@@ -113,7 +112,8 @@ class Command(import_openrecipearchive.Command):
 
     @staticmethod
     def _read_rows(path):
-        csv.field_size_limit(sys.maxsize)
+        # The limit is a C long, which is 32-bit on Windows.
+        csv.field_size_limit(2**31 - 1)
         try:
             handle = path.open(encoding="utf-8", newline="")
         except OSError as exc:
