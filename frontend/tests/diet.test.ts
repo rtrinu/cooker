@@ -8,7 +8,7 @@ import {
 } from '../src/lib/diet.ts'
 
 test('parseDiets keeps known tags in display order and drops the rest', () => {
-  assert.deepEqual(parseDiets('gluten-free, vegan,halal,,vegan'), [
+  assert.deepEqual(parseDiets('gluten-free, vegan,kosher,,vegan'), [
     'vegan',
     'gluten-free',
   ])

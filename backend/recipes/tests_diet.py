@@ -25,8 +25,33 @@ class ClassifyTests(SimpleTestCase):
     def test_plain_vegetable_recipe_gets_every_tag(self):
         self.assertEqual(
             tags("2 potatoes", "1 tablespoon olive oil", "salt to taste"),
-            ["vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free"],
+            ["vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free", "halal"],
         )
+
+    def test_halal_is_blocked_by_pork_alcohol_and_gelatin_only(self):
+        for line in (
+            "4 slices bacon",
+            "1 tablespoon lard",
+            "1/2 cup dry white wine",
+            "2 tablespoons rum",
+            "1 (3 ounce) package gelatin",
+            "2 cups miniature marshmallows",
+        ):
+            with self.subTest(line=line):
+                self.assertNotIn("halal", tags(line))
+        # Meat, shellfish, vinegar, extracts and halal gelatin don't block it:
+        # the recipe page tells the cook to use halal meat.
+        for line in (
+            "1 pound chicken thighs",
+            "1 pound shrimp",
+            "2 tablespoons red wine vinegar",
+            "1 teaspoon vanilla extract",
+            "1 tablespoon halal gelatin",
+            "1 pound turkey bacon",
+            "1 blood orange",
+        ):
+            with self.subTest(line=line):
+                self.assertIn("halal", tags(line))
 
     def test_empty_recipe_gets_no_tags(self):
         self.assertEqual(tags(), [])
@@ -53,7 +78,7 @@ class ClassifyTests(SimpleTestCase):
     def test_dairy_eggs_and_honey_block_vegan_only_where_they_should(self):
         self.assertEqual(
             tags("2 eggs", "1 tablespoon honey"),
-            ["vegetarian", "dairy-free", "gluten-free", "nut-free"],
+            ["vegetarian", "dairy-free", "gluten-free", "nut-free", "halal"],
         )
         cheese = tags("1 cup shredded Cheddar cheese")
         self.assertIn("vegetarian", cheese)
@@ -177,6 +202,10 @@ class DietStorageTests(TestCase):
         self.assertEqual(items[0]["diet_contains"], [])
 
         response = self.client.get("/recipes/?diet=halal")
+        names = sorted(item["name"] for item in response.json()["items"])
+        self.assertEqual(names, ["Bean Salad", "Cheese Toast"])
+
+        response = self.client.get("/recipes/?diet=kosher")
         self.assertEqual(response.status_code, 400)
 
     def test_kaggle_import_sets_diet(self):

@@ -5,7 +5,13 @@ import { Breadcrumb } from '../components/PageHero'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, LoadingRows } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
-import { containsLabel, dietLabel, ESTIMATE_NOTE, incompleteNote } from '../lib/diet'
+import {
+  containsLabel,
+  dietLabel,
+  ESTIMATE_NOTE,
+  HALAL_MEAT_NOTE,
+  incompleteNote,
+} from '../lib/diet'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
@@ -188,6 +194,9 @@ export default function RecipeDetailPage() {
                     </li>
                   ))}
                 </ul>
+                {data.diet.includes('halal') && !data.diet.includes('vegetarian') && (
+                  <p className="mt-4 text-small font-semibold">{HALAL_MEAT_NOTE}</p>
+                )}
                 <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>
               </section>
             )}

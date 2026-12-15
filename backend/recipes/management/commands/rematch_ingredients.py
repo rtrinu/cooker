@@ -14,6 +14,7 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
+from recipes.matching import without_alternative
 from recipes.models import Ingredient, RecipeIngredient
 
 ALIASES = Path(__file__).resolve().parents[2] / "data" / "aliases.json"
@@ -65,9 +66,20 @@ class Command(BaseCommand):
                 continue
             targets[card.casefold()] = target
 
+        # Names and aliases of measured rows, for names that only differ from
+        # one by a dangling "or" ("salt, or").
+        measured = {}
+        for ingredient in Ingredient.objects.filter(nutrition__isnull=False).distinct():
+            for name in [ingredient.name, *(ingredient.aliases or [])]:
+                measured.setdefault(str(name).casefold(), ingredient)
+
         repointed = aliases_added = 0
         for bare in Ingredient.objects.filter(nutrition__isnull=True).order_by("name"):
-            target = targets.get(bare.name.casefold())
+            key = bare.name.casefold()
+            stripped = without_alternative(key)
+            target = targets.get(key) or targets.get(stripped)
+            if target is None and stripped != key:
+                target = measured.get(stripped)
             if target is None or target.pk == bare.pk:
                 continue
             rows = RecipeIngredient.objects.filter(ingredient=bare)

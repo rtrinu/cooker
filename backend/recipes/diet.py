@@ -6,10 +6,12 @@ can add one back. Unknown or processed ingredients (a bottled dressing, a cake
 mix) are not looked inside, which is why the tags are labelled as estimates in
 the UI and users are told to check product labels.
 
-Halal and kosher are not estimated. Both depend on how meat was slaughtered,
-on certification and, for kosher, on how meat and dairy are combined; none of
-that is in an ingredient list. Instead :attr:`DietProfile.contains` names what
-a cook keeping those rules would want to know about: pork, alcohol, shellfish.
+"Halal" is halal-friendly: no pork, lard, alcohol or gelatin was found. How
+the meat was slaughtered isn't in an ingredient list, so a tagged recipe that
+uses meat still needs halal meat, and the recipe page says so. Kosher is not
+estimated: it also depends on how meat and dairy are combined.
+:attr:`DietProfile.contains` names pork, alcohol and shellfish for anyone who
+wants to know.
 
 Each rule is a regular expression matched against the lower-cased ingredient
 line. An exemption pattern removes the phrases that look like a blocking food
@@ -21,7 +23,7 @@ from dataclasses import dataclass, field
 
 from .completeness import is_incomplete, missing_ingredients
 
-TAG_ORDER = ("vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free")
+TAG_ORDER = ("vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free", "halal")
 CONTAINS_ORDER = ("pork", "alcohol", "shellfish")
 
 
@@ -155,6 +157,18 @@ ALCOHOL_EXEMPT = re.compile(
     r"non-?alcoholic[^,;]*|alcohol-free[^,;]*|portobello|portabella|"
     r"rum flavou?ring)\b"
 )
+# Animal products that are not halal unless certified: gelatin is usually
+# from pork, and so are marshmallows and gelatin desserts.
+NOT_HALAL = re.compile(
+    _words(
+        r"gelatine?", r"marshmallows?", r"marshmallow creme",
+        r"marshmallow fluff", r"jell-?o", r"blood", r"lard",
+    )
+)
+NOT_HALAL_EXEMPT = re.compile(
+    r"\b(?:(?:halal|kosher|vegan|vegetarian|agar|plant[- ]based)[- ]"
+    r"(?:gelatine?|marshmallows?)|agar(?:[- ]agar)?|blood orange)\b"
+)
 PORK_EXEMPT = re.compile(r"\b(?:turkey (?:bacon|ham)|vegetarian[^,;]*|vegan[^,;]*|"
                          r"(?:beef|turkey|chicken) pepperoni)\b")
 
@@ -196,8 +210,12 @@ def classify(lines):
 
         if not meat_free and _hits(re.compile(PORK), PORK_EXEMPT, line):
             found.add("pork")
+            blocked.add("halal")
         if _hits(ALCOHOL, ALCOHOL_EXEMPT, line):
             found.add("alcohol")
+            blocked.add("halal")
+        if _hits(NOT_HALAL, NOT_HALAL_EXEMPT, line):
+            blocked.add("halal")
         if not meat_free and _hits(re.compile(SHELLFISH), MEAT_EXEMPT, line):
             found.add("shellfish")
 
@@ -228,6 +246,7 @@ DIET_UPDATE_FIELDS = (
     "is_dairy_free",
     "is_gluten_free",
     "is_nut_free",
+    "is_halal",
     "diet_contains",
     "missing_ingredients",
     "ingredients_incomplete",

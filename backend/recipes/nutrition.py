@@ -15,6 +15,7 @@ its coverage and confidence, never as if it were the whole dish.
 from collections import namedtuple
 from dataclasses import dataclass
 
+from .matching import significant, tokenize
 from .models import INGREDIENT_NUTRIENT_FIELDS, NUTRIENT_FIELDS
 from .units import parse_quantity, resolve_grams
 
@@ -164,6 +165,25 @@ def nutrition_confidence(nutrition):
     )
 
 
+# Salt, pepper, water, ice and cooking spray. Recipes rarely give them an
+# amount ("salt and pepper to taste", "cooking spray") and they add next to no
+# energy, so a line that is nothing else counts as measured at 0 g instead of
+# leaving the whole recipe a lower bound. A line with an amount that converts
+# is still measured normally.
+NEGLIGIBLE_FOODS = frozenset({"salt", "pepper", "peppercorn", "spray", "water", "ice"})
+NEGLIGIBLE_WORDS = NEGLIGIBLE_FOODS | frozenset({
+    "black", "white", "ground", "freshly", "kosher", "sea", "table", "coarse",
+    "fine", "cooking", "nonstick", "spice", "cube", "tap", "drinking",
+    "boiling", "lukewarm", "beverage", "taste", "needed", "as", "whole", "cover",
+})
+
+
+def is_negligible(name):
+    """Whether ``name`` is only salt, pepper, water, ice or cooking spray."""
+    tokens = set(significant(tokenize(name)))
+    return bool(tokens & NEGLIGIBLE_FOODS) and tokens <= NEGLIGIBLE_WORDS
+
+
 def _line_parts(line):
     """Accept ``(ingredient, quantity)`` or ``(ingredient, quantity, context)``."""
     ingredient, quantity = line[0], line[1] if len(line) > 1 else ""
@@ -248,6 +268,25 @@ def compute(lines, servings):
                 reason = f"no {quantity.unit or 'unit'} measure"
             else:
                 reason = None
+
+        if (conversion is None or reason is not None) and is_negligible(
+            ingredient.name
+        ):
+            used += 1
+            line_results.append(
+                LineResult(
+                    ingredient.name,
+                    quantity_text,
+                    None,
+                    nutrition,
+                    None,
+                    "",
+                    0.0,
+                    "negligible",
+                    "salt, pepper, water, ice or spray: counted as 0 kcal",
+                )
+            )
+            continue
 
         if conversion is None or reason is not None:
             line_results.append(

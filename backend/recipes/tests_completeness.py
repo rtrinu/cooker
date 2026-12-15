@@ -100,7 +100,8 @@ class IncompleteRecipeTests(TestCase):
         self.assertFalse(recipe.ingredients_incomplete)
         self.assertEqual(recipe.missing_ingredients, ["nuts"])
         self.assertEqual(
-            recipe.diet, ["vegetarian", "vegan", "dairy-free", "gluten-free"]
+            recipe.diet,
+            ["vegetarian", "vegan", "dairy-free", "gluten-free", "halal"],
         )
 
     def test_finder_lists_incomplete_recipes_last(self):

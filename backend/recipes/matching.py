@@ -41,6 +41,15 @@ STOPWORDS = frozenset({
 
 Token = re.compile(r"[a-z0-9]+")
 
+# "olive oil, or" and "salt or": a line that offered an alternative which the
+# importer split off. The name before it is the food.
+DANGLING_OR = re.compile(r",?\s+or$", re.IGNORECASE)
+
+
+def without_alternative(name):
+    """``name`` without a dangling trailing "or", e.g. "salt, or" -> "salt"."""
+    return DANGLING_OR.sub("", " ".join(str(name or "").split())).strip()
+
 Match = namedtuple("Match", ("ingredient", "strategy", "score"))
 
 
@@ -156,6 +165,10 @@ class IngredientIndex:
         found = self.by_alias.get(normalized.casefold())
         if found is not None:
             return Match(found, "alias", 1.0)
+
+        bare = without_alternative(normalized)
+        if bare and bare != normalized:
+            return self.match(bare, threshold)
 
         card_tokens = significant(tokenize(normalized))
         card_set = set(card_tokens)

@@ -8,6 +8,7 @@ export const DIETS = [
   { value: 'dairy-free', label: 'Dairy-free' },
   { value: 'gluten-free', label: 'Gluten-free' },
   { value: 'nut-free', label: 'Nut-free' },
+  { value: 'halal', label: 'Halal' },
 ] as const
 
 const DIET_LABELS: Record<string, string> = Object.fromEntries(
@@ -21,7 +22,11 @@ const CONTAINS_LABELS: Record<string, string> = {
 }
 
 export const ESTIMATE_NOTE =
-  'Estimated from the ingredient list, not certified. Check product labels for allergies, coeliac disease or halal and kosher needs.'
+  'Estimated from the ingredient list, not certified. Halal means no pork, alcohol or gelatin was found; use halal meat. Check product labels for allergies, coeliac disease or kosher needs.'
+
+/** Shown on a halal-tagged recipe that uses meat. */
+export const HALAL_MEAT_NOTE =
+  'Halal only if the meat is halal. Buy halal-certified meat for this recipe.'
 
 /** Why an incomplete ingredient list is not to be relied on. */
 export function incompleteNote(missing: string[]) {

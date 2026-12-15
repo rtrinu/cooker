@@ -197,6 +197,9 @@ class Recipe(models.Model):
     is_dairy_free = models.BooleanField(default=False, db_index=True)
     is_gluten_free = models.BooleanField(default=False, db_index=True)
     is_nut_free = models.BooleanField(default=False, db_index=True)
+    # Halal-friendly: no pork, lard, alcohol or gelatin. A recipe with meat
+    # still needs halal meat.
+    is_halal = models.BooleanField(default=False, db_index=True)
     diet_contains = models.JSONField(default=list, blank=True)
 
     # Foods the directions use but no ingredient line names, found by
@@ -231,6 +234,7 @@ DIET_FIELDS = {
     "dairy-free": "is_dairy_free",
     "gluten-free": "is_gluten_free",
     "nut-free": "is_nut_free",
+    "halal": "is_halal",
 }
 
 

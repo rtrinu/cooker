@@ -12,8 +12,9 @@ day or more.
 | 2 | ~~Homepage resize and clock errors~~ (done) | Two console errors; the rail doesn't redraw after a resize | S |
 | 3 | ~~Remove the Data and API pages, API references and transparency copy~~ (done) | Simpler site | S |
 | 4 | ~~Finder screen jolt when picking ingredients~~ (done) | Every Finder user | S–M |
-| 5 | Raise nutrition coverage by fixing ingredient matching and quantities | 19,081 recipes show only a lower bound ("≥") | M–L |
-| 6 | Finder filters: calories, protein, diet, cuisine | Finder feature | M |
+| 5 | ~~Raise nutrition coverage by fixing ingredient matching and quantities~~ (first pass done) | Complete panels 693 → 2,867; at least 75% measured 4,756 → 12,200 | M–L |
+| 6 | Finder filters: calories, protein, diet (now including halal), cuisine | Finder feature | M |
+| 6b | Skeleton loading wherever something takes long to load | Every page | S–M |
 | 7 | Janky rail dragging with the mouse | Homepage feel | M |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 
@@ -66,36 +67,53 @@ pages and the homepage. No portion size is guessed. After `recompute_nutrition`:
   under the pointer. Both lists now sit below the browser, and picking moves it
   0 px.
 
-## 5. Nutrition coverage
+## 5. Nutrition coverage (first pass done)
 
-Measured on 225,904 ingredient lines:
-- **Recipes by share of lines that convert:** 2,398 under 25%; 6,378 at
-  25–50%; 11,511 at 50–75%; 4,757 at 75% or more.
-- **32,052 lines** have grams but their ingredient has no USDA nutrition.
-- **10,429 lines** have USDA nutrition but their quantity didn't convert to
-  grams.
+Results after `rematch_ingredients`, `recompute_nutrition` and `compute_diet`:
 
-To do:
-- [ ] **Unmatched ingredients.** Match the most common ones to USDA foods:
-  - Ground cinnamon (2,499 lines);
-  - cooking spray (1,067);
-  - cream cheese (1,041);
-  - Worcestershire sauce (797);
-  - packed brown sugar (691);
-  - Ground ginger (630);
-  - confectioners' sugar (613);
-  - green and red bell pepper (998);
-  - extra-virgin olive oil (447);
-  - Dried basil (441).
-- [ ] **Salt and pepper.** Treat "salt and pepper" style lines (about 3,500
-  lines across their spellings) as negligible, so they don't count against
-  coverage.
-- [ ] **Garbled fractions.** Fix quantities like "V cup" and "M cup". These look
-  like fractions garbled in the Kaggle file, so they don't convert.
-- [ ] **Butter.** "Unsalted butter, soft" doesn't measure (seen on Black Magic
-  Chocolate Chip Cookies, which shows ≥ 8 g fat).
-- [ ] **Missing alias targets.** `load_aliases` reports two missing targets,
-  "Raisins" and "Cheese, parmesan".
+| | Before | After |
+|---|---|---|
+| Unmatched ingredient lines | 90,484 | 57,747 |
+| Recipes with nutrition | 23,837 | 24,243 |
+| Every line measured | 693 | 2,867 |
+| At least 75% measured | 4,756 | 12,200 |
+
+What changed:
+- [x] **Curated aliases.** Added 212 aliases to `data/aliases.json`, each checked
+  against a USDA row with nutrition. They cover the most common and
+  highest-calorie names, such as cream cheese, brown sugar, butter variants,
+  chocolate chips, cinnamon, ginger, bell peppers, onions and herbs. They also
+  cover the split egg lines ("2 egg" + "whites").
+- [x] **Dangling "or".** "salt, or" and "olive oil, or" resolve to the food before
+  the "or", in both the matcher and `rematch_ingredients`.
+- [x] **Negligible lines.** Salt, pepper, water, ice and cooking spray lines that
+  can't be measured (usually no amount) count as 0 kcal. They no longer leave
+  the recipe a lower bound.
+- [x] **Broken alias targets.** Fixed "raisins" and "Parmesan".
+
+Still to do:
+- [ ] **More aliases.** The next 1,000 names cover about another 15,000 lines.
+  `manage.py nutrition_gaps --report` ranks them.
+- [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
+  unmeasured on purpose. Counting the whole quart would be wrong, because most
+  of it stays in the pan.
+- [ ] **Garbled fractions.** 28 lines from the USDA PDF cookbook show "L cup",
+  "V cup" and "M cup", where fraction characters were lost (probably ¼, ½,
+  ¾). It's not confirmed, so they're left alone.
+- [ ] **Ambiguous names left unmatched.** Almond milk, whipped cream, generic
+  applesauce, rice vinegar, garam masala, Italian seasoning, almond extract,
+  cinnamon sticks and others have no clear single USDA row.
+
+## Halal tag (done)
+
+- [x] **Tag.** A "Halal" tag and Recipes filter, halal-friendly: no pork, lard,
+  alcohol or gelatin (or marshmallows, Jell-O, blood). Vinegars, extracts and
+  halal gelatin don't block it. A tagged recipe with meat says to buy
+  halal-certified meat. 18,931 recipes are tagged, 5,942 of them with meat.
+- [ ] **Fish note.** The "buy halal meat" note also shows on non-vegetarian fish
+  recipes, where it isn't needed. The diet fields can't tell fish from meat
+  yet.
+- [ ] **Rennet.** Cheese made with animal rennet isn't checked.
 
 ## 6. Finder filters
 

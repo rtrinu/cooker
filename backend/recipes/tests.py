@@ -47,6 +47,7 @@ from .nutrition import (
     coverage,
     is_reliable,
     scale_nutrients,
+    is_negligible,
 )
 from .nutrition_sources import (
     COFID,
@@ -1710,7 +1711,10 @@ class ComputeNutritionTests(TestCase):
         )
 
     def lines(self, *pairs):
-        ingredients = {"Rolled oats": self.oats, "Salt": self.salt}
+        # Baking soda stands in for any line that can't be measured; salt,
+        # pepper and water without an amount count as 0 kcal instead.
+        soda = Ingredient.objects.get_or_create(name="Baking soda")[0]
+        ingredients = {"Rolled oats": self.oats, "Salt": self.salt, "Baking soda": soda}
         return [(ingredients[name], quantity) for name, quantity in pairs]
 
     def test_sums_each_line_and_divides_by_servings(self):
@@ -1725,16 +1729,42 @@ class ComputeNutritionTests(TestCase):
         self.assertAlmostEqual(result.per_serving["fiber_g"], 19.08 / 4)
 
     def test_a_line_with_no_measure_is_reported(self):
-        # Salt has nutrition but no household measures, and a container word
-        # has no standard weight, so "1 bunch" cannot become a mass.
-        result = compute(self.lines(("Salt", "1 bunch")), servings=2)
+        # Rolled oats have a cup measure but none for a bunch, and a
+        # container word has no standard weight, so "1 bunch" cannot become a
+        # mass.
+        result = compute(self.lines(("Rolled oats", "1 bunch")), servings=2)
 
         self.assertEqual(result.lines_used, 0)
         self.assertEqual(result.per_serving["kcal"], 0)
         self.assertIn(
-            {"ingredient": "Salt", "quantity": "1 bunch", "reason": "no bunch measure"},
+            {"ingredient": "Rolled oats", "quantity": "1 bunch", "reason": "no bunch measure"},
             result.unresolved,
         )
+
+    def test_unmeasured_salt_pepper_and_spray_count_as_zero(self):
+        seasoning = Ingredient.objects.create(name="salt and ground black pepper")
+        spray = Ingredient.objects.create(name="cooking spray")
+        lines = self.lines(("Rolled oats", "1 cup")) + [(seasoning, ""), (spray, "")]
+
+        result = compute(lines, servings=1)
+
+        # Every line counts as measured, so the panel isn't a lower bound,
+        # and the seasoning adds nothing.
+        self.assertEqual((result.lines_used, result.lines_total), (3, 3))
+        self.assertEqual(result.unresolved, [])
+        self.assertAlmostEqual(result.totals["kcal"], 389 * 0.9)
+        self.assertEqual(result.lines[1].method, "negligible")
+        self.assertIsNone(result.lines[1].grams)
+
+    def test_other_unmeasured_lines_still_count_against_the_panel(self):
+        for name in ("salt pork", "red pepper flakes", "pepper jack cheese"):
+            with self.subTest(name=name):
+                self.assertFalse(is_negligible(name))
+        bacon = Ingredient.objects.create(name="salt pork")
+
+        result = compute([(bacon, "")], servings=1)
+
+        self.assertEqual(result.lines_used, 0)
 
     def test_a_small_measure_falls_back_to_a_standard_weight(self):
         # A pinch has no USDA measure for salt; the small-unit table supplies
@@ -1857,15 +1887,15 @@ class ComputeNutritionTests(TestCase):
         self.assertNotEqual(best_nutrition(self.oats), estimated)
 
     def test_a_line_without_a_quantity_is_reported(self):
-        result = compute(self.lines(("Salt", "to taste")), servings=2)
+        result = compute(self.lines(("Baking soda", "to taste")), servings=2)
 
         self.assertIn(
-            {"ingredient": "Salt", "quantity": "to taste", "reason": "no amount"},
+            {"ingredient": "Baking soda", "quantity": "to taste", "reason": "no amount"},
             result.unresolved,
         )
 
     def test_an_ingredient_without_nutrition_is_reported(self):
-        pepper = Ingredient.objects.create(name="Black pepper")
+        pepper = Ingredient.objects.create(name="Paprika")
         IngredientMeasure.objects.create(
             ingredient=pepper, measure="tsp", source_label="tsp",
             amount=1.0, gram_weight=2.3, sequence=1,
@@ -1909,7 +1939,7 @@ class ComputeNutritionTests(TestCase):
 
     def test_a_mix_of_resolved_and_unresolved_lines(self):
         result = compute(
-            self.lines(("Rolled oats", "1 cup"), ("Salt", "to taste")),
+            self.lines(("Rolled oats", "1 cup"), ("Baking soda", "to taste")),
             servings=2,
         )
 
@@ -1925,7 +1955,7 @@ class ComputeNutritionTests(TestCase):
 
     def test_coverage_is_the_share_of_lines_that_resolved(self):
         result = compute(
-            self.lines(("Rolled oats", "1 cup"), ("Salt", "to taste")),
+            self.lines(("Rolled oats", "1 cup"), ("Baking soda", "to taste")),
             servings=2,
         )
 
@@ -1933,7 +1963,7 @@ class ComputeNutritionTests(TestCase):
 
     def test_a_partial_sum_is_not_reliable(self):
         result = compute(
-            self.lines(("Rolled oats", "1 cup"), ("Salt", "to taste")),
+            self.lines(("Rolled oats", "1 cup"), ("Baking soda", "to taste")),
             servings=2,
         )
 
@@ -2968,6 +2998,22 @@ class RematchIngredientsCommandTests(TestCase):
         target.refresh_from_db()
         self.assertIn("butter", target.aliases)
 
+    def test_a_dangling_or_resolves_to_the_food_before_it(self):
+        target = self.measured("Salt, table")
+        target.aliases = ["salt"]
+        target.save()
+        bare = Ingredient.objects.create(name="salt, or")
+        recipe = Recipe.objects.create(name="Soup", servings=4)
+        RecipeIngredient.objects.create(
+            recipe=recipe, ingredient=bare, quantity_text="1 tsp", position=1
+        )
+
+        call_command(
+            "rematch_ingredients", "--aliases", str(self.aliases({})), stdout=StringIO()
+        )
+
+        self.assertEqual(RecipeIngredient.objects.get().ingredient, target)
+
     def test_leaves_measured_ingredients_alone(self):
         target = self.measured()
         recipe = Recipe.objects.create(name="Cake", servings=4)
@@ -3088,7 +3134,7 @@ class ValidateNutritionCommandTests(TestCase):
         )
         RecipeIngredient.objects.create(
             recipe=recipe,
-            ingredient=Ingredient.objects.create(name="Salt"),
+            ingredient=Ingredient.objects.create(name="Baking soda"),
             quantity_text="to taste",
             position=3,
         )
