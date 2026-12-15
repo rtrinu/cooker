@@ -98,6 +98,19 @@ class ApiTests(TestCase):
     def _finder(self, **params):
         return self.client.get("/recipes/finder", query_params=params).json()
 
+    def test_finder_sees_ingredient_and_line_changes_after_a_search(self):
+        self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
+        # A save goes through Django's signals...
+        cocoa = Ingredient.objects.create(name="Cocoa")
+        RecipeIngredient.objects.create(recipe=self.recipe, ingredient=cocoa, position=3)
+        self.assertEqual(self._finder(ingredients="cocoa")["count"], 1)
+        # ...while bulk writes, like the importers' and rematch's, do not.
+        Ingredient.objects.filter(pk=self.sugar.pk).update(aliases=["caster sugar"])
+        hit = self._finder(ingredients="caster")["items"][0]
+        self.assertEqual(hit["matched"], ["caster"])
+        RecipeIngredient.objects.filter(ingredient=cocoa).update(ingredient=self.flour)
+        self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
+
     def test_finder_ranks_by_fewest_to_buy(self):
         self._recipe_with(
             "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True
@@ -111,6 +124,21 @@ class ApiTests(TestCase):
             ["Omelette", "Soup", "Fried Bread", "Wellington"],
         )
         self.assertEqual(payload["count"], 4)
+
+    def test_finder_ranks_only_the_named_slugs_in_full_order(self):
+        for name, lines in (
+            ("Wellington", ["Egg", "Oil", "Beef", "Mushroom"]),
+            ("Soup", ["Egg", "Oil", "Broth"]),
+            ("Omelette", ["Egg"]),
+            ("Fried Bread", ["Oil", "Bread"]),
+        ):
+            recipe = self._recipe_with(name, lines)
+            recipe.slug = name.lower().replace(" ", "-")
+            recipe.save()
+        payload = self._finder(ingredients="egg, oil", slugs="wellington, soup")
+        self.assertEqual(
+            [i["recipe"]["name"] for i in payload["items"]], ["Soup", "Wellington"]
+        )
 
     def test_finder_most_mode_ranks_by_pantry_ingredients_used(self):
         self._recipe_with(

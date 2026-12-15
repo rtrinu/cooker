@@ -625,6 +625,7 @@ export interface operations {
                 page?: number;
                 page_size?: number;
                 mode?: "any" | "most";
+                slugs?: string | null;
             };
             header?: never;
             path?: never;

@@ -301,6 +301,22 @@
               "type": "string"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "slugs",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Slugs"
+            },
+            "required": false
           }
         ],
         "responses": {

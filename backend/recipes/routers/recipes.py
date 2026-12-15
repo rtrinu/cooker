@@ -79,10 +79,17 @@ def find_by_ingredients(
     page: int = 1,
     page_size: int = 20,
     mode: Literal["any", "most"] = "any",
+    slugs: str | None = None,
 ):
     recipes = Recipe.objects.select_related("nutrition").prefetch_related(
         "ingredients__ingredient"
     )
+    if slugs:
+        # Rank only these recipes. A recipe's sort key does not depend on the
+        # others, so they come back in the order they hold in the full results.
+        recipes = recipes.filter(
+            slug__in=[slug.strip() for slug in slugs.split(",") if slug.strip()]
+        )
     result = find_recipes(
         recipes, ingredients, page=page, page_size=page_size, mode=mode
     )

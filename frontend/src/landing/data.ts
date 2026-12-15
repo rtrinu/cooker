@@ -191,15 +191,10 @@ function vocabulary(names: string[], extra: string[]) {
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).map(([w]) => w)
 }
 
-// Every page of a finder query, until the wanted recipes have all turned up
-// (the finder answers at most 50 a page).
-async function finderAll(ingredients: string, mode: Mode, wanted: Set<string>) {
-  const first = await getFinder({ ingredients, mode, pageSize: 50 })
-  const items = [...first.items]
-  const missing = () => [...wanted].some((slug) => !items.some((i) => (i.recipe.slug ?? String(i.recipe.id)) === slug))
-  const pages = Math.ceil(first.count / 50)
-  for (let page = 2; page <= pages && missing(); page++) items.push(...(await getFinder({ ingredients, mode, pageSize: 50, page })).items)
-  return items
+// The wanted recipes as the finder ranks them, in one request: the finder
+// ranks just these, and they keep the order they hold among all its results.
+async function finderFor(ingredients: string, mode: Mode, wanted: Set<string>) {
+  return (await getFinder({ ingredients, mode, pageSize: 50, slugs: [...wanted] })).items
 }
 
 export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
@@ -247,7 +242,7 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
       const key = mode + '|' + [...labels].sort().join(',')
       let p = demoRanks.get(key)
       if (!p) {
-        p = finderAll(labels.join(', '), mode, new Set(examples.map((e) => e.slug))).then((items) =>
+        p = finderFor(labels.join(', '), mode, new Set(examples.map((e) => e.slug))).then((items) =>
           pickDemo(
             items.map((item) => {
               const need = item.missing.flatMap((name) => cardParts(name).map(labelName))

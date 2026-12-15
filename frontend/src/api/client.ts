@@ -108,6 +108,8 @@ export type FinderQuery = {
   mode?: FinderMode
   page?: number
   pageSize?: number
+  // Rank only these recipes, in the order they hold among all the results.
+  slugs?: string[]
 }
 
 export async function getFinder({
@@ -115,6 +117,7 @@ export async function getFinder({
   mode = 'any',
   page = 1,
   pageSize = 20,
+  slugs,
 }: FinderQuery) {
   return unwrap(
     await api.GET('/api/recipes/finder', {
@@ -124,6 +127,7 @@ export async function getFinder({
           mode,
           page,
           page_size: pageSize,
+          slugs: slugs?.length ? slugs.join(',') : undefined,
         },
       },
     }),
