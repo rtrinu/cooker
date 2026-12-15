@@ -2,7 +2,7 @@
 // script draws from. Ranking is the app's own finder (the same endpoint the
 // Finder page uses); recipe cards and steps come from the recipe endpoints.
 import {
-  getAllIngredients,
+  getPopularIngredients,
   getFinder,
   getRecipeBySlug,
   getRecipes,
@@ -160,17 +160,26 @@ function toRecipe(r: RecipeList): LandingRecipe {
   }
 }
 
-async function allRecipes() {
-  const first = await getRecipes({ pageSize: 100 })
-  const pages = Math.ceil(first.count / 100)
-  const rest = await Promise.all(
-    Array.from({ length: Math.max(0, pages - 1) }, (_, i) => getRecipes({ page: i + 2, pageSize: 100 })),
-  )
-  return [first, ...rest].flatMap((page) => page.items)
+// A starting pool of recipes. Tickets add the recipes the finder ranks, and a
+// #r-slug link loads its own recipe, so the page never needs the whole list.
+async function someRecipes() {
+  return (await getRecipes({ pageSize: 100 })).items
 }
 
-// Words the label writer completes to: every ingredient the app knows by its
-// label name, most used first, then the staples the page suggests.
+// The recipe a #r-slug link names, so the sheet can open on a recipe that is
+// not on the rail.
+async function linkedRecipe() {
+  const m = location.hash.match(/^#r-([a-z0-9-]+)$/)
+  if (!m) return null
+  try {
+    return await getRecipeBySlug(m[1])
+  } catch {
+    return null
+  }
+}
+
+// Words the label writer completes to: the app's most used ingredients by
+// their label names, commonest words first, then the staples the page suggests.
 function vocabulary(names: string[], extra: string[]) {
   const count = new Map<string, number>()
   for (const name of names)
@@ -200,14 +209,14 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
   const recipes: LandingRecipe[] = []
   const bySlug = new Map<string, LandingRecipe>()
   const vocab: string[] = [...staples]
-  allRecipes().then(
+  someRecipes().then(
     (list) => {
       for (const r of list.map(toRecipe)) if (!bySlug.has(r.slug)) { bySlug.set(r.slug, r); recipes.push(r) }
     },
     () => {},
   )
-  getAllIngredients().then(
-    (ingredients) => vocab.splice(0, vocab.length, ...vocabulary(ingredients.items.map((i) => i.name), staples)),
+  getPopularIngredients().then(
+    (ingredients) => vocab.splice(0, vocab.length, ...vocabulary(ingredients.map((i) => i.name), staples)),
     () => {},
   )
   const know = (r: LandingRecipe) => {
@@ -227,6 +236,8 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
     }),
   )
   const examples: DemoExample[] = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+  const linked = await linkedRecipe()
+  if (linked) know(toRecipe(linked))
 
   return {
     total: stats.recipes,

@@ -147,6 +147,31 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ingredients/popular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Popular Ingredients
+         * @description The ingredients most recipes use, most used first, in one response.
+         *
+         *     For lists that must be whole on the client, such as the pantry picker and
+         *     the homepage's spelling vocabulary. Paging through every used ingredient
+         *     took hundreds of requests once the catalogue held tens of thousands of
+         *     imported names, most of them used by a single recipe.
+         */
+        get: operations["recipes_routers_ingredients_popular_ingredients"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ingredients/{ingredient_id}": {
         parameters: {
             query?: never;
@@ -692,6 +717,28 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngredientOut"][];
+                };
+            };
+        };
+    };
+    recipes_routers_ingredients_popular_ingredients: {
+        parameters: {
+            query?: {
                 limit?: number;
             };
             header?: never;

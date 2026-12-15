@@ -525,6 +525,44 @@
         ]
       }
     },
+    "/api/ingredients/popular": {
+      "get": {
+        "operationId": "recipes_routers_ingredients_popular_ingredients",
+        "summary": "Popular Ingredients",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 2000,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IngredientOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "description": "The ingredients most recipes use, most used first, in one response.\n\nFor lists that must be whole on the client, such as the pantry picker and\nthe homepage's spelling vocabulary. Paging through every used ingredient\ntook hundreds of requests once the catalogue held tens of thousands of\nimported names, most of them used by a single recipe.",
+        "tags": [
+          "ingredients"
+        ]
+      }
+    },
     "/api/ingredients/{ingredient_id}": {
       "get": {
         "operationId": "recipes_routers_ingredients_get_ingredient",

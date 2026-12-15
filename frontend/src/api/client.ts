@@ -138,36 +138,17 @@ export async function getIngredientSuggestions(q: string) {
   )
 }
 
-const INGREDIENT_PAGE_SIZE = 100
+// Enough to browse and to spell-check against: past this, ingredients are
+// mostly one-off names from a single imported recipe.
+const POPULAR_INGREDIENTS = 2000
 
-export async function getAllIngredients() {
-  // The API caps a page at 100 rows, so walk every page once and merge them.
-  const first = await unwrap(
-    await api.GET('/api/ingredients/', {
-      params: { query: { page: 1, page_size: INGREDIENT_PAGE_SIZE } },
+/** The most used ingredients, most used first, in one request. */
+export async function getPopularIngredients() {
+  return unwrap(
+    await api.GET('/api/ingredients/popular', {
+      params: { query: { limit: POPULAR_INGREDIENTS } },
     }),
   )
-  const pageCount = Math.ceil(first.count / INGREDIENT_PAGE_SIZE)
-  if (pageCount <= 1) {
-    return first
-  }
-
-  const rest = await Promise.all(
-    Array.from({ length: pageCount - 1 }, async (_, index) => {
-      return unwrap(
-        await api.GET('/api/ingredients/', {
-          params: {
-            query: { page: index + 2, page_size: INGREDIENT_PAGE_SIZE },
-          },
-        }),
-      )
-    }),
-  )
-
-  return {
-    ...first,
-    items: [...first.items, ...rest.flatMap((page) => page.items)],
-  }
 }
 
 export async function getStats() {

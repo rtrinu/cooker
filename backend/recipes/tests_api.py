@@ -166,6 +166,23 @@ class ApiTests(TestCase):
         names = [item["name"] for item in response.json()]
         self.assertEqual(names, ["Flour"])
 
+    def test_popular_ingredients_are_used_ones_most_used_first(self):
+        Ingredient.objects.create(name="Unused flour", category="baking")
+        names = [item["name"] for item in self.client.get("/ingredients/popular").json()]
+        self.assertNotIn("Unused flour", names)
+        self.assertTrue(names)
+        top = names[0]
+        second = Recipe.objects.create(name="Second", slug="second")
+        for name in names[1:]:
+            RecipeIngredient.objects.create(
+                recipe=second, ingredient=Ingredient.objects.get(name=name)
+            )
+        names = [item["name"] for item in self.client.get("/ingredients/popular").json()]
+        self.assertNotEqual(names[0], top)
+        self.assertEqual(names[-1], top)
+        one = self.client.get("/ingredients/popular", query_params={"limit": 1}).json()
+        self.assertEqual(len(one), 1)
+
     def _suggest(self, q):
         response = self.client.get(
             "/ingredients/suggestions", query_params={"q": q}
