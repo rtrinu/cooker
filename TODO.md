@@ -101,9 +101,13 @@ Still to do:
   below and the fish names, unmatched lines fell from 57,747 to 44,776. At
   least 75% measured went from 12,200 to 14,859 recipes, and complete panels
   from about 2,900 to 4,169.
-- [ ] **More aliases.** `manage.py nutrition_gaps --report` ranks what's
-  left (16,084 names). Weighed-but-unmatched mains (short ribs, brisket,
-  flank steak, pork tenderloin, venison) come first.
+- [ ] **More aliases.** Round 1 (179 aliases for the most common names:
+  broths, beans, pasta, shrimp, cuts of beef and pork, spirits, wines,
+  spices) took unmatched lines from 44,776 to 35,131. At least 75% measured
+  is now 16,785 recipes and complete panels 5,209. 14,730 names are left;
+  `manage.py nutrition_gaps --report` ranks them. Left out on purpose: food
+  colouring, xanthan gum, liquid smoke, and Alfredo sauce (USDA only has the
+  dry mix).
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.
