@@ -7,6 +7,7 @@ from recipes.management.commands.import_usda import positive_int
 from recipes.matching import IngredientIndex
 from recipes.pdf import parse_pdf
 from recipes.recipe_import import load_aliases, reset_recipes, save_recipe
+from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
@@ -49,6 +50,7 @@ class Command(BaseCommand):
             help="delete imported recipes and junk ingredients before importing",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         paths = self._expand(options["paths"])
         if options["slug"] and len(paths) != 1:

@@ -15,6 +15,7 @@ from django.core.management.base import BaseCommand
 
 from recipes.directions import clean_directions
 from recipes.models import Recipe
+from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
@@ -54,6 +55,7 @@ class Command(BaseCommand):
             help="report changes without writing them",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         recipes = Recipe.objects.exclude(directions="")
         if not options["all"] and options["source"]:

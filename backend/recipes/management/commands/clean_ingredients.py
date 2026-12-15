@@ -31,6 +31,7 @@ from recipes.ingredient_cleanup import (
     normalize_ingredient,
 )
 from recipes.models import Ingredient, RecipeIngredient
+from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
@@ -43,6 +44,7 @@ class Command(BaseCommand):
             help="report changes without writing them",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         dry_run = options["dry_run"]
         equipment, equipment_lines = self._remove_equipment(dry_run)

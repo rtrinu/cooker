@@ -14,6 +14,7 @@ from django.db import transaction
 
 from recipes.diet import DIET_UPDATE_FIELDS, apply_diet, ingredient_lines
 from recipes.models import Recipe
+from recipes.caching import clears_api_cache
 
 BATCH_SIZE = 500
 
@@ -28,6 +29,7 @@ class Command(BaseCommand):
             help="report the tag counts without writing to the database",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         tags = Counter()
         contains = Counter()

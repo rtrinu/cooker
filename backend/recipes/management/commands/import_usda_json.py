@@ -18,6 +18,7 @@ from recipes.management.commands.import_usda import (
     upsert_food,
 )
 from recipes.models import EXTENDED_NUTRIENT_FIELDS
+from recipes.caching import clears_api_cache
 
 SNAPSHOT_VERSION = 1
 BASIS_AMOUNT = 100
@@ -174,6 +175,7 @@ class Command(BaseCommand):
             help="validate the snapshot and report actions without writing",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         records = load_snapshot(options["file"])
         if not records:

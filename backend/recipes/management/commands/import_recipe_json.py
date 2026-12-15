@@ -5,6 +5,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from recipes.management.commands.import_usda import positive_int
 from recipes.recipe_import import save_recipe
+from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
@@ -27,6 +28,7 @@ class Command(BaseCommand):
             help="report actions without writing to the database",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         payload = self._read(options["path"])
         recipes = payload.get("recipes")

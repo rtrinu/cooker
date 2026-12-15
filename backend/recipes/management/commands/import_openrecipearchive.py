@@ -16,6 +16,7 @@ from recipes.openrecipearchive import (
     normalize_name,
     parse_record,
 )
+from recipes.caching import clears_api_cache
 
 PROGRESS_INTERVAL = 250
 
@@ -83,6 +84,7 @@ class Command(BaseCommand):
     source = SOURCE
     corpus_name = "Open Recipe Archive"
 
+    @clears_api_cache
     def handle(self, *args, **options):
         if options["offset"] < 0:
             raise CommandError("--offset must be zero or greater")

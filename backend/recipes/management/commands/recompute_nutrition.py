@@ -19,6 +19,7 @@ from recipes.nutrition import (
     compute,
     coverage,
 )
+from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
@@ -46,6 +47,7 @@ class Command(BaseCommand):
             help="write recipes whose estimate is a lower bound",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         minimum = options["min_coverage"]
         if not 0 <= minimum <= 1:

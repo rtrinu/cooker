@@ -11,6 +11,7 @@ from django.core.management.base import BaseCommand
 from recipes.cuisines import cuisine_for_categories
 from recipes.kaggle64k import SOURCE
 from recipes.models import Recipe
+from recipes.caching import clears_api_cache
 
 
 class Command(BaseCommand):
@@ -23,6 +24,7 @@ class Command(BaseCommand):
             help="report the counts without writing to the database",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         counts = Counter()
         changed = []

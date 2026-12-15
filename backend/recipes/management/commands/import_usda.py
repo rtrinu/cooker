@@ -23,6 +23,7 @@ from recipes.models import (
     IngredientNutrition,
 )
 from recipes.nutrition_sources import USDA, license_fields
+from recipes.caching import clears_api_cache
 
 SOURCE = USDA.name
 API_BASE_URL = "https://api.nal.usda.gov/fdc/v1"
@@ -428,6 +429,7 @@ class Command(BaseCommand):
             help="fetch and validate data without writing to the database",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         from recipes.management.commands.usda_bulk import parse_portions
 

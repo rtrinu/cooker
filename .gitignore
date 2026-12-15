@@ -66,3 +66,6 @@ Thumbs.db
 
 # Playwright MCP screenshots and logs
 .playwright-mcp/
+
+# Django file cache (recipes.caching)
+backend/.cache/

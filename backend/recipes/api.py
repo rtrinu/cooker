@@ -2,6 +2,9 @@ from ninja import NinjaAPI
 
 from django.db.models import Count
 
+from django.http import HttpResponse
+
+from .caching import browser_cacheable, cached
 from .models import Ingredient, Recipe
 from .routers import ingredients, recipes
 from .schemas import StatsOut
@@ -26,7 +29,12 @@ def health(request):
 
 
 @api.get("/stats", response=StatsOut, tags=["meta"])
-def stats(request):
+def stats(request, response: HttpResponse):
+    browser_cacheable(response)
+    return cached("stats", _stats)
+
+
+def _stats():
     return {
         "recipes": Recipe.objects.count(),
         "ingredients": Ingredient.objects.filter(recipeingredient__isnull=False)

@@ -60,6 +60,12 @@ uv run python backend/manage.py compute_diet          # diet tags, incomplete li
 uv run python backend/manage.py assign_cuisines       # cuisine from category names
 ```
 
+The site stats and the popular-ingredients list are cached in
+`backend/.cache/` until the next write. Every command above clears that
+cache when it finishes, and so does any save made through the site. If you
+change the database some other way (SQL, a shell script with bulk updates),
+delete that folder.
+
 `nutrition_gaps --report` ranks the ingredient names that still can't be
 measured, by how many calories they likely leave out.
 

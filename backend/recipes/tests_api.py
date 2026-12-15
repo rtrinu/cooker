@@ -616,3 +616,44 @@ class WordingTests(TestCase):
         # "Catsup", so the to-buy line keeps the name that does.
         hit = client.get("/recipes/finder", query_params={"ingredients": "egg"}).json()
         self.assertEqual(hit["items"][0]["missing"], ["chili powder", "Catsup"])
+
+
+class ApiCacheTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.client = TestClient(api)
+        Recipe.objects.create(slug="a", name="A", category="soup")
+
+    def _recipes(self):
+        return self.client.get("/stats").json()["recipes"]
+
+    def test_stats_are_cached_until_a_write(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        self.assertEqual(self._recipes(), 1)
+        # A bulk write sends no signal: the cached answer stands...
+        Recipe.objects.bulk_create([Recipe(slug="b", name="B")])
+        self.assertEqual(self._recipes(), 1)
+        # ...until a data-writing command finishes,
+        call_command("assign_cuisines", stdout=StringIO())
+        self.assertEqual(self._recipes(), 2)
+        # or a save in this process.
+        Recipe.objects.create(slug="c", name="C")
+        self.assertEqual(self._recipes(), 3)
+
+    def test_popular_list_is_cached_and_cut_to_the_limit(self):
+        recipe = Recipe.objects.get()
+        for position, name in enumerate(("Salt", "Egg", "Milk"), 1):
+            RecipeIngredient.objects.create(
+                recipe=recipe, ingredient=Ingredient.objects.create(name=name),
+                quantity_text="1", position=position,
+            )
+        response = self.client.get("/ingredients/popular", query_params={"limit": 2})
+        self.assertEqual(len(response.json()), 2)
+        self.assertIn("max-age=300", response.headers["Cache-Control"])
+        response = self.client.get("/ingredients/popular")
+        self.assertEqual(len(response.json()), 3)

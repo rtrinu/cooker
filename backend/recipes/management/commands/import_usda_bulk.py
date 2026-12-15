@@ -18,6 +18,7 @@ from recipes.management.commands.usda_bulk import (
     open_dataset,
     parse_bulk_food,
 )
+from recipes.caching import clears_api_cache
 
 PROGRESS_INTERVAL = 500
 
@@ -71,6 +72,7 @@ class Command(BaseCommand):
             help="report actions without writing to the database",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         path = options["file"]
         batch_size = options["batch_size"]

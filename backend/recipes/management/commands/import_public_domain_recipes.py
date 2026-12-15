@@ -30,6 +30,7 @@ from recipes.public_domain_recipes import (
     parse_directory,
 )
 from recipes.recipe_import import save_recipe
+from recipes.caching import clears_api_cache
 
 ARCHIVE_URL = (
     "https://codeload.github.com/ronaldl29/public-domain-recipes/"
@@ -133,6 +134,7 @@ class Command(BaseCommand):
             help="delete previously imported Public Domain Recipes first",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         content_dir = self._content_dir(options)
         parsed = list(self._parse(content_dir))

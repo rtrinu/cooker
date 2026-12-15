@@ -7,7 +7,9 @@ from ninja.pagination import PageNumberPagination, paginate
 
 from django.db.models import Count
 from django.db.models.functions import Length
+from django.http import HttpResponse
 
+from ..caching import browser_cacheable, cached
 from ..models import Ingredient
 from ..schemas import IngredientDetailOut, IngredientOut
 
@@ -119,7 +121,7 @@ POPULAR_LIMIT = 5000
 
 
 @router.get("/popular", response=list[IngredientOut])
-def popular_ingredients(request, limit: int = 2000):
+def popular_ingredients(request, response: HttpResponse, limit: int = 2000):
     """The ingredients most recipes use, most used first, in one response.
 
     For lists that must be whole on the client, such as the pantry picker and
@@ -128,11 +130,17 @@ def popular_ingredients(request, limit: int = 2000):
     imported names, most of them used by a single recipe.
     """
     limit = max(1, min(POPULAR_LIMIT, limit))
-    return (
-        Ingredient.objects.annotate(uses=Count("recipeingredient"))
-        .filter(uses__gt=0)
-        .order_by("-uses", "name")[:limit]
+    browser_cacheable(response)
+    # Cached once at the largest size; smaller lists are its head.
+    ranked = cached(
+        "popular",
+        lambda: list(
+            Ingredient.objects.annotate(uses=Count("recipeingredient"))
+            .filter(uses__gt=0)
+            .order_by("-uses", "name")[:POPULAR_LIMIT]
+        ),
     )
+    return ranked[:limit]
 
 
 @router.get("/{ingredient_id}", response=IngredientDetailOut)

@@ -16,6 +16,7 @@ from django.core.management.base import BaseCommand, CommandError
 
 from recipes.matching import without_alternative
 from recipes.models import Ingredient, RecipeIngredient
+from recipes.caching import clears_api_cache
 
 ALIASES = Path(__file__).resolve().parents[2] / "data" / "aliases.json"
 
@@ -55,6 +56,7 @@ class Command(BaseCommand):
             help="write ingredient names that still have no nutrition",
         )
 
+    @clears_api_cache
     def handle(self, *args, **options):
         mapping = self._read(options["aliases"])
         targets = {}
