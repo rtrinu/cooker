@@ -12,6 +12,7 @@ import {
   HALAL_MEAT_NOTE,
   incompleteNote,
 } from '../lib/diet'
+import { FRYING_NOTE, isFryingFat } from '../lib/frying'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
@@ -104,6 +105,9 @@ export default function RecipeDetailPage() {
       : 'From the recipe’s printed nutrition panel.'
     : ''
   const pantryActive = pantryTerms.length > 0
+  const fries = data.ingredients.some((line) =>
+    isFryingFat(`${line.display_name} ${line.ingredient.name}`),
+  )
   const pantryMissing = data.ingredients.filter(
     (item) =>
       !pantryTerms.some((term) => haveLine(term, item)),
@@ -257,6 +261,12 @@ export default function RecipeDetailPage() {
                     reliable nutrition estimate. Cooker won’t invent a figure.
                   </p>
                 </>
+              )}
+              {fries && (
+                <p className="mt-3 text-small">
+                  <span className="marked font-semibold">Frying oil.</span>{' '}
+                  {FRYING_NOTE}
+                </p>
               )}
             </section>
           </aside>
