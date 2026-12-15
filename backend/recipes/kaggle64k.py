@@ -11,7 +11,9 @@ Only the recipe text is used: title, category, description, ingredient lines
 and directions. The added annotations (cuisine, diet flags, estimated times,
 difficulty, health score) are rule-generated and often wrong: a plate of air
 fryer potato slices is tagged with eight cuisines, Korean and Greek among them.
-They are ignored rather than shown as facts.
+They are ignored rather than shown as facts. A recipe's cuisine comes from its
+category names instead ("Mexican Main Dishes"), by
+:func:`recipes.cuisines.cuisine_for_categories`.
 
 The 62k rows hold about 25k distinct recipes, because the source lists one
 recipe under every category it appears in. :func:`merge_rows` folds those

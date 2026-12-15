@@ -24,6 +24,23 @@ def get_recipe_or_404(**lookup):
     return recipe
 
 
+def filter_cuisine_and_diet(recipes, cuisine=None, diet=None):
+    if cuisine:
+        recipes = recipes.filter(cuisine=cuisine)
+    if diet:
+        # Comma-separated, every tag must hold: "vegan,gluten-free".
+        for name in (part.strip() for part in diet.split(",")):
+            if not name:
+                continue
+            field = DIET_FIELDS.get(name)
+            if field is None:
+                raise HttpError(
+                    400, f"Unknown diet '{name}'; use {', '.join(DIET_FIELDS)}"
+                )
+            recipes = recipes.filter(**{field: True})
+    return recipes
+
+
 @router.get("/", response=list[RecipeListOut])
 @paginate(PageNumberPagination, page_size=20)
 def list_recipes(
@@ -44,25 +61,13 @@ def list_recipes(
         recipes = recipes.filter(name__icontains=q)
     if category:
         recipes = recipes.filter(category=category)
-    if cuisine:
-        recipes = recipes.filter(cuisine=cuisine)
     if contributor:
         recipes = recipes.filter(contributor__icontains=contributor)
     if tag:
         # JSONField containment is not supported on SQLite, so fall back to a
         # text match against the serialized list. Good enough for filtering.
         recipes = recipes.filter(tags__icontains=tag)
-    if diet:
-        # Comma-separated, every tag must hold: "vegan,gluten-free".
-        for name in (part.strip() for part in diet.split(",")):
-            if not name:
-                continue
-            field = DIET_FIELDS.get(name)
-            if field is None:
-                raise HttpError(
-                    400, f"Unknown diet '{name}'; use {', '.join(DIET_FIELDS)}"
-                )
-            recipes = recipes.filter(**{field: True})
+    recipes = filter_cuisine_and_diet(recipes, cuisine, diet)
     return apply_nutrition_filters(
         recipes,
         kcal_min=kcal_min,
@@ -80,9 +85,34 @@ def find_by_ingredients(
     page_size: int = 20,
     mode: Literal["any", "most"] = "any",
     slugs: str | None = None,
+    diet: str | None = None,
+    cuisine: str | None = None,
+    kcal_min: float | None = None,
+    kcal_max: float | None = None,
+    protein_min: float | None = None,
+    protein_max: float | None = None,
 ):
+    """Rank recipes by a pantry, within the filters given.
+
+    Calorie and protein limits are for the whole recipe: few recipes state a
+    serving count, so a per-serving limit could judge almost none of them.
+    A recipe whose panel is a lower bound is kept while it may still pass;
+    one with no panel at all is left out, because the ranking would otherwise
+    put it among recipes known to pass.
+    """
     recipes = Recipe.objects.select_related("nutrition").prefetch_related(
         "ingredients__ingredient"
+    )
+    recipes = filter_cuisine_and_diet(recipes, cuisine, diet)
+    if any(v is not None for v in (kcal_min, kcal_max, protein_min, protein_max)):
+        recipes = recipes.exclude(nutrition__isnull=True)
+    recipes = apply_nutrition_filters(
+        recipes,
+        kcal_min=kcal_min,
+        kcal_max=kcal_max,
+        protein_min=protein_min,
+        protein_max=protein_max,
+        whole_recipe=True,
     )
     if slugs:
         # Rank only these recipes. A recipe's sort key does not depend on the

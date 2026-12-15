@@ -317,6 +317,102 @@
               "title": "Slugs"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "diet",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Diet"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "cuisine",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cuisine"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "kcal_min",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kcal Min"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "kcal_max",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kcal Max"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "protein_min",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Protein Min"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "protein_max",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Protein Max"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -331,6 +427,7 @@
             }
           }
         },
+        "description": "Rank recipes by a pantry, within the filters given.\n\nCalorie and protein limits are for the whole recipe: few recipes state a\nserving count, so a per-serving limit could judge almost none of them.\nA recipe whose panel is a lower bound is kept while it may still pass;\none with no panel at all is left out, because the ranking would otherwise\nput it among recipes known to pass.",
         "tags": [
           "recipes"
         ]

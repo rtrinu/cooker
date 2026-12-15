@@ -110,6 +110,13 @@ export type FinderQuery = {
   pageSize?: number
   // Rank only these recipes, in the order they hold among all the results.
   slugs?: string[]
+  diet?: string
+  cuisine?: string
+  // Whole-recipe totals, unlike the recipe list's per-serving limits.
+  kcalMin?: number
+  kcalMax?: number
+  proteinMin?: number
+  proteinMax?: number
 }
 
 export async function getFinder({
@@ -118,6 +125,12 @@ export async function getFinder({
   page = 1,
   pageSize = 20,
   slugs,
+  diet,
+  cuisine,
+  kcalMin,
+  kcalMax,
+  proteinMin,
+  proteinMax,
 }: FinderQuery) {
   return unwrap(
     await api.GET('/api/recipes/finder', {
@@ -128,6 +141,12 @@ export async function getFinder({
           page,
           page_size: pageSize,
           slugs: slugs?.length ? slugs.join(',') : undefined,
+          diet: diet || undefined,
+          cuisine: cuisine || undefined,
+          kcal_min: kcalMin,
+          kcal_max: kcalMax,
+          protein_min: proteinMin,
+          protein_max: proteinMax,
         },
       },
     }),

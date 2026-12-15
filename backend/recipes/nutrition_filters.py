@@ -17,9 +17,24 @@ recipes stay in filtered results, flagged ``per-serving-unknown`` and ordered
 after the lower bounds, instead of being judged as if the batch were one
 portion. A printed (``source``) panel is already per serving and is judged
 normally.
+
+The finder judges whole recipes instead (``whole_recipe=True``): each panel is
+scaled to the whole dish, so recipes without a serving count are judged like
+any other and none is set aside as per-serving-unknown.
 """
 
-from django.db.models import BooleanField, Case, F, IntegerField, Q, Value, When
+from django.db.models import (
+    BooleanField,
+    Case,
+    ExpressionWrapper,
+    F,
+    FloatField,
+    IntegerField,
+    Q,
+    Value,
+    When,
+)
+from django.db.models.functions import Coalesce, NullIf
 
 TIERS = ("full", "lower_bound", "unknown")
 FULL, LOWER_BOUND, UNKNOWN = range(len(TIERS))
@@ -65,10 +80,17 @@ def _flag(condition):
 
 
 def apply_nutrition_filters(
-    recipes, *, kcal_min=None, kcal_max=None, protein_min=None, protein_max=None
+    recipes,
+    *,
+    kcal_min=None,
+    kcal_max=None,
+    protein_min=None,
+    protein_max=None,
+    whole_recipe=False,
 ):
     """Filter ``recipes`` by nutrient limits, flag uncertain matches, and order.
 
+    The limits are per serving, or for the whole recipe with ``whole_recipe``.
     With no limit set the queryset is only ordered by name.
     """
     limits = {
@@ -91,21 +113,34 @@ def apply_nutrition_filters(
         )
     )
     no_panel = Q(nutrition__isnull=True)
-    no_servings = (
-        (Q(servings__isnull=True) | Q(servings=0))
-        & Q(nutrition__isnull=False)
-        & ~Q(nutrition__method="source")
-    )
-    unjudged = no_panel | no_servings
-    lower_bound = Q(tier_rank=LOWER_BOUND) & ~no_servings
-    flags = {
-        _annotation("unknown"): _flag(no_panel),
-        _annotation("per-serving-unknown"): _flag(no_servings),
-    }
+    flags = {_annotation("unknown"): _flag(no_panel)}
+    if whole_recipe:
+        # A panel holds one serving when the recipe has a serving count.
+        portions = Coalesce(NullIf(F("servings"), Value(0)), Value(1))
+        recipes = recipes.annotate(
+            **{
+                f"whole_{name}": ExpressionWrapper(
+                    F(f"nutrition__{field}") * portions, output_field=FloatField()
+                )
+                for name, field in NUTRIENTS
+            }
+        )
+        no_servings = None
+        unjudged = no_panel
+        lower_bound = Q(tier_rank=LOWER_BOUND)
+    else:
+        no_servings = (
+            (Q(servings__isnull=True) | Q(servings=0))
+            & Q(nutrition__isnull=False)
+            & ~Q(nutrition__method="source")
+        )
+        unjudged = no_panel | no_servings
+        lower_bound = Q(tier_rank=LOWER_BOUND) & ~no_servings
+        flags[_annotation("per-serving-unknown")] = _flag(no_servings)
 
     for name, field in NUTRIENTS:
         minimum, maximum = limits[name]
-        value = f"nutrition__{field}"
+        value = f"whole_{name}" if whole_recipe else f"nutrition__{field}"
         if maximum is not None:
             # A floor above the maximum definitely fails; at or below it, the
             # true value may still be higher.
@@ -123,7 +158,7 @@ def apply_nutrition_filters(
 
     order_rank = Case(
         When(no_panel, then=Value(3)),
-        When(no_servings, then=Value(2)),
+        *([When(no_servings, then=Value(2))] if no_servings is not None else []),
         When(lower_bound, then=Value(1)),
         default=Value(0),
         output_field=IntegerField(),

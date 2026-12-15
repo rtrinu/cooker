@@ -188,3 +188,25 @@ class ImportKaggle64kCommandTests(TestCase):
         other.write_text("x", encoding="utf-8")
         with self.assertRaisesMessage(CommandError, "not a CSV file"):
             call_command("import_kaggle64k", str(other), stdout=StringIO())
+
+
+class CuisineForCategoriesTests(SimpleTestCase):
+    def test_reads_the_cuisine_a_category_names(self):
+        from .cuisines import cuisine_for_categories
+
+        self.assertEqual(cuisine_for_categories(["Mexican Main Dishes"]), "mexican")
+        self.assertEqual(
+            cuisine_for_categories(["Air Fryer", "Chinese Pork Main Dishes"]),
+            "east-asian",
+        )
+        self.assertEqual(cuisine_for_categories(["Pad Thai"]), "southeast-asian")
+
+    def test_ignores_dishes_named_after_a_cuisine(self):
+        from .cuisines import cuisine_for_categories
+
+        for name in (
+            "French Toast", "French Fries", "German Chocolate Cake",
+            "Dutch Oven Recipes", "Mediterranean Diet", "Air Fryer",
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(cuisine_for_categories([name]), "")

@@ -12,6 +12,8 @@ through an ordered table. More specific tags win over broader ones: a dish
 tagged both ``indian`` and ``asian`` is South Asian, not East Asian.
 """
 
+import re
+
 # Specific regional tags first; broad fallbacks last. The first tag found in a
 # recipe's tag list determines its cuisine.
 CUISINE_TAGS = (
@@ -109,6 +111,8 @@ CUISINE_TAGS = (
     # Broad culinary traditions.
     ("mediterranean", "mediterranean"),
     ("global", "global"),
+    ("hawaiian", "american"),
+    ("jewish", "jewish"),
 )
 
 CUISINE_LABELS = {
@@ -138,6 +142,7 @@ CUISINE_LABELS = {
     "american": "American",
     "mediterranean": "Mediterranean",
     "oceania": "Oceania",
+    "jewish": "Jewish",
     "global": "Global",
 }
 
@@ -157,3 +162,32 @@ def cuisine_for_tags(tags):
 
 def cuisine_label(slug):
     return CUISINE_LABELS.get(slug, str(slug or "").replace("-", " ").title())
+
+
+# Category names that use a cuisine word for a dish, not a cuisine.
+NOT_A_CUISINE = re.compile(
+    r"\b(?:french (?:toast|fries|onion|bread|dressing|silk)|german chocolate|"
+    r"swiss (?:chard|rolls?|steak|cheese)|mediterranean diet|english muffins?|"
+    r"danish(?:es)?$|italian (?:dressing|seasoning|sausage)|spanish rice|"
+    r"irish cream|american cheese|swedish meatballs|dutch ovens?|dutch bab(?:y|ies))\b"
+)
+
+
+def cuisine_for_categories(categories):
+    """The cuisine a recipe's category names state, or ``""``.
+
+    For collections filed under names like "Mexican Main Dishes" or "Chinese
+    Pork Main Dishes". The cuisine word must stand on its own, and names that
+    only borrow one for a dish ("French Toast", "German Chocolate Cake") are
+    ignored. When names disagree, the table's order decides, as in
+    :func:`cuisine_for_tags`.
+    """
+    text = [
+        NOT_A_CUISINE.sub(" ", name)
+        for name in normalize_tags(categories)
+    ]
+    for tag, cuisine in CUISINE_TAGS:
+        pattern = re.compile(rf"\b{re.escape(tag)}\b")
+        if any(pattern.search(name) for name in text):
+            return cuisine
+    return ""

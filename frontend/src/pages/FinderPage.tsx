@@ -4,6 +4,11 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getFinder, type FinderMode } from '../api/client'
 import { Button, type ButtonStatus } from '../components/Button'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
+import FinderFilters, {
+  activeFilterCount,
+  FILTER_KEYS,
+  finderFilters,
+} from '../components/FinderFilters'
 import FinderResultCard from '../components/FinderResultCard'
 import PageHero from '../components/PageHero'
 import Pagination from '../components/Pagination'
@@ -22,8 +27,16 @@ const EXAMPLE = 'eggs, flour, butter'
 
 type Origin = 'form' | 'example'
 
-function finderSearch(value: string) {
-  return new URLSearchParams({ ingredients: value }).toString()
+// A new pantry keeps the filters that are set.
+function finderSearch(value: string, current?: URLSearchParams) {
+  const next = new URLSearchParams({ ingredients: value })
+  for (const key of FILTER_KEYS) {
+    const kept = current?.get(key)
+    if (kept) {
+      next.set(key, kept)
+    }
+  }
+  return next.toString()
 }
 
 function foundLabel(count: number) {
@@ -119,8 +132,8 @@ function useFinderSearch(
       return
     }
     setOrigin(from)
-    track(finderSearch(value))
-    navigate(`/finder?${finderSearch(value)}`)
+    track(finderSearch(value, params))
+    navigate(`/finder?${finderSearch(value, params)}`)
   }
 
   return { status, statuses, resultsRef, search }
@@ -133,9 +146,13 @@ export default function FinderPage() {
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
   const mode: FinderMode = params.get('mode') === 'most' ? 'most' : 'any'
 
+  const filters = finderFilters(params)
+  const filtered = activeFilterCount(params) > 0
+
   const results = useQuery({
-    queryKey: ['finder', { ingredients, mode, page }],
-    queryFn: () => getFinder({ ingredients, mode, page, pageSize: PAGE_SIZE }),
+    queryKey: ['finder', { ingredients, mode, page, ...filters }],
+    queryFn: () =>
+      getFinder({ ingredients, mode, page, pageSize: PAGE_SIZE, ...filters }),
     enabled: Boolean(ingredients.trim()),
     placeholderData: (previous) => previous,
   })
@@ -194,6 +211,7 @@ export default function FinderPage() {
                 </Button>
               }
             />
+            <FinderFilters params={params} setParams={setParams} />
           </div>
         </div>
       </section>
@@ -229,7 +247,8 @@ export default function FinderPage() {
                 <div>
                   <h2 className="h-head text-cream">{foundLabel(data.count)}</h2>
                   <p className="mt-3 max-w-2xl text-body text-cream-soft">
-                    Using {data.ingredients.join(', ')}.
+                    Using {data.ingredients.join(', ')}
+                    {filtered ? ', within your filters' : ''}.
                   </p>
                 </div>
                 <FinderTabs mode={mode} onChange={showMode} />
@@ -244,10 +263,16 @@ export default function FinderPage() {
 
               {data.items.length === 0 ? (
                 <div className="mt-10">
-                  <EmptyState title="Nothing matched yet.">
-                    Try one ingredient at a time, or a broader word such as
-                    eggs, flour or milk.
-                  </EmptyState>
+                  {filtered ? (
+                    <EmptyState title="Nothing passes these filters.">
+                      Loosen a filter, or add more ingredients you have.
+                    </EmptyState>
+                  ) : (
+                    <EmptyState title="Nothing matched yet.">
+                      Try one ingredient at a time, or a broader word such as
+                      eggs, flour or milk.
+                    </EmptyState>
+                  )}
                 </div>
               ) : (
                 <div className="mt-12">

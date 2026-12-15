@@ -111,6 +111,59 @@ class ApiTests(TestCase):
         RecipeIngredient.objects.filter(ingredient=cocoa).update(ingredient=self.flour)
         self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
 
+    def _finder_panel(self, recipe, kcal, protein, used=1, total=1):
+        Nutrition.objects.create(
+            recipe=recipe, kcal=kcal, protein_g=protein, carbs_g=0, fat_g=0,
+            lines_used=used, lines_total=total,
+        )
+
+    def _names(self, **params):
+        return [i["recipe"]["name"] for i in self._finder(**params)["items"]]
+
+    def test_finder_filters_by_diet_and_cuisine(self):
+        tacos = self._recipe_with("Tacos", ["Egg", "Tortilla"])
+        Recipe.objects.filter(pk=tacos.pk).update(cuisine="mexican", is_halal=True)
+        omelette = self._recipe_with("Omelette", ["Egg"])
+        Recipe.objects.filter(pk=omelette.pk).update(is_halal=True)
+        self._recipe_with("Carbonara", ["Egg", "Bacon"])
+
+        self.assertEqual(self._names(ingredients="egg", diet="halal"), ["Omelette", "Tacos"])
+        self.assertEqual(self._names(ingredients="egg", cuisine="mexican"), ["Tacos"])
+        response = self.client.get(
+            "/recipes/finder", query_params={"ingredients": "egg", "diet": "kosher"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_finder_limits_are_for_the_whole_recipe(self):
+        # 300 kcal a serving for 4 is a 1,200 kcal dish.
+        stew = self._recipe_with("Stew", ["Egg", "Beef"])
+        Recipe.objects.filter(pk=stew.pk).update(servings=4)
+        self._finder_panel(stew, kcal=300, protein=10)
+        # No serving count: the panel is already the whole dish.
+        cake = Recipe.objects.create(name="Cake")
+        RecipeIngredient.objects.create(
+            recipe=cake, ingredient=Ingredient.objects.get_or_create(name="Egg")[0],
+            quantity_text="1", position=1,
+        )
+        self._finder_panel(cake, kcal=900, protein=60)
+        # A lower bound under the maximum may still pass; no panel can't be judged.
+        partial = self._recipe_with("Partial", ["Egg", "Mystery"])
+        self._finder_panel(partial, kcal=500, protein=5, used=1, total=2)
+        self._recipe_with("Unmeasured", ["Egg"])
+
+        self.assertEqual(
+            self._names(ingredients="egg", kcal_max=1000), ["Cake", "Partial"]
+        )
+        # 500 kcal measured so far could still reach 1,000.
+        self.assertEqual(
+            self._names(ingredients="egg", kcal_min=1000), ["Partial", "Stew"]
+        )
+        self.assertEqual(
+            sorted(self._names(ingredients="egg", protein_min=40)),
+            ["Cake", "Partial", "Stew"],
+        )
+        self.assertEqual(self._finder(ingredients="egg")["count"], 4)
+
     def test_finder_ranks_by_fewest_to_buy(self):
         self._recipe_with(
             "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True

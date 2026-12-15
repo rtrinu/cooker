@@ -62,7 +62,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Find By Ingredients */
+        /**
+         * Find By Ingredients
+         * @description Rank recipes by a pantry, within the filters given.
+         *
+         *     Calorie and protein limits are for the whole recipe: few recipes state a
+         *     serving count, so a per-serving limit could judge almost none of them.
+         *     A recipe whose panel is a lower bound is kept while it may still pass;
+         *     one with no panel at all is left out, because the ranking would otherwise
+         *     put it among recipes known to pass.
+         */
         get: operations["recipes_routers_recipes_find_by_ingredients"];
         put?: never;
         post?: never;
@@ -626,6 +635,12 @@ export interface operations {
                 page_size?: number;
                 mode?: "any" | "most";
                 slugs?: string | null;
+                diet?: string | null;
+                cuisine?: string | null;
+                kcal_min?: number | null;
+                kcal_max?: number | null;
+                protein_min?: number | null;
+                protein_max?: number | null;
             };
             header?: never;
             path?: never;

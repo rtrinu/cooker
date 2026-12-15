@@ -13,7 +13,7 @@ day or more.
 | 3 | ~~Remove the Data and API pages, API references and transparency copy~~ (done) | Simpler site | S |
 | 4 | ~~Finder screen jolt when picking ingredients~~ (done) | Every Finder user | S–M |
 | 5 | ~~Raise nutrition coverage by fixing ingredient matching and quantities~~ (first pass done) | Complete panels 693 → 2,867; at least 75% measured 4,756 → 12,200 | M–L |
-| 6 | Finder filters: calories, protein, diet (now including halal), cuisine | Finder feature | M |
+| 6 | ~~Finder filters: calories, protein, diet (now including halal), cuisine~~ (done) | Finder feature | M |
 | 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
 | 7 | Janky rail dragging with the mouse | Homepage feel | M |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
@@ -115,17 +115,26 @@ Still to do:
   yet.
 - [ ] **Rennet.** Cheese made with animal rennet isn't checked.
 
-## 6. Finder filters
+## 6. Finder filters (done)
 
-- [ ] **Filters.** Add the Recipes page's filters to the Finder:
-  - calories and protein;
-  - dietary (vegetarian, vegan, dairy-free, gluten-free, nut-free);
-  - cuisine.
-
-  `find_recipes` already ranks whatever queryset it's given, so the backend
-  can reuse the Recipes list filters. Most of the work is the Finder's UI.
-- [ ] **Cuisine data.** Check how many Kaggle recipes have a cuisine before
-  building that filter. The file has a `cuisine_list` column.
+- [x] **Filters.** The Finder has a Filters panel with diet (including halal),
+  cuisine, calories and protein. A new pantry search keeps the filters.
+- [x] **Calories and protein are whole-recipe totals.** Only 232 of 25,044
+  recipes say how many they serve, so a per-serving limit could judge almost
+  none of them. Scales run 0–5,000 kcal and 0–200 g, and the top of each
+  means no limit. Partly measured recipes stay while they could still pass.
+  Recipes with no nutrition are left out once a range is narrowed.
+- [x] **Cuisine from category names.** The Kaggle file's `cuisine_list` is
+  noise: most recipes get four or more cuisines, BBQ ribs are "Korean", and
+  only 5 are Mexican. Cuisine now comes from category names ("Mexican Main
+  Dishes"), skipping dish names like "French Toast" and "Dutch Oven". That
+  gives 3,187 recipes a cuisine (13%). `manage.py assign_cuisines` backfills
+  it.
+- [ ] **Recipes page still filters per serving.** Its calorie and protein
+  sliders judge only the 232 recipes with a serving count. They could switch
+  to whole-recipe totals like the Finder.
+- [ ] **More cuisine coverage.** A title-based guess ("tacos", "pad thai",
+  "risotto") could reach more recipes, but it would be a guess.
 
 ## 7. Rail dragging
 

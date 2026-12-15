@@ -3,6 +3,7 @@ from pathlib import Path
 
 from django.core.management.base import CommandError
 
+from recipes.cuisines import cuisine_for_categories
 from recipes.kaggle64k import SOURCE, merge_rows, parse_row
 from recipes.management.commands import import_openrecipearchive
 from recipes.management.commands.import_usda import positive_int
@@ -96,6 +97,8 @@ class Command(import_openrecipearchive.Command):
     def _values(self, parsed):
         values = super()._values(parsed)
         values["description"] = parsed.description
+        # The file's own cuisine column is noise; its category names are not.
+        values["cuisine"] = cuisine_for_categories(parsed.tags)
         return values
 
     def _print_unknown_servings(self):
