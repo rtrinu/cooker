@@ -97,13 +97,12 @@ Still to do:
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.
-- [ ] **Garbled fractions (blocked on the source).** 33 lines from the USDA
-  Team Nutrition home cookbook still show "L", "V", "W", "X" or "M" where
-  the PDF font lost a fraction. K, N and O are already decoded (½, ¼, ¾,
-  matched by glyph shape). The rest are probably ⅓, ⅔, ⅛ and so on, but
-  "1 L cups ½” dice" shows L isn't ½. Confirming needs the cookbook itself:
-  fns.usda.gov refuses automated reads (403), and the PDFs aren't kept
-  locally. Download one PDF (with approval) and render the glyphs.
+- [x] **Garbled fractions.** The home cards' broken font numbers its
+  fractions in Unicode order from K: K ½, L ⅓, M ⅔, N ¼, O ¾ ... V ⅛, W ⅜,
+  X ⅝. L, V and W were read off the rendered Aztec Grain Salad card (all 17
+  lines match), and M and X follow from the order. The importer decodes them
+  all, in directions too. Migration 0020 fixed the 33 stored lines and 4
+  direction steps.
 - [ ] **Main ingredient weighed but not matched.** "1 pound salmon filet"
   resolves to 453 g but has no USDA food, so salmon recipes' panels count only
   the sauce (shown as "~134 kcal per 100 g"). Lines with a known mass and no

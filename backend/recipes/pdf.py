@@ -92,12 +92,14 @@ RANGE = re.compile(
 )
 
 # These single letters are what a broken WhitneyNumeric font emits for the
-# common fractions on some home cards. Only K, N and O could be matched to a
-# named fraction glyph by exact outline equality, so only they are decoded;
-# the other letters stay as-is and make their quantity unresolvable rather
-# than being guessed. The printed nutrient panel supplies calories regardless.
-FRACTION_GLYPHS = frozenset({"L", "V", "W", "O", "K", "X", "M", "N"})
-FRACTION_GLYPH_VALUES = {"K": "½", "N": "¼", "O": "¾"}
+# fractions on the home cards. The font numbers them in Unicode's order of
+# vulgar fractions, from K: K ½, L ⅓, M ⅔, N ¼, O ¾ ... V ⅛, W ⅜, X ⅝.
+# K, N and O were matched to named glyphs by outline; L, V and W were read
+# off the rendered Aztec Grain Salad card; M and X follow from the order.
+FRACTION_GLYPH_VALUES = {
+    "K": "½", "L": "⅓", "M": "⅔", "N": "¼", "O": "¾", "V": "⅛", "W": "⅜", "X": "⅝",
+}
+FRACTION_GLYPHS = frozenset(FRACTION_GLYPH_VALUES)
 
 QUANTITY_TOKENS = frozenset({
     "or", "and", "about", "approx", "approximately", "to", "fl", "qt", "each",
@@ -189,6 +191,19 @@ def _number_word(portion):
     if value is None:
         return portion
     return f"{value}{portion[match.end():]}"
+
+
+# A glyph letter in running text, where an amount stands: before a unit or
+# an inch mark ("Add V tsp ginger", "1 L cups water", "cubed O”").
+GLYPH_AMOUNT = re.compile(
+    r"(?<![^\s\d(])([" + "".join(sorted(FRACTION_GLYPH_VALUES)) + r"])"
+    r"(?=\s+(?:cups?|tsp|Tbsp|tbsp|teaspoons?|tablespoons?|oz|ounces?|lbs?|pounds?|inch(?:es)?)\b|[”\"])"
+)
+
+
+def decode_amount_glyphs(text):
+    """Decode fraction letters standing as amounts inside a sentence."""
+    return GLYPH_AMOUNT.sub(lambda match: FRACTION_GLYPH_VALUES[match.group(1)], text)
 
 
 def _decode_glyphs(text):
@@ -616,6 +631,6 @@ def extract_recipe(pages):
         "prep_mins": prep_mins,
         "cook_mins": cook_mins,
         "ingredients": ingredients,
-        "directions": clean_directions(directions),
+        "directions": clean_directions([decode_amount_glyphs(line) for line in directions]),
         "nutrients": nutrients,
     }

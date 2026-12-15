@@ -1555,6 +1555,27 @@ class ParseAmountTests(TestCase):
         self.assertEqual(parse_amount("2 L cups chickpeas"), (2, "cup", "chickpeas"))
         self.assertEqual(parse_amount("1 V tsp salt"), (1, "tsp", "salt"))
 
+    def test_decodes_every_home_card_fraction_glyph(self):
+        from .pdf import _decode_glyphs
+
+        self.assertEqual(_decode_glyphs("1 L cups"), "1 ⅓ cups")
+        self.assertEqual(_decode_glyphs("V tsp"), "⅛ tsp")
+        self.assertEqual(_decode_glyphs("M cup"), "⅔ cup")
+        self.assertEqual(_decode_glyphs("2 K cups"), "2 ½ cups")
+
+    def test_decodes_glyph_amounts_in_directions_only(self):
+        from .pdf import decode_amount_glyphs
+
+        self.assertEqual(
+            decode_amount_glyphs("Add canola oil, V tsp ginger, and N tsp cinnamon."),
+            "Add canola oil, ⅛ tsp ginger, and ¼ tsp cinnamon.",
+        )
+        self.assertEqual(decode_amount_glyphs("Combine 1 L cups water"), "Combine 1 ⅓ cups water")
+        self.assertEqual(decode_amount_glyphs("6 tots provide O cup vegetable"), "6 tots provide ¾ cup vegetable")
+        # capitals that aren't amounts stay
+        self.assertEqual(decode_amount_glyphs("Preheat oven. Mix well. Serve"), "Preheat oven. Mix well. Serve")
+        self.assertEqual(decode_amount_glyphs("Add 1 L water"), "Add 1 L water")
+
     def test_keeps_a_lone_capital_l_as_litres_without_a_following_measure(self):
         self.assertEqual(parse_amount("1 L milk"), (1, "l", "milk"))
 
