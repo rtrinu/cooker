@@ -15,7 +15,7 @@ day or more.
 | 5 | ~~Raise nutrition coverage by fixing ingredient matching and quantities~~ (first pass done) | Complete panels 693 → 2,867; at least 75% measured 4,756 → 12,200 | M–L |
 | 6 | ~~Finder filters: calories, protein, diet (now including halal), cuisine~~ (done) | Finder feature | M |
 | 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
-| 7 | Janky rail dragging with the mouse | Homepage feel | M |
+| 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 
 Notes on the order:
@@ -136,10 +136,17 @@ Still to do:
 - [ ] **More cuisine coverage.** A title-based guess ("tacos", "pad thai",
   "risotto") could reach more recipes, but it would be a guess.
 
-## 7. Rail dragging
+## 7. Rail dragging (done)
 
-- [ ] **Dragging.** Dragging the rail with the mouse is janky. Not measured
-  yet.
+- [x] **Throw speed.** The throw speed came from the gap between two pointer
+  events, which can be 1 ms. A 350 px flick coasted another 1,860 px, and a
+  drag held still before release still threw. The speed now comes from the
+  last 100 ms of movement, capped at 3,000 px/s. A paused release doesn't
+  coast; the same flick coasts 884 px.
+- [x] **Grab during coast.** Grabbing the rail while it coasts now stops the
+  coast, instead of the two fighting.
+- [x] **Selection and link drag.** A drag no longer starts a text selection or
+  drags a link off the page.
 
 ## 8. Smaller issues found along the way
 

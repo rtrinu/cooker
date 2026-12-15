@@ -597,39 +597,48 @@ export function mountLanding(ROOT, api) {
   })
   wrap.addEventListener('pointerleave', () => { px = null })
   // grab the rail with a mouse and throw it: it coasts, and the tickets swing
-  let drag = null, dragged = false, coastV = 0
+  let drag = null, dragged = false, coasting = 0
+  const THROW_WINDOW = 100, THROW_MAX = 3000
   wrap.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return
-    drag = { x: e.clientX, sl: wrap.scrollLeft, t: performance.now(), lx: e.clientX }
+    cancelAnimationFrame(coasting)
+    drag = { x: e.clientX, sl: wrap.scrollLeft, trail: [[performance.now(), e.clientX]] }
     dragged = false
-    coastV = 0
   })
+  // a drag is not a text selection, nor a link being dragged off the page
+  wrap.addEventListener('selectstart', (e) => { if (drag) e.preventDefault() })
+  wrap.addEventListener('dragstart', (e) => e.preventDefault())
   onWin('pointermove', (e) => {
     if (!drag) return
     const dx = e.clientX - drag.x
     if (!dragged && Math.abs(dx) > 6) { dragged = true; wrap.style.scrollSnapType = 'none'; wrap.style.cursor = 'grabbing'; try { wrap.setPointerCapture(e.pointerId) } catch {} }
     if (dragged) {
       const now = performance.now()
-      const dt = Math.max(1, now - drag.t)
-      coastV = 0.8 * coastV + 0.2 * (-(e.clientX - drag.lx) / dt) * 1000
-      drag.t = now; drag.lx = e.clientX
+      drag.trail.push([now, e.clientX])
+      while (drag.trail.length > 2 && now - drag.trail[0][0] > THROW_WINDOW) drag.trail.shift()
       wrap.scrollLeft = drag.sl - dx
     }
   })
   onWin('pointerup', () => {
     if (!drag) return
+    const trail = drag.trail
     drag = null
     wrap.style.cursor = ''
     if (!dragged) return
-    let v = reduced() ? 0 : coastV, last = performance.now()
-    const coast = (now) => {
-      const dt = (now - last) / 1000; last = now
+    // speed over the last ~100 ms; none if the pointer had stopped
+    const now = performance.now()
+    const [t0, x0] = trail[0], [t1, x1] = trail[trail.length - 1]
+    let v = 0
+    if (!reduced() && now - t1 < 60 && t1 - t0 >= 16) v = Math.max(-THROW_MAX, Math.min(THROW_MAX, -(x1 - x0) / (t1 - t0) * 1000))
+    let last = now
+    const coast = (time) => {
+      const dt = Math.min(0.05, (time - last) / 1000); last = time
       v *= Math.pow(0.04, dt)
       wrap.scrollLeft += v * dt
-      if (Math.abs(v) > 20) requestAnimationFrame(coast)
+      if (Math.abs(v) > 20) coasting = requestAnimationFrame(coast)
       else wrap.style.scrollSnapType = ''
     }
-    requestAnimationFrame(coast)
+    coasting = requestAnimationFrame(coast)
   })
   $('#track').addEventListener('click', (e) => {
     if (dragged) { dragged = false; return }
