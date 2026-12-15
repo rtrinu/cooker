@@ -10,7 +10,7 @@ test('finder link carries labels and mode', () => {
 })
 
 test('button copy follows the count', () => {
-  assert.equal(ctaText(28), 'See all 28, ranked for my kitchen →')
+  assert.equal(ctaText(28), 'See all recipes, ranked for my kitchen →')
   assert.equal(ctaText(0), 'Open the Finder →')
 })
 

@@ -25,7 +25,7 @@ export function finderHref(labels: string[], mode: Mode) {
 }
 
 export function ctaText(n: number) {
-  return n > 0 ? `See all ${n}, ranked for my kitchen →` : 'Open the Finder →'
+  return n > 0 ? 'See all recipes, ranked for my kitchen →' : 'Open the Finder →'
 }
 
 const RULES: Record<Mode, [string, string, string]> = {
