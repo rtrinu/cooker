@@ -63,6 +63,8 @@ LEADING_QUALIFIERS = STOPWORDS | frozenset({
     "thawed", "pure",
 })
 TRAILING_CUT = re.compile(r"\s+(?:fillets?|filets?|steaks?)$")
+# How it should be when it goes in: "butter at room temperature".
+TRAILING_STATE = re.compile(r"\s+(?:at\s+)?room\s+temperature$")
 PARENTHETICAL = re.compile(r"\s*\([^)]*\)")
 TRADEMARK = re.compile(r"[®™]")
 
@@ -100,6 +102,10 @@ def core_names(name):
         add(" ".join(words))
     # The cut it's sold as: "tilapia fillets" -> "tilapia". Not "filet
     # mignon", where the cut comes first and is the food.
+    for core in list(cores):
+        trimmed = TRAILING_STATE.sub("", core)
+        if trimmed != core:
+            add(trimmed)
     for core in list(cores):
         trimmed = TRAILING_CUT.sub("", core)
         if trimmed != core:

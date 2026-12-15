@@ -1528,6 +1528,11 @@ class ParseAmountTests(TestCase):
 
     def test_reads_unicode_fractions(self):
         self.assertEqual(parse_amount("½ cup blueberries"), (0.5, "cup", "blueberries"))
+
+    def test_reads_fluid_ounces_as_one_unit(self):
+        self.assertEqual(parse_amount("2 fluid ounces limoncello"), (2, "fl oz", "limoncello"))
+        self.assertEqual(parse_amount("1 1/2 fl. oz. rum"), (1.5, "fl oz", "rum"))
+        self.assertEqual(parse_amount("3 flour tortillas"), (3, None, "flour tortillas"))
         self.assertEqual(parse_amount("1½ cups milk"), (1.5, "cup", "milk"))
         self.assertEqual(parse_amount("1 ⅓ cups oats"), (1 + 1 / 3, "cup", "oats"))
 
@@ -1784,6 +1789,11 @@ class ComputeNutritionTests(TestCase):
         for name in ("ground cinnamon", "stick butter", "cinnamon sugar"):
             with self.subTest(name=name):
                 self.assertFalse(is_negligible(name))
+
+    def test_salt_and_pepper_wordings_count_as_zero(self):
+        for name in ("cracked black pepper", "flaky sea salt", "pickling salt"):
+            with self.subTest(name=name):
+                self.assertTrue(is_negligible(name))
 
     def test_other_unmeasured_lines_still_count_against_the_panel(self):
         for name in ("salt pork", "red pepper flakes", "pepper jack cheese"):
@@ -2276,6 +2286,7 @@ class MatchingIndexTests(NutritionFactoryMixin, TestCase):
         self.assertEqual(core_names("crispy rice cereal (such as Rice Krispies®)"), ["crispy rice cereal"])
         self.assertEqual(core_names("vegetable oil for frying, or"), ["vegetable oil for frying"])
         self.assertEqual(core_names("Salt"), [])
+        self.assertEqual(core_names("butter at room temperature"), ["butter"])
 
     def test_casefold_match_ignores_capitalisation(self):
         food = self.add_food("Kale, raw")

@@ -480,6 +480,8 @@ QUANTITY = re.compile(
 )
 RANGE = re.compile(r"^\s*(?:-|–|—|\bto\b|\bor\b)\s*", re.I)
 UNIT_WORD = re.compile(r"^\s*([A-Za-z]+)")
+# The one measure written as two words; read whole before UNIT_WORD splits it.
+FLUID_OUNCE = re.compile(r"^\s*(?:fl\.?\s*oz\.?|fluid\s+ounces?)(?![A-Za-z])", re.I)
 LEADING_FILLER = re.compile(
     r"^\s*(?:(?:about|approximately|approx\.?|around|roughly|circa)\s+|~|≈)+",
     re.I,
@@ -675,6 +677,11 @@ def parse_quantity(text):
 
     unit = None
     while True:
+        fluid = FLUID_OUNCE.match(rest)
+        if fluid:
+            unit = "fl oz"
+            rest = rest[fluid.end():]
+            break
         word = UNIT_WORD.match(rest)
         if not word:
             break

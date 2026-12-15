@@ -108,6 +108,14 @@ Still to do:
   `manage.py nutrition_gaps --report` ranks them. Left out on purpose: food
   colouring, xanthan gum, liquid smoke, and Alfredo sauce (USDA only has the
   dry mix).
+  Round 2 (247 aliases: cooked and rotisserie chicken, bouillon cubes, cheeses,
+  flours, rices and pastas, jams, sauces, liqueurs) plus three fixes:
+  "2 fluid ounces rum" had lost its unit to the name ("fl oz rum", 815 lines,
+  migration 0021); "butter at room temperature" now matches butter; cracked
+  pepper, flaky and pickling salt count as 0. Unmatched lines 35,131 → 29,650,
+  at least 75% measured 17,846 recipes, complete panels 6,099; 13,707 names
+  left. Also left out: MSG, gochujang, curry paste, lemon curd, pizza dough,
+  gnocchi, sourdough starter, fresh tarragon (only dried in USDA).
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.

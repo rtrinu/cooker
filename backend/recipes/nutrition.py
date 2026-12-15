@@ -179,6 +179,7 @@ NEGLIGIBLE_WORDS = NEGLIGIBLE_FOODS | frozenset({
     "fine", "cooking", "nonstick", "spice", "cube", "tap", "drinking",
     "boiling", "lukewarm", "beverage", "taste", "needed", "as", "whole", "cover",
     "cinnamon", "broken", "half", "piece", "garnish", "laurel", "turkish", "leave",
+    "cracked", "flaky", "pickling", "flake",
 })
 
 
