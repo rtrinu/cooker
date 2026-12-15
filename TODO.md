@@ -138,7 +138,11 @@ Still to do:
   note now shows only when a recipe has meat other than fish, so 1,046
   fish-only halal recipes lose it. "Oyster crackers" no longer count as
   seafood (7 recipes became vegetarian).
-- [ ] **Rennet.** Cheese made with animal rennet isn't checked.
+- [x] **Rennet (decided: a note, not a block).** Halal-tagged recipes with a
+  cheese that may be set with rennet (parmesan, mozzarella, cheddar and so
+  on) say to choose cheese labelled halal or made with microbial or
+  vegetable rennet. Cream cheese, ricotta, paneer, mascarpone, cottage
+  cheese and vegan cheese don't trigger it.
 
 ## 6. Finder filters (done)
 

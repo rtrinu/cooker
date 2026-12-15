@@ -10,6 +10,8 @@ import {
   dietLabel,
   ESTIMATE_NOTE,
   HALAL_MEAT_NOTE,
+  HALAL_RENNET_NOTE,
+  mayHaveRennet,
   incompleteNote,
 } from '../lib/diet'
 import { FRYING_NOTE, isFryingFat } from '../lib/frying'
@@ -105,6 +107,9 @@ export default function RecipeDetailPage() {
       : 'From the recipe’s printed nutrition panel.'
     : ''
   const pantryActive = pantryTerms.length > 0
+  const cheese = data.ingredients.some((line) =>
+    mayHaveRennet(line.display_name || line.ingredient.name),
+  )
   const fries = data.ingredients.some((line) =>
     isFryingFat(`${line.display_name} ${line.ingredient.name}`),
   )
@@ -209,6 +214,9 @@ export default function RecipeDetailPage() {
                 </ul>
                 {data.diet.includes('halal') && !data.diet.includes('pescatarian') && (
                   <p className="mt-4 text-small font-semibold">{HALAL_MEAT_NOTE}</p>
+                )}
+                {data.diet.includes('halal') && cheese && (
+                  <p className="mt-4 text-small font-semibold">{HALAL_RENNET_NOTE}</p>
                 )}
                 <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>
               </section>
