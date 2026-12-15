@@ -167,6 +167,7 @@ Still to do:
 - [x] **Node version.** `engines` in `package.json` and `frontend/.nvmrc` (22).
 - [x] **README.** A top-level `README.md` covers setup from scratch, the
   rework commands, checks and the Windows notes.
-- [ ] **First search.** The first Finder search after the backend starts takes
-  about 1.5 s while it builds its cache. Each backend process holds its own
-  copy, which may matter if it's deployed with several workers.
+- [x] **First search.** The server builds the Finder catalogue in a background
+  thread as it starts (`warm_catalogue`, called from `wsgi.py` and
+  `asgi.py`). The first search after a restart dropped from about 1.1–1.5 s
+  to 0.2 s. Each worker process still holds and warms its own copy.

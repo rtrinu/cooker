@@ -14,3 +14,10 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'backend.settings')
 
 application = get_wsgi_application()
+
+# Searches rank against a catalogue of every ingredient and recipe line;
+# build it now rather than on the first search. Only servers import this
+# module, so management commands don't pay for it.
+from recipes.finder import warm_catalogue  # noqa: E402
+
+warm_catalogue()

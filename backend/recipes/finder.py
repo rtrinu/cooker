@@ -156,6 +156,24 @@ def _current_catalogue():
         return _catalogue
 
 
+def warm_catalogue():
+    """Build the catalogue in a background thread, so the first search after
+    the server starts doesn't wait the second or so it takes. Each server
+    process holds its own copy, so each warms its own."""
+
+    def build():
+        from django.db import connection
+
+        try:
+            _current_catalogue()
+        except Exception:  # the first search will build it instead
+            pass
+        finally:
+            connection.close()
+
+    threading.Thread(target=build, name="finder-catalogue", daemon=True).start()
+
+
 def forget_catalogue(**kwargs):
     """Drop the cached catalogue; connected to ingredient and line writes."""
     global _catalogue
