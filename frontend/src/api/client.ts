@@ -32,6 +32,8 @@ export type RecipeQuery = {
   contributor?: string
   tag?: string
   diet?: string
+  // What the limits apply to; the API's default is per serving.
+  basis?: 'serving' | 'whole' | 'per100g'
   kcalMin?: number
   kcalMax?: number
   proteinMin?: number
@@ -42,7 +44,7 @@ export type RecipeQuery = {
 
 export type NutritionLimits = Pick<
   RecipeQuery,
-  'kcalMin' | 'kcalMax' | 'proteinMin' | 'proteinMax'
+  'basis' | 'kcalMin' | 'kcalMax' | 'proteinMin' | 'proteinMax'
 >
 
 export async function getRecipes({
@@ -52,6 +54,7 @@ export async function getRecipes({
   contributor,
   tag,
   diet,
+  basis,
   kcalMin,
   kcalMax,
   proteinMin,
@@ -69,6 +72,7 @@ export async function getRecipes({
           contributor: contributor || undefined,
           tag: tag || undefined,
           diet: diet || undefined,
+          basis,
           kcal_min: kcalMin,
           kcal_max: kcalMax,
           protein_min: proteinMin,
@@ -112,7 +116,8 @@ export type FinderQuery = {
   slugs?: string[]
   diet?: string
   cuisine?: string
-  // Whole-recipe totals, unlike the recipe list's per-serving limits.
+  // On the whole recipe or per 100 g, as `basis` says.
+  basis?: 'whole' | 'per100g'
   kcalMin?: number
   kcalMax?: number
   proteinMin?: number
@@ -127,6 +132,7 @@ export async function getFinder({
   slugs,
   diet,
   cuisine,
+  basis,
   kcalMin,
   kcalMax,
   proteinMin,
@@ -143,6 +149,7 @@ export async function getFinder({
           slugs: slugs?.length ? slugs.join(',') : undefined,
           diet: diet || undefined,
           cuisine: cuisine || undefined,
+          basis,
           kcal_min: kcalMin,
           kcal_max: kcalMax,
           protein_min: proteinMin,

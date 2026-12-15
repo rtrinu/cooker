@@ -117,17 +117,18 @@ export function nutritionWarnings(nutrition: Nutrition): NutritionWarning[] {
 // wording needs the limit the user chose, so it is built here, not stored.
 export function nutritionFlagLabel(
   code: string,
-  { kcalMin, kcalMax, proteinMin, proteinMax }: NutritionLimits,
+  { basis, kcalMin, kcalMax, proteinMin, proteinMax }: NutritionLimits,
 ): string | null {
+  const per = basis === 'per100g' ? ' per 100 g' : basis === 'whole' ? ' in all' : ''
   switch (code) {
     case 'kcal-may-exceed':
-      return `May exceed ${kcalMax} kcal`
+      return `May exceed ${kcalMax} kcal${per}`
     case 'kcal-may-fall-short':
-      return `May be under ${kcalMin} kcal`
+      return `May be under ${kcalMin} kcal${per}`
     case 'protein-may-exceed':
-      return `May exceed ${proteinMax} g protein`
+      return `May exceed ${proteinMax} g protein${per}`
     case 'protein-may-fall-short':
-      return `May be under ${proteinMin} g protein`
+      return `May be under ${proteinMin} g protein${per}`
     case 'per-serving-unknown':
       return 'No serving count: whole-recipe values'
     case 'unknown':

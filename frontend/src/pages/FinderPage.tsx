@@ -4,15 +4,12 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { getFinder, type FinderMode } from '../api/client'
 import { Button, type ButtonStatus } from '../components/Button'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
-import FinderFilters, {
-  activeFilterCount,
-  FILTER_KEYS,
-  finderFilters,
-} from '../components/FinderFilters'
+import FinderFilters from '../components/FinderFilters'
 import FinderResultCard from '../components/FinderResultCard'
 import PageHero from '../components/PageHero'
 import Pagination from '../components/Pagination'
 import PantryForm from '../components/PantryForm'
+import { activeFilterCount, FILTER_KEYS, finderFilters } from '../lib/finderFilters'
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { usePageTitle } from '../lib/usePageTitle'
 

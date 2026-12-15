@@ -130,9 +130,14 @@ Still to do:
   Dishes"), skipping dish names like "French Toast" and "Dutch Oven". That
   gives 3,187 recipes a cuisine (13%). `manage.py assign_cuisines` backfills
   it.
-- [ ] **Recipes page still filters per serving.** Its calorie and protein
-  sliders judge only the 232 recipes with a serving count. They could switch
-  to whole-recipe totals like the Finder.
+- [x] **Whole recipe or per 100 g.** The Finder and the Recipes page share
+  one nutrition control: a "Whole recipe / Per 100 g" switch and the two
+  sliders. Per 100 g divides the whole dish by the weight of its measured
+  lines, so it's judged as it stands. A partly measured recipe isn't a bound
+  on it either way. The per-serving filter is gone from the UI; the API
+  still accepts `basis=serving`.
+- [ ] **Cards on the per-100 g basis.** Recipe cards still show whole-recipe
+  figures while filtering per 100 g.
 - [ ] **More cuisine coverage.** A title-based guess ("tacos", "pad thai",
   "risotto") could reach more recipes, but it would be a guess.
 

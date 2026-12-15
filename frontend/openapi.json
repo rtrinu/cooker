@@ -210,6 +210,21 @@
           },
           {
             "in": "query",
+            "name": "basis",
+            "schema": {
+              "default": "serving",
+              "enum": [
+                "serving",
+                "whole",
+                "per100g"
+              ],
+              "title": "Basis",
+              "type": "string"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
             "name": "page",
             "schema": {
               "default": 1,
@@ -413,6 +428,20 @@
               "title": "Protein Max"
             },
             "required": false
+          },
+          {
+            "in": "query",
+            "name": "basis",
+            "schema": {
+              "default": "whole",
+              "enum": [
+                "whole",
+                "per100g"
+              ],
+              "title": "Basis",
+              "type": "string"
+            },
+            "required": false
           }
         ],
         "responses": {
@@ -427,7 +456,7 @@
             }
           }
         },
-        "description": "Rank recipes by a pantry, within the filters given.\n\nCalorie and protein limits are for the whole recipe: few recipes state a\nserving count, so a per-serving limit could judge almost none of them.\nA recipe whose panel is a lower bound is kept while it may still pass;\none with no panel at all is left out, because the ranking would otherwise\nput it among recipes known to pass.",
+        "description": "Rank recipes by a pantry, within the filters given.\n\nCalorie and protein limits are for the whole recipe or per 100 g: few\nrecipes state a serving count, so a per-serving limit could judge almost\nnone of them. A whole-recipe lower bound is kept while it may still pass;\none with no panel at all is left out, because the ranking would otherwise\nput it among recipes known to pass.",
         "tags": [
           "recipes"
         ]

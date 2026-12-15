@@ -164,6 +164,35 @@ class ApiTests(TestCase):
         )
         self.assertEqual(self._finder(ingredients="egg")["count"], 4)
 
+    def test_finder_limits_per_100_grams(self):
+        # 300 kcal a serving for 4 in 600 g: 200 kcal per 100 g.
+        stew = self._recipe_with("Stew", ["Egg", "Beef"])
+        Recipe.objects.filter(pk=stew.pk).update(servings=4)
+        self._finder_panel(stew, kcal=300, protein=10)
+        Nutrition.objects.filter(recipe=stew).update(weight_g=600)
+        # A dense partial panel is judged as it stands, not as a bound.
+        fudge = self._recipe_with("Fudge", ["Egg", "Sugar"])
+        self._finder_panel(fudge, kcal=800, protein=4, used=1, total=2)
+        Nutrition.objects.filter(recipe=fudge).update(weight_g=200)
+        # No weight: no density to judge.
+        light = self._recipe_with("Light", ["Egg"])
+        self._finder_panel(light, kcal=50, protein=1)
+
+        self.assertEqual(
+            self._names(ingredients="egg", basis="per100g", kcal_max=300), ["Stew"]
+        )
+        self.assertEqual(
+            self._names(ingredients="egg", basis="per100g", kcal_min=300), ["Fudge"]
+        )
+        response = self.client.get(
+            "/recipes/", query_params={"basis": "per100g", "protein_min": 5}
+        )
+        # The list keeps what it can't judge (no weight), flagged and last.
+        items = response.json()["items"]
+        self.assertEqual(items[0]["name"], "Stew")
+        self.assertNotIn("Fudge", [i["name"] for i in items])
+        self.assertTrue(all("unknown" in i["nutrition_flags"] for i in items[1:]))
+
     def test_finder_ranks_by_fewest_to_buy(self):
         self._recipe_with(
             "Wellington", ["Egg", "Oil", "Beef", "Mushroom"], nutrition=True

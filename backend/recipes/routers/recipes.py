@@ -55,6 +55,7 @@ def list_recipes(
     kcal_max: float | None = None,
     protein_min: float | None = None,
     protein_max: float | None = None,
+    basis: Literal["serving", "whole", "per100g"] = "serving",
 ):
     recipes = Recipe.objects.select_related("nutrition")
     if q:
@@ -74,6 +75,7 @@ def list_recipes(
         kcal_max=kcal_max,
         protein_min=protein_min,
         protein_max=protein_max,
+        basis=basis,
     )
 
 
@@ -91,12 +93,13 @@ def find_by_ingredients(
     kcal_max: float | None = None,
     protein_min: float | None = None,
     protein_max: float | None = None,
+    basis: Literal["whole", "per100g"] = "whole",
 ):
     """Rank recipes by a pantry, within the filters given.
 
-    Calorie and protein limits are for the whole recipe: few recipes state a
-    serving count, so a per-serving limit could judge almost none of them.
-    A recipe whose panel is a lower bound is kept while it may still pass;
+    Calorie and protein limits are for the whole recipe or per 100 g: few
+    recipes state a serving count, so a per-serving limit could judge almost
+    none of them. A whole-recipe lower bound is kept while it may still pass;
     one with no panel at all is left out, because the ranking would otherwise
     put it among recipes known to pass.
     """
@@ -106,13 +109,15 @@ def find_by_ingredients(
     recipes = filter_cuisine_and_diet(recipes, cuisine, diet)
     if any(v is not None for v in (kcal_min, kcal_max, protein_min, protein_max)):
         recipes = recipes.exclude(nutrition__isnull=True)
+        if basis == "per100g":
+            recipes = recipes.exclude(nutrition__weight_g__lte=0)
     recipes = apply_nutrition_filters(
         recipes,
         kcal_min=kcal_min,
         kcal_max=kcal_max,
         protein_min=protein_min,
         protein_max=protein_max,
-        whole_recipe=True,
+        basis=basis,
     )
     if slugs:
         # Rank only these recipes. A recipe's sort key does not depend on the

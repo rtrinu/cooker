@@ -1,23 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getRecipes, getStats, type NutritionLimits } from '../api/client'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
 import PageHero from '../components/PageHero'
 import Pagination from '../components/Pagination'
-import RangeSlider, { type RangeValue } from '../components/RangeSlider'
+import NutritionRanges from '../components/NutritionRanges'
 import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { taxonomyLabel } from '../lib/labels'
 import { DIETS, ESTIMATE_NOTE, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
-import { readRange, writeRange } from '../lib/range'
+import { nutritionFilterCount, nutritionLimits } from '../lib/nutritionBasis'
 
 const PAGE_SIZE = 20
 
-const KCAL = { min: 0, max: 1200, step: 25 }
-const PROTEIN = { min: 0, max: 100, step: 1 }
 
 export default function RecipesPage() {
   usePageTitle('Recipes')
@@ -29,43 +26,10 @@ export default function RecipesPage() {
   const diet = diets.join(',')
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
 
-  const [kcalRange, setKcalRange] = useState<RangeValue>(() =>
-    readRange(params, 'kcal_min', 'kcal_max', KCAL),
-  )
-  const [proteinRange, setProteinRange] = useState<RangeValue>(() =>
-    readRange(params, 'protein_min', 'protein_max', PROTEIN),
-  )
-
-  // Keep the sliders in sync when the URL changes from elsewhere, such as the
-  // browser back button or Clear filters.
-  const rangeSignature = [
-    params.get('kcal_min'),
-    params.get('kcal_max'),
-    params.get('protein_min'),
-    params.get('protein_max'),
-  ].join('|')
-  const [syncedSignature, setSyncedSignature] = useState(rangeSignature)
-  if (rangeSignature !== syncedSignature) {
-    setSyncedSignature(rangeSignature)
-    setKcalRange(readRange(params, 'kcal_min', 'kcal_max', KCAL))
-    setProteinRange(readRange(params, 'protein_min', 'protein_max', PROTEIN))
-  }
-
-  const [kcalMin, kcalMax] = readRange(params, 'kcal_min', 'kcal_max', KCAL)
-  const [proteinMin, proteinMax] = readRange(
-    params,
-    'protein_min',
-    'protein_max',
-    PROTEIN,
-  )
-
-  // Only limits the user moved off the slider ends count as filters.
-  const limits: NutritionLimits = {
-    kcalMin: kcalMin > KCAL.min ? kcalMin : undefined,
-    kcalMax: kcalMax < KCAL.max ? kcalMax : undefined,
-    proteinMin: proteinMin > PROTEIN.min ? proteinMin : undefined,
-    proteinMax: proteinMax < PROTEIN.max ? proteinMax : undefined,
-  }
+  // On the whole recipe or per 100 g: per serving could judge almost no
+  // recipe, since few say how many they serve.
+  const limits: NutritionLimits = nutritionLimits(params)
+  const { basis, kcalMin, kcalMax, proteinMin, proteinMax } = limits
 
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats })
   const recipes = useQuery({
@@ -76,6 +40,7 @@ export default function RecipesPage() {
         category,
         cuisine,
         diet,
+        basis,
         kcalMin,
         kcalMax,
         proteinMin,
@@ -106,27 +71,8 @@ export default function RecipesPage() {
     isError: recipes.isError,
   })
 
-  // Push slider movements into the URL after a short pause so dragging does
-  // not fire a request on every step.
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      const next = new URLSearchParams(params)
-      writeRange(next, 'kcal_min', 'kcal_max', kcalRange, KCAL)
-      writeRange(next, 'protein_min', 'protein_max', proteinRange, PROTEIN)
-      if (next.toString() !== params.toString()) {
-        next.delete('page')
-        setParams(next, { replace: true })
-      }
-    }, 300)
-
-    return () => window.clearTimeout(timeout)
-  }, [kcalRange, proteinRange, params, setParams])
-
   function updateParam(key: string, value: string) {
     const next = new URLSearchParams(params)
-    // Preserve a slider move that has not reached the URL yet.
-    writeRange(next, 'kcal_min', 'kcal_max', kcalRange, KCAL)
-    writeRange(next, 'protein_min', 'protein_max', proteinRange, PROTEIN)
     if (value) {
       next.set(key, value)
     } else {
@@ -140,16 +86,10 @@ export default function RecipesPage() {
   }
 
   function clearFilters() {
-    setKcalRange([KCAL.min, KCAL.max])
-    setProteinRange([PROTEIN.min, PROTEIN.max])
     setParams(new URLSearchParams())
   }
 
-  const hasNutritionFilters =
-    kcalRange[0] > KCAL.min ||
-    kcalRange[1] < KCAL.max ||
-    proteinRange[0] > PROTEIN.min ||
-    proteinRange[1] < PROTEIN.max
+  const hasNutritionFilters = nutritionFilterCount(params) > 0
   const hasFilters =
     Boolean(q || category || cuisine || diet) || hasNutritionFilters
   const total = recipes.data?.count
@@ -247,29 +187,9 @@ export default function RecipesPage() {
             </fieldset>
 
             <div className="mt-7 border-t-2 print-rule border-dashed pt-5">
-              <p className="dots text-[0.9375rem]">Nutrition per serving</p>
-              <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
-                <RangeSlider
-                  label="Calories"
-                  min={KCAL.min}
-                  max={KCAL.max}
-                  step={KCAL.step}
-                  unit="kcal"
-                  value={kcalRange}
-                  onChange={setKcalRange}
-                />
-                <RangeSlider
-                  label="Protein"
-                  min={PROTEIN.min}
-                  max={PROTEIN.max}
-                  step={PROTEIN.step}
-                  unit="g"
-                  value={proteinRange}
-                  onChange={setProteinRange}
-                />
-              </div>
-              <p className="mt-4 text-small text-print-soft">
-                Narrowing a range only includes recipes that have nutrition data.
+              <NutritionRanges params={params} setParams={setParams} />
+              <p className="mt-2 text-small text-print-soft">
+                Recipes with no nutrition data stay at the end of the list.
               </p>
             </div>
 
