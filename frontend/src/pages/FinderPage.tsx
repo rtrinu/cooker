@@ -299,6 +299,7 @@ export default function FinderPage() {
                           hit={hit}
                           pantry={ingredients}
                           rank={firstRank + index}
+                          basis={filters.basis}
                         />
                         </div>
                       </li>

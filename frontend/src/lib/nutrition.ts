@@ -1,7 +1,14 @@
 import type { Nutrition, NutritionLimits } from '../api/client'
 import { taxonomyLabel } from './labels'
 
-export type NutritionMacro = 'kcal' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g'
+export {
+  basisFigures,
+  hasNutritionWarning,
+  isPartialNutrition,
+  nutrientsPer100g,
+  type BasisFigures,
+  type NutritionMacro,
+} from './panel'
 
 type WarningCopy = {
   label: string
@@ -43,16 +50,6 @@ const WARNING_COPY: Record<string, WarningCopy> = {
 
 export type NutritionWarning = WarningCopy & { code: string }
 
-export function hasNutritionWarning(nutrition: Nutrition, code: string) {
-  return nutrition.warnings.includes(code)
-}
-
-export function isPartialNutrition(nutrition: Nutrition) {
-  return (
-    nutrition.method === 'computed' && hasNutritionWarning(nutrition, 'partial')
-  )
-}
-
 export function confidencePercent(nutrition: Nutrition) {
   if (nutrition.confidence == null) {
     return null
@@ -74,26 +71,6 @@ export function formatWeight(grams: number) {
     return `${grams.toFixed(1)} g`
   }
   return `${grams.toFixed(2)} g`
-}
-
-export function nutrientsPer100g(
-  nutrition: Nutrition,
-  servings?: number | null,
-): Record<NutritionMacro, number> | null {
-  if (!nutrition.weight_g) {
-    return null
-  }
-  // ``weight_g`` is the weight of the whole recipe. A panel with a serving
-  // count is per serving, so scale it back up before dividing by that mass;
-  // without one the panel already holds the whole recipe.
-  const factor = (100 * (servings || 1)) / nutrition.weight_g
-  return {
-    kcal: nutrition.kcal * factor,
-    protein_g: nutrition.protein_g * factor,
-    carbs_g: nutrition.carbs_g * factor,
-    fat_g: nutrition.fat_g * factor,
-    fiber_g: nutrition.fiber_g * factor,
-  }
 }
 
 // The panel holds the whole recipe when the recipe gives no serving count:

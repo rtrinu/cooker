@@ -97,9 +97,17 @@ Still to do:
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.
-- [ ] **Garbled fractions.** 28 lines from the USDA PDF cookbook show "L cup",
-  "V cup" and "M cup", where fraction characters were lost (probably ¼, ½,
-  ¾). It's not confirmed, so they're left alone.
+- [ ] **Garbled fractions (blocked on the source).** 33 lines from the USDA
+  Team Nutrition home cookbook still show "L", "V", "W", "X" or "M" where
+  the PDF font lost a fraction. K, N and O are already decoded (½, ¼, ¾,
+  matched by glyph shape). The rest are probably ⅓, ⅔, ⅛ and so on, but
+  "1 L cups ½” dice" shows L isn't ½. Confirming needs the cookbook itself:
+  fns.usda.gov refuses automated reads (403), and the PDFs aren't kept
+  locally. Download one PDF (with approval) and render the glyphs.
+- [ ] **Main ingredient weighed but not matched.** "1 pound salmon filet"
+  resolves to 453 g but has no USDA food, so salmon recipes' panels count only
+  the sauce (shown as "~134 kcal per 100 g"). Lines with a known mass and no
+  nutrition are the first aliases to add.
 - [ ] **Ambiguous names left unmatched.** Almond milk, whipped cream, generic
   applesauce, rice vinegar, garam masala, Italian seasoning, almond extract,
   cinnamon sticks and others have no clear single USDA row.
@@ -110,9 +118,11 @@ Still to do:
   alcohol or gelatin (or marshmallows, Jell-O, blood). Vinegars, extracts and
   halal gelatin don't block it. A tagged recipe with meat says to buy
   halal-certified meat. 18,931 recipes are tagged, 5,942 of them with meat.
-- [ ] **Fish note.** The "buy halal meat" note also shows on non-vegetarian fish
-  recipes, where it isn't needed. The diet fields can't tell fish from meat
-  yet.
+- [x] **Fish note.** A new Pescatarian tag (no meat other than fish and
+  seafood; 15,358 recipes, 1,177 with fish) splits the meat rules. The halal
+  note now shows only when a recipe has meat other than fish, so 1,046
+  fish-only halal recipes lose it. "Oyster crackers" no longer count as
+  seafood (7 recipes became vegetarian).
 - [ ] **Rennet.** Cheese made with animal rennet isn't checked.
 
 ## 6. Finder filters (done)
@@ -136,8 +146,10 @@ Still to do:
   lines, so it's judged as it stands. A partly measured recipe isn't a bound
   on it either way. The per-serving filter is gone from the UI; the API
   still accepts `basis=serving`.
-- [ ] **Cards on the per-100 g basis.** Recipe cards still show whole-recipe
-  figures while filtering per 100 g.
+- [x] **Cards on the per-100 g basis.** Finder cards and Recipes rows show
+  figures on the page's basis: whole-recipe totals or per 100 g. A partly
+  measured panel is marked "≥" in all and "~" per 100 g, where it's only an
+  estimate.
 - [ ] **More cuisine coverage.** A title-based guess ("tacos", "pad thai",
   "risotto") could reach more recipes, but it would be a guess.
 

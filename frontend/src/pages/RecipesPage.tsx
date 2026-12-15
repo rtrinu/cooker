@@ -11,7 +11,7 @@ import { useSearchFeedback } from '../lib/searchFeedback'
 import { taxonomyLabel } from '../lib/labels'
 import { DIETS, ESTIMATE_NOTE, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
-import { nutritionFilterCount, nutritionLimits } from '../lib/nutritionBasis'
+import { nutritionFilterCount, nutritionLimits, readBasis } from '../lib/nutritionBasis'
 
 const PAGE_SIZE = 20
 
@@ -233,6 +233,7 @@ export default function RecipesPage() {
                     <RecipeListItem
                       recipe={recipe}
                       limits={recipes.data.limits}
+                      basis={readBasis(params)}
                     />
                   </li>
                 ))}

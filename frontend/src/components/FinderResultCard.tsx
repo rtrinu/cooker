@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../api/client'
 import { incompleteNote } from '../lib/diet'
 import { taxonomyLabel } from '../lib/labels'
-import { isPartialNutrition, isWholeRecipe } from '../lib/nutrition'
+import { basisFigures } from '../lib/nutrition'
+import type { Basis } from '../lib/nutritionBasis'
 
 const MACROS = [
   ['kcal', 'kcal', ''],
@@ -19,10 +20,13 @@ export default function FinderResultCard({
   hit,
   pantry,
   rank,
+  basis,
 }: {
   hit: FinderRecipe
   pantry: string
   rank: number
+  // Whether the figures are the whole recipe's or per 100 g.
+  basis: Basis
 }) {
   const recipe = hit.recipe
   const target = recipe.slug ? `/recipes/${recipe.slug}` : `/recipes/${recipe.id}`
@@ -34,9 +38,9 @@ export default function FinderResultCard({
   const missing = hit.missing.slice(0, SHOWN)
   const remaining = hit.missing.length - missing.length
   const coverage = Math.round(hit.pantry_coverage * 100)
-  const partial = recipe.nutrition
-    ? isPartialNutrition(recipe.nutrition)
-    : false
+  const figures = recipe.nutrition
+    ? basisFigures(recipe.nutrition, recipe.servings, basis)
+    : null
 
   return (
     <Link
@@ -119,7 +123,7 @@ export default function FinderResultCard({
         </div>
 
         <div className="mt-auto pt-5">
-          {recipe.nutrition ? (
+          {figures ? (
             <dl className="grid grid-cols-4 gap-2 border-t-2 print-rule border-dashed pt-3">
               {MACROS.map(([label, field, unit]) => (
                 <div key={label}>
@@ -127,8 +131,8 @@ export default function FinderResultCard({
                     {label}
                   </dt>
                   <dd className="font-bold tabular-nums">
-                    {partial ? '≥' : ''}
-                    {Math.round(recipe.nutrition![field])}
+                    {figures.mark}
+                    {Math.round(figures.values[field])}
                     {unit}
                   </dd>
                 </div>
@@ -136,12 +140,12 @@ export default function FinderResultCard({
             </dl>
           ) : (
             <p className="border-t-2 print-rule border-dashed pt-3 font-bold">
-              kcal not measured
+              {recipe.nutrition ? 'weight not measured' : 'kcal not measured'}
             </p>
           )}
-          {recipe.nutrition && isWholeRecipe(recipe.servings) && (
+          {figures && (
             <p className="mt-1 text-[0.75rem] uppercase text-print-soft">
-              Whole recipe
+              {figures.label}
             </p>
           )}
 
