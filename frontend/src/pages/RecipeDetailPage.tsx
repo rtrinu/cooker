@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getRecipeBySlug } from '../api/client'
 import { Breadcrumb } from '../components/PageHero'
 import { ButtonLink } from '../components/Button'
-import { ErrorState, LoadingRows } from '../components/DataState'
+import { ErrorState, RecipeSkeleton } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
 import {
   containsLabel,
@@ -32,8 +32,8 @@ export default function RecipeDetailPage() {
   if (recipe.isPending) {
     return (
       <section className="min-h-[60svh]">
-        <div className="shell pt-12 md:pt-16">
-          <LoadingRows label="Loading recipe" rows={3} />
+        <div className="shell pb-12 pt-6">
+          <RecipeSkeleton />
         </div>
       </section>
     )

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { getPopularIngredients, type Ingredient } from '../api/client'
+import { LabelSkeleton } from './DataState'
 import { commonRank, groupRank, ingredientGroup } from '../lib/ingredients'
 import { pantryName } from '../lib/pantry'
 
@@ -298,6 +299,8 @@ export default function IngredientPicker({
       <p className="mt-5 font-print text-[0.8125rem] font-bold uppercase text-print-soft" aria-live="polite">
         {status}
       </p>
+
+      {ingredients.isPending && <LabelSkeleton />}
 
       {ingredients.isError && (
         <button

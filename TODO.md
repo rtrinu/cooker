@@ -14,7 +14,7 @@ day or more.
 | 4 | ~~Finder screen jolt when picking ingredients~~ (done) | Every Finder user | S–M |
 | 5 | ~~Raise nutrition coverage by fixing ingredient matching and quantities~~ (first pass done) | Complete panels 693 → 2,867; at least 75% measured 4,756 → 12,200 | M–L |
 | 6 | Finder filters: calories, protein, diet (now including halal), cuisine | Finder feature | M |
-| 6b | Skeleton loading wherever something takes long to load | Every page | S–M |
+| 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
 | 7 | Janky rail dragging with the mouse | Homepage feel | M |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 

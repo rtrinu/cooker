@@ -18,3 +18,18 @@
 .landing-offline{position:fixed;left:50%;bottom:24px;z-index:50;width:min(420px,calc(100vw - 32px));transform:translateX(-50%) rotate(-.6deg);padding:18px 20px 22px;background:#fbf7ef;color:#16120c;font:400 14px/1.5 'Space Mono',ui-monospace,monospace;box-shadow:0 18px 30px -16px rgba(0,0,0,.7)}
 .landing-offline b{display:block;margin-bottom:8px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .landing-offline a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* blank tickets on the rail until the first ranking lands */
+.landing .rail-skel{position:absolute;top:16px;left:80px;display:flex;gap:26px;pointer-events:none}
+.landing .rail-skel i{flex:none;width:min(300px,78vw);height:470px;background:rgba(253,252,248,.1);animation:paper-pulse 1.4s ease-in-out infinite}
+.landing .rail-skel i:nth-child(2){animation-delay:90ms;height:490px}
+.landing .rail-skel i:nth-child(3){animation-delay:180ms}
+.landing .rail-skel i:nth-child(4){animation-delay:270ms;height:500px}
+.landing .rail-wrap:has(.ticket) .rail-skel,.landing.offline .rail-skel{display:none}
+@media (max-width:519px){.landing .rail-skel{left:28px}}
+@media (prefers-reduced-motion:reduce){.landing .rail-skel i{animation:none}}
+/* blank labels until the kitchen boots (it fills #r-count when it does) */
+.landing .label-skel{display:none}
+.landing:has(#r-count:empty) .label-skel{display:contents}
+.landing .label-skel i{display:block;height:38px;background:rgba(253,252,248,.12);animation:paper-pulse 1.4s ease-in-out infinite}
+.landing .label-skel i:nth-child(odd){width:92px}.landing .label-skel i:nth-child(even){width:118px;animation-delay:120ms}
+@media (prefers-reduced-motion:reduce){.landing .label-skel i{animation:none}}
