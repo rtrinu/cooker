@@ -1,3 +1,4 @@
+import { WALL_FS, WALL_VS } from './wallShader.js'
 import { DEMO, ctaText, decidingRule, finderHref, pickDemo, tieRules } from './rules.ts'
 // The homepage's kitchen pass: tickets on a rail ranked by the app's finder,
 // a WebGL tile wall lit by heat lamps, and one evening's service as you
@@ -577,8 +578,8 @@ export function mountLanding(ROOT, api) {
     $('.rail-nav').hidden = max <= 2
   }
   wrap.addEventListener('scroll', () => { railButtons(); if (!reduced()) wake() }, { passive: true })
-  $('#prev').addEventListener('click', () => wrap.scrollBy({ left: -(ticketW() + gapW()), behavior: reduced() ? 'auto' : 'smooth' }))
-  $('#next').addEventListener('click', () => wrap.scrollBy({ left: ticketW() + gapW(), behavior: reduced() ? 'auto' : 'smooth' }))
+  $('#prev').addEventListener('click', () => { stopGlide(); wrap.scrollBy({ left: -(ticketW() + gapW()), behavior: reduced() ? 'auto' : 'smooth' }) })
+  $('#next').addEventListener('click', () => { stopGlide(); wrap.scrollBy({ left: ticketW() + gapW(), behavior: reduced() ? 'auto' : 'smooth' }) })
   wrap.addEventListener('keydown', (e) => {
     if (e.target !== wrap) return
     if (e.key === 'ArrowRight') { e.preventDefault(); $('#next').click() }
@@ -596,12 +597,62 @@ export function mountLanding(ROOT, api) {
     if (t) { t.w -= dx * 0.004 * (tweaks.swing / 100); wake() }
   })
   wrap.addEventListener('pointerleave', () => { px = null })
-  // grab the rail with a mouse and throw it: it coasts, and the tickets swing
-  let drag = null, dragged = false, coasting = 0
+  // Where the rail comes to rest: a ticket's left edge in the first slot, or
+  // the very end. Touch keeps the browser's own snap (a phone's swipe already
+  // lands softly); with a mouse, wheel or trackpad the rail glides there on a
+  // spring instead, so a throw flows into its landing rather than coasting to
+  // a stop and then being yanked to the nearest ticket.
+  const fine = window.matchMedia('(pointer: fine)')
+  const ownSnap = () => fine.matches && !reduced()
+  const applySnap = () => { wrap.style.scrollSnapType = ownSnap() ? 'none' : '' }
+  applySnap()
+  fine.addEventListener?.('change', applySnap)
+  function restFor(x) {
+    const max = wrap.scrollWidth - wrap.clientWidth
+    const step = ticketW() + gapW()
+    const i = Math.round(Math.max(0, x) / step)
+    let best = Math.min(max, i * step)
+    if (max - x < Math.abs(best - x)) best = max
+    return Math.max(0, best)
+  }
+  // critically damped spring from the current position and speed
+  let gliding = 0, settleTimer = 0
+  function glide(target, v = 0) {
+    cancelAnimationFrame(gliding)
+    if (reduced()) { wrap.scrollLeft = target; return }
+    const W = 9 // stiffness: settles in about half a second
+    let x = wrap.scrollLeft, last = performance.now()
+    const step = (time) => {
+      const dt = Math.min(0.05, (time - last) / 1000); last = time
+      for (let i = 0, n = Math.ceil(dt / (1 / 240)), h = dt / n; i < n; i++) {
+        v += (-W * W * (x - target) - 2 * W * v) * h
+        x += v * h
+      }
+      if (Math.abs(x - target) < 0.5 && Math.abs(v) < 5) { gliding = 0; wrap.scrollLeft = target; return }
+      wrap.scrollLeft = x
+      gliding = requestAnimationFrame(step)
+    }
+    gliding = requestAnimationFrame(step)
+  }
+  function stopGlide() { cancelAnimationFrame(gliding); gliding = 0; clearTimeout(settleTimer) }
+  // a wheel or trackpad scroll settles once it (and its inertia) has stopped
+  wrap.addEventListener('wheel', () => { if (gliding) stopGlide() }, { passive: true })
+  wrap.addEventListener('scroll', () => {
+    if (!ownSnap() || gliding || drag) return
+    clearTimeout(settleTimer)
+    settleTimer = setTimeout(() => {
+      const target = restFor(wrap.scrollLeft)
+      if (Math.abs(target - wrap.scrollLeft) > 1) glide(target)
+    }, 140)
+  }, { passive: true })
+
+  // grab the rail with a mouse and throw it: it glides to a ticket, and the
+  // tickets swing
+  let drag = null, dragged = false
   const THROW_WINDOW = 100, THROW_MAX = 3000
   wrap.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return
-    cancelAnimationFrame(coasting)
+    stopGlide()
     drag = { x: e.clientX, sl: wrap.scrollLeft, trail: [[performance.now(), e.clientX]] }
     dragged = false
   })
@@ -630,15 +681,11 @@ export function mountLanding(ROOT, api) {
     const [t0, x0] = trail[0], [t1, x1] = trail[trail.length - 1]
     let v = 0
     if (!reduced() && now - t1 < 60 && t1 - t0 >= 16) v = Math.max(-THROW_MAX, Math.min(THROW_MAX, -(x1 - x0) / (t1 - t0) * 1000))
-    let last = now
-    const coast = (time) => {
-      const dt = Math.min(0.05, (time - last) / 1000); last = time
-      v *= Math.pow(0.04, dt)
-      wrap.scrollLeft += v * dt
-      if (Math.abs(v) > 20) coasting = requestAnimationFrame(coast)
-      else wrap.style.scrollSnapType = ''
-    }
-    coasting = requestAnimationFrame(coast)
+    // aim for where a free coast would have stopped (it decays to 4% a
+    // second, so it travels v / ln 25), then land on the nearest ticket
+    const target = restFor(wrap.scrollLeft + v / Math.log(25))
+    applySnap()
+    glide(target, v)
   })
   $('#track').addEventListener('click', (e) => {
     if (dragged) { dragged = false; return }
@@ -847,72 +894,7 @@ export function mountLanding(ROOT, api) {
     cv.setAttribute('aria-hidden', 'true')
     const gl = cv.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true, powerPreference: 'low-power' })
     if (!gl) { ROOT.classList.add('nogl'); return { draw() {}, on: false } }
-    const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
-    const FS = `precision highp float;
-  uniform vec2 uRes;uniform float uDpr,uScroll,uNightA,uNightB,uGrain,uDark;uniform vec3 uWall,uLC;
-  uniform vec4 uL[6];uniform int uNL;uniform float uKnee,uDusk;uniform vec4 uT[8];uniform int uNT;uniform vec4 uB[14];uniform float uA[14];uniform int uNB;
-  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-  float sdBox(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
-  void main(){
-    vec2 fr=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
-    vec2 pg=fr+vec2(0.,uScroll);
-    float T=144.;vec2 c=floor(pg/T);vec2 f=pg-c*T;
-    float tone=h(c)-.5;
-    float ed=min(min(f.x,T-f.x),min(f.y,T-f.y));
-    float grout=1.-smoothstep(1.4,3.2,ed);
-    // glazed face: a pillowed tile (glaze pools thicker at the centre), rounded bevel
-    // crazing: a fine crackle in the glaze (cell edges of a jittered grid)
-    vec2 cp=pg/23.;vec2 ci=floor(cp);float d1=9.,d2=9.;
-    for(int yy=-1;yy<=1;yy++)for(int xx=-1;xx<=1;xx++){vec2 g=vec2(float(xx),float(yy));vec2 o=vec2(h(ci+g),h(ci+g+3.7));float dd=length(g+o-fract(cp));if(dd<d1){d2=d1;d1=dd;}else if(dd<d2)d2=dd;}
-    float crack=(1.-smoothstep(.0,.045,d2-d1))*smoothstep(10.,16.,ed);
-    vec3 n=vec3(0.,0.,1.);
-    float bw=9.;
-    n.x+=-pow(1.-clamp(f.x/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.x)/bw,0.,1.),2.)*.9;
-    n.y+=-pow(1.-clamp(f.y/bw,0.,1.),2.)*.9+pow(1.-clamp((T-f.y)/bw,0.,1.),2.)*.9;
-    n=normalize(n);
-    float nf=clamp((pg.y-uNightA)/max(1.,uNightB-uNightA),0.,1.);
-    float prox=0.;
-    for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dl=uL[i].xy-fr; prox=max(prox,exp(-dot(dl,dl)/(uL[i].w*uL[i].w*.9))); }
-    float nk=smoothstep(0.,uKnee,nf)*.68+nf*.32;
-    float night=max(clamp(nk-prox*.3,0.,1.),uDark);
-    // text sits on paper-smooth glaze: grout and glints fade under copy
-    float calm=0.;
-    for(int k=0;k<8;k++){ if(k>=uNT)break; vec4 R=uT[k]; vec2 dq=abs(fr-R.xy)-R.zw; calm=max(calm,1.-smoothstep(0.,26.,max(dq.x,dq.y))); }
-    float amb=mix(mix(.5,.24,uDusk),.2,night);
-    vec3 base=uWall*(1.+tone*.08);
-    vec3 col=base*amb*(.9+.1*n.z);
-    // the glaze mirrors the ceiling: a soft bright band near each tile's top
-    float refl0=smoothstep(.0,.25,f.y/T)*(1.-smoothstep(.25,.6,f.y/T));
-    float refl=refl0;col+=vec3(1.,.93,.85)*refl*mix(.05,.035,night)*n.z;
-    float glow=0.;
-    for(int i=0;i<6;i++){ if(i>=uNL)break;
-      vec4 L=uL[i];vec2 d=L.xy-fr;float r=L.w;vec2 dc=vec2(d.x*mix(1.,1.7,uDusk),d.y*(d.y>0.?1.5:1.));float dd=dot(dc,dc);
-      float a=L.z*(.6*exp(-dd/(r*r))+.4/(1.+dd/(r*r)*3.));glow+=a;
-      vec3 ld=normalize(vec3(d,150.));
-      float df=max(dot(n,ld),0.);
-      vec3 hv=normalize(ld+vec3(0.,0.,1.));
-      float nh=max(dot(n,hv),0.);
-      float sp=(pow(nh,320.)*2.2+pow(nh,40.)*.14)*L.z*exp(-dd/(r*r*1.4));
-      col+=uLC*a*df*mix(mix(.95,1.25,uDusk),1.2,night)*(base*1.25+mix(.08,.15,night))+vec3(1.,.95,.86)*sp*(1.-calm*.85);
-    }
-    float sh=0.;
-    for(int j=0;j<14;j++){ if(j>=uNB)break;
-      vec4 B=uB[j];vec2 lp=vec2(B.x,B.y-600.);float best=1e9;
-      for(int i=0;i<6;i++){ if(i>=uNL)break; vec2 dd=B.xy-uL[i].xy; float q2=dot(dd,dd); if(q2<best){best=q2;lp=uL[i].xy;} }
-      vec2 dir=B.xy-lp;float dl=length(dir);dir=dl>1.?dir/dl:vec2(0.,1.);
-      vec2 o=dir*clamp(dl*.05,8.,26.)+vec2(0.,10.);
-      vec2 p=fr-B.xy-o;float ca=cos(-uA[j]),sa=sin(-uA[j]);p=vec2(ca*p.x-sa*p.y,sa*p.x+ca*p.y);
-      float s=sdBox(p,B.zw-4.);
-      sh=max(sh,1.-smoothstep(-10.,22.,s));
-    }
-    col*=1.-sh*mix(.34,.5,night);
-    col*=1.-grout*mix(.16,.32,night)*(1.-calm*.8);
-    col*=1.-crack*.07*(1.-calm);
-    col+=crack*.05*(1.-calm)*clamp(glow*1.4,0.,1.);
-    vec2 gp=floor(fr*uDpr);
-    col+=(h(gp*.37+vec2(13.1,7.7))-.5)*uGrain*.018;
-    gl_FragColor=vec4(col,1.);
-  }`
+    const VS = WALL_VS, FS = WALL_FS
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : (console.warn(gl.getShaderInfoLog(o)), null) }
     const vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS)
     if (!vs || !fs) { ROOT.classList.add('nogl'); return { draw() {}, on: false } }
@@ -1144,9 +1126,9 @@ export function mountLanding(ROOT, api) {
       go()
       // the Finder ticket and the to-buy slip print from the same order
       const lead = next[0]
-      fticket.innerHTML = next.map((d, i) => `<li><b>${esc(title(d.name))}</b>${i === 0 && !provisional && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}</li>`).join('')
-      slip.innerHTML = provisional || !lead.need ? `<span>${broken ? '—' : 'ranking…'}</span>` : lead.need.length ? lead.need.map((n) => `<span>${esc(n)}</span>`).join('') : '<span>nothing: it\'s ready</span>'
-      for (const el of [fticket.closest('.fticket'), slip.closest('.slip')]) { el.classList.remove('feed'); void el.offsetWidth; if (animate && !still()) el.classList.add('feed') }
+      // Only the lines that changed are reprinted; the rest of the paper stays.
+      reprint(fticket, next.map((d, i) => `<b>${esc(title(d.name))}</b>${i === 0 && !provisional && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}`), 'li', animate)
+      reprint(slip, provisional || !lead.need ? [broken ? '—' : 'ranking…'] : lead.need.length ? lead.need.map((n) => esc(n)) : ['nothing: it\'s ready'], 'span', animate)
       // the rules for this tab, the bracket under the pair a rule decided
       const text = tieRules(mode)
       const used = new Set([0])
@@ -1155,6 +1137,17 @@ export function mountLanding(ROOT, api) {
       rules.forEach((r, i) => { r.textContent = text[i]; r.classList.toggle('off', !used.has(i)) })
       if (pair >= 0) { bracket.hidden = false; bracket.style.left = slot(pair) + 'px'; bracket.style.width = stubW() * 2 + GAP + 'px' } else bracket.hidden = true
       const live = $('#live'); if (live && animate && stopped && !provisional) live.textContent = `Example rail: No 01 is ${title(lead.name)}, ${lead.toBuy === 0 ? 'nothing' : lead.toBuy} to buy.`
+    }
+    function reprint(box, lines, tag, animate) {
+      const kids = [...box.children]
+      lines.forEach((html, i) => {
+        let el = kids[i]
+        if (el && el.tagName.toLowerCase() === tag && el.innerHTML === html) return
+        if (!el || el.tagName.toLowerCase() !== tag) { el = document.createElement(tag); box.insertBefore(el, kids[i] || null) }
+        el.innerHTML = html
+        el.classList.remove('inked'); if (animate && !still()) { void el.offsetWidth; el.classList.add('inked') }
+      })
+      for (const extra of [...box.children].slice(lines.length)) extra.remove()
     }
     function drawTapes(fresh) {
       tapesEl.innerHTML = labels.map((t) => `<button type="button" class="tape${t === fresh ? ' sticking' : ''}" data-t="${esc(t)}" style="--r:${((hash(t) - 0.5) * 6).toFixed(2)}deg" aria-label="${esc(t)}, take it down">${esc(t)}</button>`).join('')

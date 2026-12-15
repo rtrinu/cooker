@@ -939,10 +939,12 @@
 .landing .slip b{display:block;text-transform:uppercase;margin-bottom:8px}.landing .slip .items{display:grid}
 .landing .feed{animation:feed .5s var(--ease-out)}
 @keyframes feed{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.landing .inked{animation:inked .45s var(--ease-out)}
+@keyframes inked{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .landing .how .cap{font:400 calc(21px*var(--scale))/1.2 var(--f-hand);color:var(--wall-ink);margin:12px 0 0}
 .landing .mini.broken .mfield,.landing .mini.broken .dtapes{opacity:.5}
 @media (max-width:860px){.landing .how{grid-template-columns:minmax(0,1fr)}.landing .how .side{padding-top:0}}
-@media (prefers-reduced-motion:reduce){.landing .st,.landing .st .meter i,.landing .bracket,.landing .rule,.landing .dtapes .tape{transition:none}.landing .feed{animation:none}}
+@media (prefers-reduced-motion:reduce){.landing .st,.landing .st .meter i,.landing .bracket,.landing .rule,.landing .dtapes .tape{transition:none}.landing .feed,.landing .inked{animation:none}}
 /* the docket's figures */
 .landing .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:2px dashed var(--print);margin:0 0 16px}
 .landing .figs div{padding:12px 0}.landing .figs div+div{border-left:2px dashed var(--print);padding-left:18px}
