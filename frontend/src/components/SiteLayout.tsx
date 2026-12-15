@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 
 const navItems = [
   { to: '/recipes', label: 'Recipes' },
-  { to: '/data', label: 'Data' },
 ]
 
 const footLink =
@@ -25,14 +24,6 @@ function SiteHeader() {
               {item.label}
             </NavLink>
           ))}
-          <a
-            href="/api/docs"
-            target="_blank"
-            rel="noreferrer"
-            className="nav-link"
-          >
-            API
-          </a>
           <NavLink to="/finder" className="btn btn-quiet ml-2 min-h-11 px-4 text-[0.875rem]">
             Open the Finder
           </NavLink>
@@ -87,33 +78,9 @@ function SiteFooter() {
 
           <div className="lg:col-span-4">
             <h2 className="font-semibold text-heat">Credits</h2>
-            <ul className="mt-2">
-              <li>
-                <Link to="/data" className={footLink}>
-                  Data and licences
-                </Link>
-              </li>
-              <li>
-                <a
-                  href="/api/docs"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={footLink}
-                >
-                  API reference
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/api/openapi.json"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={footLink}
-                >
-                  OpenAPI schema
-                </a>
-              </li>
-            </ul>
+            <p className="mt-2 text-cream-soft">
+              Each recipe page credits its source and licence.
+            </p>
           </div>
         </div>
 

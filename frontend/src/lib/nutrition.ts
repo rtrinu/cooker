@@ -80,12 +80,13 @@ export function nutrientsPer100g(
   nutrition: Nutrition,
   servings?: number | null,
 ): Record<NutritionMacro, number> | null {
-  if (!nutrition.weight_g || !servings) {
+  if (!nutrition.weight_g) {
     return null
   }
-  // The panel is per serving but ``weight_g`` is the weight of the whole
-  // recipe, so scale the serving back up before dividing by that mass.
-  const factor = (100 * servings) / nutrition.weight_g
+  // ``weight_g`` is the weight of the whole recipe. A panel with a serving
+  // count is per serving, so scale it back up before dividing by that mass;
+  // without one the panel already holds the whole recipe.
+  const factor = (100 * (servings || 1)) / nutrition.weight_g
   return {
     kcal: nutrition.kcal * factor,
     protein_g: nutrition.protein_g * factor,
@@ -93,6 +94,12 @@ export function nutrientsPer100g(
     fat_g: nutrition.fat_g * factor,
     fiber_g: nutrition.fiber_g * factor,
   }
+}
+
+// The panel holds the whole recipe when the recipe gives no serving count:
+// Cooker doesn't guess a portion size.
+export function isWholeRecipe(servings?: number | null) {
+  return !servings
 }
 
 export function nutritionWarnings(nutrition: Nutrition): NutritionWarning[] {

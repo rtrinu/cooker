@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import SiteLayout from './components/SiteLayout'
 import { usePageTitle } from './lib/usePageTitle'
-import DataPage from './pages/DataPage'
 import FinderPage from './pages/FinderPage'
 import RecipeDetailPage from './pages/RecipeDetailPage'
 import RecipesPage from './pages/RecipesPage'
@@ -14,7 +13,6 @@ const HomePage = lazy(() => import('./pages/HomePage'))
 const elsewhere = [
   { to: '/finder', label: 'The finder' },
   { to: '/recipes', label: 'All recipes' },
-  { to: '/data', label: 'Data & licences' },
   { to: '/', label: 'The front page' },
 ]
 
@@ -87,7 +85,6 @@ export default function App() {
         <Route path="finder" element={<FinderPage />} />
         <Route path="recipes" element={<RecipesPage />} />
         <Route path="recipes/:slug" element={<RecipeDetailPage />} />
-        <Route path="data" element={<DataPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

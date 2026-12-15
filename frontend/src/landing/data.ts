@@ -25,6 +25,8 @@ export type LandingRecipe = {
   carbs: number | null
   fat: number | null
   fiber: number | null
+  // Some ingredient lines weren't measured, so the figures are a lower bound.
+  partial: boolean
   // How the figures were reached, in words, or '' when there are none.
   measured: string
 }
@@ -156,6 +158,7 @@ function toRecipe(r: RecipeList): LandingRecipe {
     carbs: n ? n.carbs_g : null,
     fat: n ? n.fat_g : null,
     fiber: n ? n.fiber_g : null,
+    partial: n ? n.lines_used < n.lines_total : false,
     measured: measuredNote(n),
   }
 }

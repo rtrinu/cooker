@@ -62,14 +62,15 @@ sub("const pct = Math.round((h.have.length / h.r.lines.length) * 100)", "const g
 sub('aria-label="${h.have.length} of ${h.r.lines.length} ingredients in your kitchen"', 'aria-label="${got} of ${h.total} ingredients in your kitchen"')
 
 # nutrition may not be measured yet
-sub("${Math.round(r.kcal)} kcal a serving", "${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}")
+sub("${Math.round(r.kcal)} kcal a serving", "${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) + (r.serves ? ' kcal a serving' : ' kcal, whole recipe') : 'kcal not measured'}")
 app = app.replace('No recipe in this preview uses', 'No recipe in Cooker uses').replace('no recipe in this preview matches yet', 'no recipe in Cooker matches yet')
 sub("<span>Serves ${r.serves}</span>", "<span>${r.serves ? 'Serves ' + r.serves : ''}</span>")
 
 # the sheet loads the card's lines and steps when it opens
 a = app.index('function openSheet(slug) {'); b = app.index('function closeSheet()')
-app = app[:a] + r'''const num = (v, unit = '') => (v == null ? '<b>–</b>' : `<b>${unit ? v : Math.round(v)}${unit ? `<small>${unit}</small>` : ''}</b>`)
-const factsHTML = (r) => `<div>${num(r.kcal)}<span>kcal</span></div><div>${num(r.protein, 'g')}<span>protein</span></div><div>${num(r.carbs, 'g')}<span>carbs</span></div><div>${num(r.fat, 'g')}<span>fat</span></div><div>${num(r.fiber, 'g')}<span>fiber</span></div>`
+app = app[:a] + r'''// A partial panel is a lower bound, so its figures read "at least".
+const num = (v, unit = '', atLeast = false) => (v == null ? '<b>–</b>' : `<b>${atLeast ? '≥ ' : ''}${unit ? Math.round(v * 10) / 10 : Math.round(v)}${unit ? `<small>${unit}</small>` : ''}</b>`)
+const factsHTML = (r) => `<div>${num(r.kcal, '', r.partial)}<span>kcal</span></div><div>${num(r.protein, 'g', r.partial)}<span>protein</span></div><div>${num(r.carbs, 'g', r.partial)}<span>carbs</span></div><div>${num(r.fat, 'g', r.partial)}<span>fat</span></div><div>${num(r.fiber, 'g', r.partial)}<span>fiber</span></div>`
 let sheetSeq = 0
 function openSheet(slug) {
   const r = BY_SLUG[slug]
@@ -106,7 +107,7 @@ ${need.length ? '<button type="button" class="copy link" id="copy">Copy the shop
 <div class="facts top">${factsHTML(r)}</div>
 <h3>Ingredients</h3><ul class="ing">${lines}</ul>
 <h3>Method</h3><ol class="steps">${steps}</ol>
-<h3>Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</h3>
+<h3>${r.serves ? `Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Nutrition for the whole recipe'}</h3>
 <div class="facts">${factsHTML(r)}</div>
 <p class="src">${lost ? '“?” marks an amount the source PDF lost; check it on the original card. ' : ''}${r.measured ? esc(r.measured) + ' ' : 'No nutrition figures yet: Cooker has not measured this card. '}${d.attribution ? esc(d.attribution) + ' ' : ''}<a href="/recipes/${esc(slug)}">The full recipe page →</a>${r.url ? ` · <a href="${esc(r.url)}" rel="noopener">The original card ↗</a>` : ''}</p>`
     const copy = $('#copy')
@@ -125,16 +126,20 @@ app = app[:a] + r"""function renderPanel() {
   const r = hits[0] ? hits[0].r : RECIPES[0]
   if (!r) return
   if (hits[0]) $('#panel-front').innerHTML = ticketHTML(hits[0], 0, 0)
-  const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${v} g</b>`)
-  $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
-<div class="fact big"><span>Calories</span><span>${r.kcal != null ? Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
+  const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${r.partial ? '≥ ' : ''}${Math.round(v * 10) / 10} g</b>`)
+  $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">${r.serves || r.kcal == null ? `Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Whole recipe, serving count not given'}</div>
+<div class="fact big"><span>Calories</span><span>${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
 <div class="fact"><span>Protein</span>${g(r.protein)}</div><div class="fact"><span>Carbohydrate</span>${g(r.carbs)}</div>
 <div class="fact"><span>Fat</span>${g(r.fat)}</div><div class="fact"><span>Fiber</span>${g(r.fiber)}</div>
 <div class="gaps"><div class="fact gap"><span>Sodium</span><span>not measured</span></div><div class="fact gap"><span>Sugars</span><span>not measured</span></div><div class="note-row n2" aria-hidden="true">nobody measured these, so no number</div></div>
-<p class="src">${r.measured ? esc(r.measured) : 'No figures yet: Cooker has not measured this recipe.'} ${esc(r.license || '')}<span class="note-row n3" aria-hidden="true">every figure keeps its source and licence</span></p>`
+<p class="src">${r.measured ? esc(r.measured) : 'No figures yet: Cooker has not measured this recipe.'} ${esc(r.license || '')}</p>`
 }
 
 """ + app[b:]
+# the app's homepage has no sources section and no note about sources
+sub(", ['.src', 'every figure keeps its source and licence']", "")
+sub("src = $('#sources').getBoundingClientRect()", "src = $('#ranking').getBoundingClientRect()")
+sub("if (STATS) new IntersectionObserver(", "if (STATS && $('.figs')) new IntersectionObserver(")
 sub("['.fact.big', 'straight off the card']", "['.fact.big', hits[0] && hits[0].r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients']")
 
 # boot: after the first rank, then the lamp
@@ -157,7 +162,7 @@ app = app[:a] + r'''function start() {
     routeHash()
   })
   let rw = window.innerWidth
-  window.addEventListener('resize', () => { if (!ranked) return; if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
+  window.addEventListener('resize', () => { if (!ranked) return; if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTallyReceipt() } placeLamps(); placeSideNotes() })
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dead || !ranked) return; renderRail(false); placeLamps(); placeSideNotes() })
 }
 start()

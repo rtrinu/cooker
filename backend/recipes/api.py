@@ -10,6 +10,10 @@ api = NinjaAPI(
     title="Cooker API",
     version="1.0.0",
     description="Read-only API for the recipe archive.",
+    # The schema is for the frontend's generated types (dump_openapi), not a
+    # public reference, so neither the docs page nor the schema is served.
+    docs_url=None,
+    openapi_url=None,
 )
 
 api.add_router("/recipes", recipes.router)

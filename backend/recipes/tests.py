@@ -2624,7 +2624,7 @@ class RecipeImportCommandTests(TestCase):
         self.assertAlmostEqual(nutrition.kcal, 16 / 6)
 
     @patch("recipes.management.commands.import_recipe.parse_pdf")
-    def test_unknown_servings_do_not_publish_per_serving_calories(self, parse_pdf):
+    def test_unknown_servings_publish_the_whole_recipe(self, parse_pdf):
         onions = Ingredient.objects.create(name="Fresh onions, chopped")
         IngredientNutrition.objects.create(
             ingredient=onions, kcal=40, protein_g=1.1, carbs_g=9.3,
@@ -2642,7 +2642,9 @@ class RecipeImportCommandTests(TestCase):
         call_command("import_recipe", str(self.pdf()), stdout=StringIO())
 
         self.assertIsNone(Recipe.objects.get().servings)
-        self.assertFalse(Nutrition.objects.exists())
+        # A quarter cup is 40 g, 16 kcal, for the whole recipe: no portion
+        # size is guessed.
+        self.assertAlmostEqual(Nutrition.objects.get().kcal, 16)
 
     @patch("recipes.management.commands.import_recipe.parse_pdf")
     def test_dry_run_does_not_write(self, parse_pdf):
@@ -2812,7 +2814,7 @@ class RecomputeNutritionCommandTests(TestCase):
 
         self.assertFalse(Nutrition.objects.exists())
 
-    def test_removes_a_panel_when_servings_are_unknown(self):
+    def test_stores_the_whole_recipe_when_servings_are_unknown(self):
         recipe = Recipe.objects.create(name="Oats", servings=None)
         oats = self.ingredient()
         RecipeIngredient.objects.create(
@@ -2821,7 +2823,8 @@ class RecomputeNutritionCommandTests(TestCase):
 
         call_command("recompute_nutrition", stdout=StringIO())
 
-        self.assertFalse(Nutrition.objects.exists())
+        # No portion size is guessed: the panel is the whole recipe.
+        self.assertAlmostEqual(Nutrition.objects.get(recipe=recipe).kcal, 350.1)
 
     def test_creates_a_panel_when_every_line_resolves(self):
         recipe = Recipe.objects.create(name="Oats", servings=2)

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../api/client'
 import { incompleteNote } from '../lib/diet'
 import { taxonomyLabel } from '../lib/labels'
-import { isPartialNutrition } from '../lib/nutrition'
+import { isPartialNutrition, isWholeRecipe } from '../lib/nutrition'
 
 const MACROS = [
   ['kcal', 'kcal', ''],
@@ -137,6 +137,11 @@ export default function FinderResultCard({
           ) : (
             <p className="border-t-2 print-rule border-dashed pt-3 font-bold">
               kcal not measured
+            </p>
+          )}
+          {recipe.nutrition && isWholeRecipe(recipe.servings) && (
+            <p className="mt-1 text-[0.75rem] uppercase text-print-soft">
+              Whole recipe
             </p>
           )}
 

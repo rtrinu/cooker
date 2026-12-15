@@ -85,23 +85,14 @@ export default function NutritionFacts({
                   {name}
                 </th>
                 <td
-                  className={`py-2.5 text-right font-serif font-semibold tabular-nums ${size}`}
-                >
-                  {partial ? '≥ ' : ''}
-                  {format(nutrition[field])}
-                  <span className="ml-1 font-print text-[0.75rem] font-normal">
-                    {suffix}
-                  </span>
-                </td>
-                <td
-                  className={`py-2.5 pl-3 text-right font-serif font-semibold tabular-nums ${size} ${
+                  className={`py-2.5 text-right font-serif font-semibold tabular-nums ${size} ${
                     servings ? '' : 'text-print-soft'
                   }`}
                 >
                   {servings ? (
                     <>
                       {partial ? '≥ ' : ''}
-                      {format(nutrition[field] * servings)}
+                      {format(nutrition[field])}
                       <span className="ml-1 font-print text-[0.75rem] font-normal">
                         {suffix}
                       </span>
@@ -109,6 +100,16 @@ export default function NutritionFacts({
                   ) : (
                     '—'
                   )}
+                </td>
+                <td
+                  className={`py-2.5 pl-3 text-right font-serif font-semibold tabular-nums ${size}`}
+                >
+                  {partial ? '≥ ' : ''}
+                  {/* Without a serving count the panel is the whole recipe. */}
+                  {format(nutrition[field] * (servings || 1))}
+                  <span className="ml-1 font-print text-[0.75rem] font-normal">
+                    {suffix}
+                  </span>
                 </td>
               </tr>
             )

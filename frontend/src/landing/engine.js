@@ -180,7 +180,7 @@ export function mountLanding(ROOT, api) {
     const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
     return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>${r.serves ? 'Serves ' + r.serves : ''}</span></div><div class="rule"></div>
   <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
-  <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcal != null ? Math.round(r.kcal) + ' kcal a serving' : 'kcal not measured'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="link open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
+  <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) + (r.serves ? ' kcal a serving' : ' kcal, whole recipe') : 'kcal not measured'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="link open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
   }
   function emptyTicketHTML(kind) {
     const head = kind === 'none' ? 'Nothing on the rail' : 'No recipe uses these yet'
@@ -386,13 +386,13 @@ export function mountLanding(ROOT, api) {
     const r = hits[0] ? hits[0].r : RECIPES[0]
     if (!r) return
     if (hits[0]) $('#panel-front').innerHTML = ticketHTML(hits[0], 0, 0)
-    const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${v} g</b>`)
-    $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</div>
-  <div class="fact big"><span>Calories</span><span>${r.kcal != null ? Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
+    const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${r.partial ? '≥ ' : ''}${Math.round(v * 10) / 10} g</b>`)
+    $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">${r.serves || r.kcal == null ? `Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Whole recipe, serving count not given'}</div>
+  <div class="fact big"><span>Calories</span><span>${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
   <div class="fact"><span>Protein</span>${g(r.protein)}</div><div class="fact"><span>Carbohydrate</span>${g(r.carbs)}</div>
   <div class="fact"><span>Fat</span>${g(r.fat)}</div><div class="fact"><span>Fiber</span>${g(r.fiber)}</div>
   <div class="gaps"><div class="fact gap"><span>Sodium</span><span>not measured</span></div><div class="fact gap"><span>Sugars</span><span>not measured</span></div><div class="note-row n2" aria-hidden="true">nobody measured these, so no number</div></div>
-  <p class="src">${r.measured ? esc(r.measured) : 'No figures yet: Cooker has not measured this recipe.'} ${esc(r.license || '')}<span class="note-row n3" aria-hidden="true">every figure keeps its source and licence</span></p>`
+  <p class="src">${r.measured ? esc(r.measured) : 'No figures yet: Cooker has not measured this recipe.'} ${esc(r.license || '')}</p>`
   }
 
   // On wide screens the notes sit beside the label, each level with its row.
@@ -405,7 +405,7 @@ export function mountLanding(ROOT, api) {
     const flip = $('#flip'), was = flip && flip.style.getPropertyValue('--turn'), lw = flip && flip.style.getPropertyValue('--lift')
     if (flip) { flip.style.setProperty('--turn', '180deg'); flip.style.setProperty('--lift', '0px') }
     const w = wrapEl.getBoundingClientRect()
-    for (const [sel, text] of [['.fact.big', hits[0] && hits[0].r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'], ['.gaps', 'nobody measured these, so no number'], ['.src', 'every figure keeps its source and licence']]) {
+    for (const [sel, text] of [['.fact.big', hits[0] && hits[0].r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'], ['.gaps', 'nobody measured these, so no number']]) {
       const row = label.querySelector(sel)
       if (!row) continue
       const r = row.getBoundingClientRect()
@@ -477,7 +477,7 @@ export function mountLanding(ROOT, api) {
   // The kitchen's recipe and ingredient counts from the API, counted up once
   // when the docket comes into view (the standalone page has no API).
   const STATS = typeof api !== 'undefined' ? api.stats : null
-  if (STATS) new IntersectionObserver((es, io) => {
+  if (STATS && $('.figs')) new IntersectionObserver((es, io) => {
     for (const e of es) {
       if (!e.isIntersecting) continue
       io.disconnect()
@@ -740,8 +740,9 @@ export function mountLanding(ROOT, api) {
   const GLYPH = /(^|\s)([A-Z])(?=\s(?:tsp|Tbsp|cups?|oz|lb|inch|in\.?)\b)/g
   const unclear = (t) => GLYPH.test(t)
   const mendAmount = (t) => esc(t).replace(GLYPH, '$1<abbr title="amount unclear on the card">?</abbr>')
-  const num = (v, unit = '') => (v == null ? '<b>–</b>' : `<b>${unit ? v : Math.round(v)}${unit ? `<small>${unit}</small>` : ''}</b>`)
-  const factsHTML = (r) => `<div>${num(r.kcal)}<span>kcal</span></div><div>${num(r.protein, 'g')}<span>protein</span></div><div>${num(r.carbs, 'g')}<span>carbs</span></div><div>${num(r.fat, 'g')}<span>fat</span></div><div>${num(r.fiber, 'g')}<span>fiber</span></div>`
+  // A partial panel is a lower bound, so its figures read "at least".
+  const num = (v, unit = '', atLeast = false) => (v == null ? '<b>–</b>' : `<b>${atLeast ? '≥ ' : ''}${unit ? Math.round(v * 10) / 10 : Math.round(v)}${unit ? `<small>${unit}</small>` : ''}</b>`)
+  const factsHTML = (r) => `<div>${num(r.kcal, '', r.partial)}<span>kcal</span></div><div>${num(r.protein, 'g', r.partial)}<span>protein</span></div><div>${num(r.carbs, 'g', r.partial)}<span>carbs</span></div><div>${num(r.fat, 'g', r.partial)}<span>fat</span></div><div>${num(r.fiber, 'g', r.partial)}<span>fiber</span></div>`
   let sheetSeq = 0
   function openSheet(slug) {
     const r = BY_SLUG[slug]
@@ -778,7 +779,7 @@ export function mountLanding(ROOT, api) {
   <div class="facts top">${factsHTML(r)}</div>
   <h3>Ingredients</h3><ul class="ing">${lines}</ul>
   <h3>Method</h3><ol class="steps">${steps}</ol>
-  <h3>Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}</h3>
+  <h3>${r.serves ? `Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Nutrition for the whole recipe'}</h3>
   <div class="facts">${factsHTML(r)}</div>
   <p class="src">${lost ? '“?” marks an amount the source PDF lost; check it on the original card. ' : ''}${r.measured ? esc(r.measured) + ' ' : 'No nutrition figures yet: Cooker has not measured this card. '}${d.attribution ? esc(d.attribution) + ' ' : ''}<a href="/recipes/${esc(slug)}">The full recipe page →</a>${r.url ? ` · <a href="${esc(r.url)}" rel="noopener">The original card ↗</a>` : ''}</p>`
       const copy = $('#copy')
@@ -974,7 +975,7 @@ export function mountLanding(ROOT, api) {
       const Ts = []
       ROOT.querySelectorAll('.left > p, .hint, .sec-head p, .now, .k-head, .legend, .src-note, .close p').forEach((el) => { if (Ts.length >= 8) return; const r = el.getBoundingClientRect(); if (!seen(r) || !r.height) return; Ts.push([r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 8, r.height / 2 + 6]) })
       const TA = new Float32Array(32); Ts.forEach((t, i) => TA.set(t, i * 4)); gl.uniform4fv(u.T, TA); gl.uniform1i(u.nt, Ts.length)
-      const nut = $('#nutrition').getBoundingClientRect(), src = $('#sources').getBoundingClientRect(), endR = ROOT.querySelector('.closed-big')?.getBoundingClientRect()
+      const nut = $('#nutrition').getBoundingClientRect(), src = $('#ranking').getBoundingClientRect(), endR = ROOT.querySelector('.closed-big')?.getBoundingClientRect()
       const na = src.bottom + scrollY - 40, nb = Math.max(na + 900, endR ? endR.top + scrollY - 80 : nut.top + scrollY + 1400)
       const de = ROOT
       gl.uniform1f(u.dusk, !de.dataset.theme && !de.dataset.wall && !matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0)
@@ -1259,7 +1260,7 @@ export function mountLanding(ROOT, api) {
       routeHash()
     })
     let rw = window.innerWidth
-    onWin('resize', () => { if (!ranked) return; if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTally() } placeLamps(); placeSideNotes() })
+    onWin('resize', () => { if (!ranked) return; if (Math.abs(window.innerWidth - rw) > 2) { rw = window.innerWidth; renderRail(false); renderTallyReceipt() } placeLamps(); placeSideNotes() })
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dead || !ranked) return; renderRail(false); placeLamps(); placeSideNotes() })
   }
   start()

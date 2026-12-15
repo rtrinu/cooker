@@ -202,13 +202,15 @@ export default function PantryForm({
         Separate ingredients with commas. Partial matches count.
       </p>
 
-      {selectedList}
-      {suggestionList}
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
         {pickerToggle}
         {actions}
       </div>
       {picker}
+      {/* Below the picker, so picking from it never pushes it under the
+          pointer: the labels and suggestions it adds appear underneath. */}
+      {selectedList}
+      {suggestionList}
     </form>
   )
 }

@@ -39,8 +39,12 @@ cd frontend
 npm run api:types
 ```
 
-Regenerate both files when the backend schemas change; `openapi.json` is served
-by the running API at `/api/openapi.json`.
+Regenerate both files when the backend schemas change. The API doesn't serve
+its schema; write `openapi.json` from the backend first:
+
+```sh
+uv run python backend/manage.py dump_openapi
+```
 
 ## Routes
 
@@ -48,4 +52,3 @@ by the running API at `/api/openapi.json`.
 - `/finder` — recipes ranked by pantry coverage
 - `/recipes` — search plus category, cuisine and nutrition filters
 - `/recipes/:slug` — recipe detail, source attribution and nutrition
-- `/data` — data sources and licence notes

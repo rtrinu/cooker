@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
 import type { NutritionLimits, RecipeList } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
-import { isPartialNutrition, nutritionFlagLabel } from '../lib/nutrition'
+import {
+  isPartialNutrition,
+  isWholeRecipe,
+  nutritionFlagLabel,
+} from '../lib/nutrition'
 
 // One line on the menu card.
 export default function RecipeListItem({
@@ -39,6 +43,7 @@ export default function RecipeListItem({
             {Math.round(recipe.nutrition.kcal)} kcal ·{' '}
             {partial ? '≥ ' : ''}
             {Math.round(recipe.nutrition.protein_g)} g protein
+            {isWholeRecipe(recipe.servings) ? ' · whole recipe' : ''}
           </span>
         ) : (
           <span>kcal not measured</span>

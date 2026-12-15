@@ -4,7 +4,8 @@ Every recipe is recomputed from its current ingredient lines. Printed panels
 live on ``NutritionReference`` and are never touched here: they are the source's
 own numbers, kept for validation. A partial sum can only undercount the dish,
 so it is stored as a lower bound with its coverage and confidence, and reported
-with the lines that could not be measured.
+with the lines that could not be measured. A recipe with no serving count gets
+a panel for the whole recipe; no portion size is guessed.
 """
 
 from pathlib import Path
@@ -77,7 +78,7 @@ class Command(BaseCommand):
                 if not options["dry_run"]:
                     RecipeIngredient.objects.bulk_update(rows, fields)
             share = coverage(computed)
-            usable = bool(recipe.servings) and computed.lines_used > 0
+            usable = computed.lines_used > 0
             usable = usable and computed.totals["kcal"] > 0
             usable = usable and share >= minimum
 

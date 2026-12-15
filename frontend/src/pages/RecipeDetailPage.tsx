@@ -210,7 +210,7 @@ export default function RecipeDetailPage() {
                   <p className="mt-5 text-small text-print-soft">
                     {data.servings
                       ? 'Per serving and for the whole recipe. '
-                      : 'Per serving. Whole-recipe totals need a serving count. '}
+                      : 'For the whole recipe. The recipe doesn’t say how many it serves, so there is no per-serving figure. '}
                     {nutritionNote}
                   </p>
 
@@ -483,9 +483,6 @@ function SourceDocket({
             Read the original source →
           </a>
         )}
-        <Link to="/data" className="print-link">
-          How Cooker credits data
-        </Link>
       </div>
     </section>
   )

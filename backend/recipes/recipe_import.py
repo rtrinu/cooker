@@ -247,11 +247,13 @@ def save_recipe(data, slug=None, dry_run=False, metadata=None):
             fields = apply_line_conversions(computed, rows)
             RecipeIngredient.objects.bulk_update(rows, fields)
 
-        if computed.lines_used and servings and computed.totals["kcal"] > 0:
+        if computed.lines_used and computed.totals["kcal"] > 0:
             # A partial sum can only undercount the dish, so it is stored and
             # presented as a lower bound rather than as the final figure. A
             # sum of zero means only salt, water or spices converted; that is
-            # not an estimate of the dish, so no panel is published.
+            # not an estimate of the dish, so no panel is published. With no
+            # serving count the panel holds the whole recipe: no portion size
+            # is guessed.
             Nutrition.objects.update_or_create(
                 recipe=recipe,
                 defaults={
