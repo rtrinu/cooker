@@ -183,13 +183,52 @@ async function linkedRecipe() {
 
 // Words the label writer completes to: the app's most used ingredients by
 // their label names, commonest words first, then the staples the page suggests.
+// How a cook would write a food the vocabulary found: no prep words, so
+// "finely chopped fresh cilantro" is "cilantro".
+const PREP =
+  /^(?:finely|coarsely|freshly|thinly|roughly|minced|chopped|diced|sliced|grated|shredded|crushed|packed|fresh)\s+/i
+// Name parts that describe a food rather than name one ("raw", "grated").
+const DESCRIPTOR = new Set(
+  ('raw dried ground hard grated shredded nonfat fresh frozen cooked boiled plain whole regular ' +
+    'canned drained enriched unenriched bleached unbleached sweetened unsweetened salted unsalted ' +
+    'reduced low fat free lean prepared commercial ready-to-eat solids leaves mature seeds seed ' +
+    'part skim moisture large small medium baked roasted toasted unprepared with without and or')
+    .split(' '),
+)
+const NOT_A_LABEL = new Set(['spices', 'spice', 'seasoning'])
+
+function writerWord(part: string) {
+  let w = labelName(part)
+  let prev = ''
+  while (prev !== w) {
+    prev = w
+    w = w.replace(PREP, '')
+  }
+  return w.trim()
+}
+
+// USDA names put the food after the comma ("Spices, cumin seed", "Cheese,
+// mozzarella, nonfat"), so later parts count too: up to two words, and not
+// only descriptors.
+function vocabularyWords(name: string) {
+  const words: string[] = []
+  for (const line of cardParts(name)) {
+    const [first, ...rest] = line.split(',')
+    words.push(writerWord(first))
+    for (const part of rest) {
+      const w = writerWord(part)
+      const tokens = w.toLowerCase().split(/\s+/).filter(Boolean)
+      if (tokens.length && tokens.length <= 2 && tokens.some((t) => !DESCRIPTOR.has(t) && !/\d/.test(t)))
+        words.push(w)
+    }
+  }
+  return words.filter((w) => w && !NOT_A_LABEL.has(w.toLowerCase()))
+}
+
 function vocabulary(names: string[], extra: string[]) {
   const count = new Map<string, number>()
   for (const name of names)
-    for (const part of cardParts(name)) {
-      const w = labelName(part)
-      if (w) count.set(w, (count.get(w) ?? 0) + 1)
-    }
+    for (const w of vocabularyWords(name)) count.set(w, (count.get(w) ?? 0) + 1)
   for (const w of extra) count.set(w, (count.get(w) ?? 0) + 50)
   return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length).map(([w]) => w)
 }

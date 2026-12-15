@@ -155,9 +155,10 @@ Still to do:
   This is the API's new `display_name`. The matched USDA food still drives
   nutrition. A to-buy line uses the wording only when it still finds the same
   food, so ticking it off keeps working.
-- [ ] **Label names.** Homepage label suggestions use USDA names, so typing
-  "cumi", "cilan" or "mozz" suggests nothing, and some labels read "spices".
-  This was set aside earlier.
+- [x] **Label names.** The homepage writer's vocabulary now takes every food
+  part of a USDA name ("Spices, cumin seed" gives "cumin seed") and strips
+  prep words. "cumi", "cilan", "mozz", "parm", "papr" and "oreg" now complete.
+  The sheet reads the recipe's wording, so labels no longer read "spices".
 - [ ] **Homepage browser check.** `check-home.cjs` needs Playwright, which
   isn't installed locally.
 - [ ] **Homepage sheet.** The homepage recipe sheet doesn't show the "ingredient
