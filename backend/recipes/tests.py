@@ -2266,8 +2266,13 @@ class MatchingIndexTests(NutritionFactoryMixin, TestCase):
 
         self.assertEqual(
             core_names("uncooked medium shrimp, peeled and deveined"),
-            ["uncooked medium shrimp", "medium shrimp", "shrimp"],
+            ["shrimp, peeled and deveined", "shrimp"],
         )
+        self.assertEqual(
+            core_names("skinless, boneless salmon fillets"),
+            ["salmon fillets", "skinless, boneless salmon", "salmon"],
+        )
+        self.assertEqual(core_names("filet mignon"), [])
         self.assertEqual(core_names("crispy rice cereal (such as Rice Krispies®)"), ["crispy rice cereal"])
         self.assertEqual(core_names("vegetable oil for frying, or"), ["vegetable oil for frying"])
         self.assertEqual(core_names("Salt"), [])

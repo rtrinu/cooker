@@ -62,6 +62,7 @@ LEADING_QUALIFIERS = STOPWORDS | frozenset({
     "bottle", "bottles", "box", "boxes", "bag", "bags", "carton", "cartons",
     "thawed", "pure",
 })
+TRAILING_CUT = re.compile(r"\s+(?:fillets?|filets?|steaks?)$")
 PARENTHETICAL = re.compile(r"\s*\([^)]*\)")
 TRADEMARK = re.compile(r"[®™]")
 
@@ -84,12 +85,25 @@ def core_names(name):
             cores.append(candidate)
 
     add(text)
+    # Qualifiers may come before the food with commas between them:
+    # "skinless, boneless salmon fillets".
+    words = text.split()
+    while len(words) > 1 and words[0].rstrip(",") in LEADING_QUALIFIERS:
+        words = words[1:]
+    text = " ".join(words)
+    add(text)
     head = re.split(r"\s+-\s+|,", text, maxsplit=1)[0]
     add(head)
     words = head.split()
     while len(words) > 1 and words[0] in LEADING_QUALIFIERS:
         words = words[1:]
         add(" ".join(words))
+    # The cut it's sold as: "tilapia fillets" -> "tilapia". Not "filet
+    # mignon", where the cut comes first and is the food.
+    for core in list(cores):
+        trimmed = TRAILING_CUT.sub("", core)
+        if trimmed != core:
+            add(trimmed)
     return cores[1:] if cores and cores[0] == " ".join(str(name or "").casefold().split()) else cores
 
 

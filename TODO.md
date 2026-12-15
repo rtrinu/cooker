@@ -98,11 +98,11 @@ Still to do:
   topping". The alias file now also overrides aliases an older fuzzy pass
   saved: fresh tomatoes had been counted as canned crushed, chicken tenders
   as breaded and smoked sausage as turkey. Together with the ambiguous names
-  below, unmatched lines fell from 57,747 to 45,233. At least 75% measured
-  went from 12,200 to 14,760 recipes, and complete panels from about 2,900
-  to 4,080.
+  below and the fish names, unmatched lines fell from 57,747 to 44,776. At
+  least 75% measured went from 12,200 to 14,859 recipes, and complete panels
+  from about 2,900 to 4,169.
 - [ ] **More aliases.** `manage.py nutrition_gaps --report` ranks what's
-  left (16,293 names). Weighed-but-unmatched mains (short ribs, brisket,
+  left (16,084 names). Weighed-but-unmatched mains (short ribs, brisket,
   flank steak, pork tenderloin, venison) come first.
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
@@ -113,8 +113,10 @@ Still to do:
   lines match), and M and X follow from the order. The importer decodes them
   all, in directions too. Migration 0020 fixed the 33 stored lines and 4
   direction steps.
-- [x] **Main ingredient weighed but not matched.** "salmon filet" and most
-  of its kind now resolve through core names.
+- [x] **Main ingredient weighed but not matched.** "<fish> fillets" drops the
+  cut word ("salmon fillets" → "salmon"; "filet mignon" is left whole), and
+  20 common fish have aliases. Honey mustard salmon went from 29 kcal and
+  0 g protein to 972 kcal and 93 g.
 - [x] **Ambiguous names.** Matched to the lower-calorie reading, so a panel
   stays a lower bound: almond, soy and oat milk unsweetened, applesauce
   unsweetened, whipped cream as the pressurised topping, whipped topping as
