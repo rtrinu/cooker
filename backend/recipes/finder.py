@@ -117,7 +117,9 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     so a nearly complete short recipe beats a long one the pantry barely
     starts. ``mode="most"`` ranks by how many pantry terms the recipe uses
     first, so the recipe that uses up most of the pantry leads. Ties fall to
-    fewer to buy, then the larger share covered, then name.
+    fewer to buy, then the larger share covered, then name. Recipes whose
+    ingredient list is incomplete follow all the others in both modes: their
+    short lists would otherwise pass for nearly finished shopping.
     """
     from .models import RecipeIngredient
 
@@ -141,9 +143,12 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
     for recipe_id, ingredient_id in lines:
         recipe_lines.setdefault(recipe_id, []).append(ingredient_id)
     info = _ingredient_tokens({i for ids in recipe_lines.values() for i in ids})
-    names = dict(
-        recipes.model.objects.filter(pk__in=recipe_lines).values_list("pk", "name")
-    )
+    facts = {
+        pk: (incomplete, name.casefold())
+        for pk, name, incomplete in recipes.model.objects.filter(
+            pk__in=recipe_lines
+        ).values_list("pk", "name", "ingredients_incomplete")
+    }
 
     matched_terms_seen = set()
     hits = []
@@ -185,10 +190,11 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
 
     hits.sort(
         key=lambda hit: (
+            facts[hit.recipe][0],
             -len(hit.matched) if mode == "most" else 0,
             hit.to_buy,
             -hit.pantry_coverage,
-            names[hit.recipe].casefold(),
+            facts[hit.recipe][1],
         )
     )
 

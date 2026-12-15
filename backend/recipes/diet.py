@@ -19,6 +19,8 @@ but are not one ("coconut milk", "cream of tartar") before the rule is tried.
 import re
 from dataclasses import dataclass, field
 
+from .completeness import is_incomplete, missing_ingredients
+
 TAG_ORDER = ("vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free")
 CONTAINS_ORDER = ("pork", "alcohol", "shellfish")
 
@@ -227,14 +229,32 @@ DIET_UPDATE_FIELDS = (
     "is_gluten_free",
     "is_nut_free",
     "diet_contains",
+    "missing_ingredients",
+    "ingredients_incomplete",
 )
+
+# How a food missing from the list reads to the rules, where its name alone
+# says too little: unnamed broth is most often made from meat.
+MISSING_LINES = {"broth": "meat broth"}
 
 
 def apply_diet(recipe, lines):
-    """Set ``recipe``'s diet fields from ``lines``; the caller saves."""
+    """Set ``recipe``'s diet fields from ``lines``; the caller saves.
+
+    Foods that only the directions mention count as lines too. When the list
+    has too many such gaps no tag is claimed at all, because the rules cannot
+    vouch for ingredients nobody wrote down.
+    """
     from .models import DIET_FIELDS
 
-    profile = classify(lines)
+    lines = list(lines)
+    missing = missing_ingredients(lines, recipe.directions, recipe.name)
+    recipe.missing_ingredients = missing
+    recipe.ingredients_incomplete = is_incomplete(len(lines), missing)
+
+    profile = classify(lines + [MISSING_LINES.get(name, name) for name in missing])
+    if recipe.ingredients_incomplete:
+        profile.tags = []
     for tag, field_name in DIET_FIELDS.items():
         setattr(recipe, field_name, tag in profile.tags)
     recipe.diet_contains = profile.contains

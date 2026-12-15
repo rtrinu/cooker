@@ -23,6 +23,14 @@ const CONTAINS_LABELS: Record<string, string> = {
 export const ESTIMATE_NOTE =
   'Estimated from the ingredient list, not certified. Check product labels for allergies, coeliac disease or halal and kosher needs.'
 
+/** Why an incomplete ingredient list is not to be relied on. */
+export function incompleteNote(missing: string[]) {
+  const shown = missing.slice(0, 5)
+  const more = missing.length - shown.length
+  const names = more > 0 ? `${shown.join(', ')} and ${more} more` : shown.join(', ')
+  return `Ingredient list looks incomplete. The steps also mention ${names}.`
+}
+
 export function dietLabel(value: string) {
   return DIET_LABELS[value] ?? value
 }

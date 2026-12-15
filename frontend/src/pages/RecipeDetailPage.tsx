@@ -4,7 +4,7 @@ import { getRecipeBySlug } from '../api/client'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, LoadingRows } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
-import { containsLabel, dietLabel, ESTIMATE_NOTE } from '../lib/diet'
+import { containsLabel, dietLabel, ESTIMATE_NOTE, incompleteNote } from '../lib/diet'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
@@ -178,6 +178,13 @@ export default function RecipeDetailPage() {
                     {data.ingredients.length}
                   </span>
                 </div>
+
+                {data.ingredients_incomplete && (
+                  <p className="mt-5 text-small font-semibold text-heat">
+                    {incompleteNote(data.missing_ingredients)} Read the method
+                    before you shop, and don’t rely on this list for allergies.
+                  </p>
+                )}
 
                 {pantryActive && (
                   <div className="mt-5 bg-field/10 px-4 py-4">

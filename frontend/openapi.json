@@ -876,6 +876,17 @@
             "title": "Diet Contains",
             "type": "array"
           },
+          "missing_ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Ingredients",
+            "type": "array"
+          },
+          "ingredients_incomplete": {
+            "title": "Ingredients Incomplete",
+            "type": "boolean"
+          },
           "nutrition": {
             "anyOf": [
               {
@@ -915,6 +926,8 @@
           "license",
           "diet",
           "diet_contains",
+          "missing_ingredients",
+          "ingredients_incomplete",
           "nutrition_tier",
           "nutrition_flags"
         ],
@@ -1148,6 +1161,17 @@
             "title": "Diet Contains",
             "type": "array"
           },
+          "missing_ingredients": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Ingredients",
+            "type": "array"
+          },
+          "ingredients_incomplete": {
+            "title": "Ingredients Incomplete",
+            "type": "boolean"
+          },
           "nutrition": {
             "anyOf": [
               {
@@ -1202,6 +1226,8 @@
           "license",
           "diet",
           "diet_contains",
+          "missing_ingredients",
+          "ingredients_incomplete",
           "nutrition_tier",
           "nutrition_flags",
           "directions",

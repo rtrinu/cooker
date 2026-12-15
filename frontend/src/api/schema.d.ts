@@ -293,6 +293,10 @@ export interface components {
             diet: string[];
             /** Diet Contains */
             diet_contains: string[];
+            /** Missing Ingredients */
+            missing_ingredients: string[];
+            /** Ingredients Incomplete */
+            ingredients_incomplete: boolean;
             nutrition?: components["schemas"]["NutritionOut"] | null;
             /** Nutrition Tier */
             nutrition_tier: string;
@@ -377,6 +381,10 @@ export interface components {
             diet: string[];
             /** Diet Contains */
             diet_contains: string[];
+            /** Missing Ingredients */
+            missing_ingredients: string[];
+            /** Ingredients Incomplete */
+            ingredients_incomplete: boolean;
             nutrition?: components["schemas"]["NutritionOut"] | null;
             /** Nutrition Tier */
             nutrition_tier: string;

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { FinderRecipe } from '../api/client'
+import { incompleteNote } from '../lib/diet'
 import { taxonomyLabel } from '../lib/labels'
 import { isPartialNutrition } from '../lib/nutrition'
 
@@ -69,6 +70,12 @@ export default function FinderResultCard({
             <p className="mt-2 max-w-xl text-body text-muted-field group-hover:text-heat/80 group-focus-visible:text-heat/80">
               Still needed: {missing.join(', ')}
               {remaining > 0 ? ` and ${remaining} more` : ''}.
+            </p>
+          )}
+
+          {recipe.ingredients_incomplete && (
+            <p className="mt-2 max-w-xl text-body font-semibold">
+              {incompleteNote(recipe.missing_ingredients)}
             </p>
           )}
         </div>

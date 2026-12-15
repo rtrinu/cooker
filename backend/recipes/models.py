@@ -199,6 +199,13 @@ class Recipe(models.Model):
     is_nut_free = models.BooleanField(default=False, db_index=True)
     diet_contains = models.JSONField(default=list, blank=True)
 
+    # Foods the directions use but no ingredient line names, found by
+    # ``recipes.completeness`` whenever the dietary tags are estimated. A
+    # recipe with enough of them is marked incomplete: it claims no dietary
+    # tag and the finder lists it last.
+    missing_ingredients = models.JSONField(default=list, blank=True)
+    ingredients_incomplete = models.BooleanField(default=False, db_index=True)
+
     class Meta:
         constraints = [
             models.UniqueConstraint(
