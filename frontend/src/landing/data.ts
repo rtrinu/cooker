@@ -10,6 +10,7 @@ import {
   type Nutrition,
   type RecipeList,
 } from '../api/client'
+import { incompleteNote } from '../lib/diet'
 import { byFewestToBuy, DEMO, pickDemo, type DemoExample, type DemoItem, type Mode } from './rules'
 
 export type LandingRecipe = {
@@ -46,6 +47,8 @@ export type LandingDetail = {
   lines: { n: string; q: string }[]
   steps: string[]
   attribution: string
+  // Set when the method uses foods the ingredient list leaves out.
+  incomplete: string
 }
 
 export type LandingApi = {
@@ -341,6 +344,7 @@ export async function loadLandingApi(staples: string[]): Promise<LandingApi> {
             .map((s) => s.trim())
             .filter(Boolean),
           attribution: d.attribution,
+          incomplete: d.ingredients_incomplete ? incompleteNote(d.missing_ingredients) : '',
         }))
         p.catch(() => details.delete(slug))
         details.set(slug, p)

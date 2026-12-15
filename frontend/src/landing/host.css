@@ -33,3 +33,5 @@
 .landing .label-skel i{display:block;height:38px;background:rgba(253,252,248,.12);animation:paper-pulse 1.4s ease-in-out infinite}
 .landing .label-skel i:nth-child(odd){width:92px}.landing .label-skel i:nth-child(even){width:118px;animation-delay:120ms}
 @media (prefers-reduced-motion:reduce){.landing .label-skel i{animation:none}}
+/* the sheet's warning that the card leaves foods out */
+.landing .sheet .sh-warn{margin-top:12px;padding:10px 12px;border-left:3px solid #c2410c;background:rgba(194,65,12,.08);font-size:14px;line-height:1.45}

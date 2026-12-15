@@ -168,6 +168,10 @@ app = app[:a] + r'''function start() {
 start()
 '''
 
+# ---- sheet: say when the ingredient list looks incomplete ----
+sub("<h3>Ingredients</h3><ul class=\"ing\">${lines}</ul>",
+    "<h3>Ingredients</h3><ul class=\"ing\">${lines}</ul>${d.incomplete ? `<p class=\"sh-warn\">${esc(d.incomplete)}</p>` : ''}")
+
 # ---- rail drag: throw speed from recent movement, not one event ----
 # The prototype took the throw speed from the gap between two pointer events,
 # which can be 1 ms, so a burst of events flung the rail thousands of pixels,

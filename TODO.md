@@ -161,8 +161,9 @@ Still to do:
   The sheet reads the recipe's wording, so labels no longer read "spices".
 - [ ] **Homepage browser check.** `check-home.cjs` needs Playwright, which
   isn't installed locally.
-- [ ] **Homepage sheet.** The homepage recipe sheet doesn't show the "ingredient
-  list looks incomplete" warning. This was set aside earlier.
+- [x] **Homepage sheet.** The homepage sheet now shows the "ingredient list
+  looks incomplete" warning under the ingredients, worded as on the recipe
+  page.
 - [x] **Node version.** `engines` in `package.json` and `frontend/.nvmrc` (22).
 - [x] **README.** A top-level `README.md` covers setup from scratch, the
   rework commands, checks and the Windows notes.

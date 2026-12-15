@@ -786,7 +786,7 @@ export function mountLanding(ROOT, api) {
   <div class="sh-buy">${need.length ? `<b>${need.length}</b> <span>To buy: ${esc(need.map((l) => l.n).join(', '))}</span>` : '<b>0</b> <span>To buy. You have everything on the card.</span>'}</div>
   ${need.length ? '<button type="button" class="copy link" id="copy">Copy the shopping list</button>' : ''}
   <div class="facts top">${factsHTML(r)}</div>
-  <h3>Ingredients</h3><ul class="ing">${lines}</ul>
+  <h3>Ingredients</h3><ul class="ing">${lines}</ul>${d.incomplete ? `<p class="sh-warn">${esc(d.incomplete)}</p>` : ''}
   <h3>Method</h3><ol class="steps">${steps}</ol>
   <h3>${r.serves ? `Nutrition per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Nutrition for the whole recipe'}</h3>
   <div class="facts">${factsHTML(r)}</div>
