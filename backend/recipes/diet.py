@@ -23,7 +23,9 @@ from dataclasses import dataclass, field
 
 from .completeness import is_incomplete, missing_ingredients
 
-TAG_ORDER = ("vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free", "halal")
+TAG_ORDER = (
+    "vegetarian", "vegan", "pescatarian", "dairy-free", "gluten-free", "nut-free", "halal",
+)
 CONTAINS_ORDER = ("pork", "alcohol", "shellfish")
 
 
@@ -44,29 +46,33 @@ SHELLFISH = _words(
     r"craw(?:fish|dads?)", r"crayfish", r"clams?", r"mussels?", r"oysters?",
     r"scallops?", r"squid", r"calamari", r"octopus", r"langoustines?",
 )
-MEAT = re.compile(
+FISH = _words(
+    r"fish", r"salmon", r"tuna", r"cod", r"tilapia", r"halibut", r"trout",
+    r"anchov(?:y|ies)", r"sardines?", r"mackerel", r"catfish", r"swordfish",
+    r"mahi", r"snapper", r"caviar", r"roe", r"worcestershire",
+)
+# Meat that isn't fish or seafood: it blocks "pescatarian", and a halal
+# recipe with it needs halal-certified meat.
+LAND_MEAT = re.compile(
     "|".join(
         (
             PORK,
-            SHELLFISH,
             _words(
                 r"beef", r"steaks?", r"veal", r"sausages?", r"chicken",
                 r"turkey", r"duck", r"goose", r"lamb", r"mutton", r"venison",
                 r"bison", r"rabbit", r"meats?", r"meatballs?", r"hot dogs?",
                 r"frankfurters?", r"bratwurst", r"kielbasa", r"jerky",
                 r"brisket", r"oxtail", r"liver", r"giblets", r"drippings",
-                r"suet", r"gelatin", r"marshmallows?", r"worcestershire",
-                r"fish", r"salmon", r"tuna", r"cod", r"tilapia", r"halibut",
-                r"trout", r"anchov(?:y|ies)", r"sardines?", r"mackerel",
-                r"catfish", r"swordfish", r"mahi", r"snapper", r"caviar",
-                r"roe", r"bone", r"bones", r"pot roast", r"chuck roast",
-                r"rump roast", r"ground round", r"goat",
+                r"suet", r"gelatin", r"marshmallows?", r"bone", r"bones",
+                r"pot roast", r"chuck roast", r"rump roast", r"ground round",
+                r"goat",
             ),
         )
     )
 )
+MEAT = re.compile("|".join((LAND_MEAT.pattern, SHELLFISH, FISH)))
 MEAT_EXEMPT = re.compile(
-    r"\b(?:goat(?:'s)? (?:cheese|milk)|oyster mushrooms?|vegetable (?:broth|stock)"
+    r"\b(?:goat(?:'s)? (?:cheese|milk)|oyster (?:mushrooms?|crackers?)|vegetable (?:broth|stock)"
     r"|fish[- ]shaped)\b"
 )
 
@@ -199,6 +205,8 @@ def classify(lines):
         meat_free = bool(MEAT_FREE_MARKERS.search(line))
         if not meat_free and _hits(MEAT, MEAT_EXEMPT, line):
             blocked.update(("vegetarian", "vegan"))
+        if not meat_free and _hits(LAND_MEAT, MEAT_EXEMPT, line):
+            blocked.add("pescatarian")
         if _hits(DAIRY, DAIRY_EXEMPT, line):
             blocked.update(("vegan", "dairy-free"))
         if _hits(ANIMAL, ANIMAL_EXEMPT, line):
@@ -243,6 +251,7 @@ def ingredient_lines(rows):
 DIET_UPDATE_FIELDS = (
     "is_vegetarian",
     "is_vegan",
+    "is_pescatarian",
     "is_dairy_free",
     "is_gluten_free",
     "is_nut_free",

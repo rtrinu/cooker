@@ -203,7 +203,7 @@ export default function RecipeDetailPage() {
                     </li>
                   ))}
                 </ul>
-                {data.diet.includes('halal') && !data.diet.includes('vegetarian') && (
+                {data.diet.includes('halal') && !data.diet.includes('pescatarian') && (
                   <p className="mt-4 text-small font-semibold">{HALAL_MEAT_NOTE}</p>
                 )}
                 <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>

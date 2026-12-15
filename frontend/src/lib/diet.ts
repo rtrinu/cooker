@@ -5,6 +5,7 @@
 export const DIETS = [
   { value: 'vegetarian', label: 'Vegetarian' },
   { value: 'vegan', label: 'Vegan' },
+  { value: 'pescatarian', label: 'Pescatarian' },
   { value: 'dairy-free', label: 'Dairy-free' },
   { value: 'gluten-free', label: 'Gluten-free' },
   { value: 'nut-free', label: 'Nut-free' },
@@ -24,7 +25,7 @@ const CONTAINS_LABELS: Record<string, string> = {
 export const ESTIMATE_NOTE =
   'Estimated from the ingredient list, not certified. Halal means no pork, alcohol or gelatin was found; use halal meat. Check product labels for allergies, coeliac disease or kosher needs.'
 
-/** Shown on a halal-tagged recipe that uses meat. */
+/** Shown on a halal-tagged recipe that uses meat other than fish or seafood. */
 export const HALAL_MEAT_NOTE =
   'Halal only if the meat is halal. Buy halal-certified meat for this recipe.'
 

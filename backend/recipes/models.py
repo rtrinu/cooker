@@ -194,6 +194,8 @@ class Recipe(models.Model):
     # ``compute_diet`` command.
     is_vegetarian = models.BooleanField(default=False, db_index=True)
     is_vegan = models.BooleanField(default=False, db_index=True)
+    # No meat other than fish and seafood (vegetarian dishes included).
+    is_pescatarian = models.BooleanField(default=False, db_index=True)
     is_dairy_free = models.BooleanField(default=False, db_index=True)
     is_gluten_free = models.BooleanField(default=False, db_index=True)
     is_nut_free = models.BooleanField(default=False, db_index=True)
@@ -231,6 +233,7 @@ class Recipe(models.Model):
 DIET_FIELDS = {
     "vegetarian": "is_vegetarian",
     "vegan": "is_vegan",
+    "pescatarian": "is_pescatarian",
     "dairy-free": "is_dairy_free",
     "gluten-free": "is_gluten_free",
     "nut-free": "is_nut_free",

@@ -25,8 +25,21 @@ class ClassifyTests(SimpleTestCase):
     def test_plain_vegetable_recipe_gets_every_tag(self):
         self.assertEqual(
             tags("2 potatoes", "1 tablespoon olive oil", "salt to taste"),
-            ["vegetarian", "vegan", "dairy-free", "gluten-free", "nut-free", "halal"],
+            ["vegetarian", "vegan", "pescatarian", "dairy-free", "gluten-free", "nut-free", "halal"],
         )
+
+    def test_pescatarian_allows_fish_and_seafood_but_not_other_meat(self):
+        for line in ("1 lb salmon fillets", "8 oz shrimp", "2 tbsp fish sauce", "1 tsp Worcestershire sauce"):
+            with self.subTest(line=line):
+                self.assertIn("pescatarian", tags(line))
+                self.assertNotIn("vegetarian", tags(line))
+        for line in ("1 lb chicken thighs", "2 cups beef broth", "1 envelope gelatin"):
+            with self.subTest(line=line):
+                self.assertNotIn("pescatarian", tags(line))
+        self.assertNotIn("pescatarian", tags("1 lb cod", "4 slices bacon"))
+        self.assertIn("pescatarian", tags("1 cup vegetarian chicken-style strips"))
+        self.assertIn("vegetarian", tags("1 (9 ounce) package oyster crackers"))
+        self.assertEqual(contains("2 cups oyster crackers"), [])
 
     def test_halal_is_blocked_by_pork_alcohol_and_gelatin_only(self):
         for line in (
@@ -78,7 +91,7 @@ class ClassifyTests(SimpleTestCase):
     def test_dairy_eggs_and_honey_block_vegan_only_where_they_should(self):
         self.assertEqual(
             tags("2 eggs", "1 tablespoon honey"),
-            ["vegetarian", "dairy-free", "gluten-free", "nut-free", "halal"],
+            ["vegetarian", "pescatarian", "dairy-free", "gluten-free", "nut-free", "halal"],
         )
         cheese = tags("1 cup shredded Cheddar cheese")
         self.assertIn("vegetarian", cheese)
