@@ -14,7 +14,7 @@ import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
 import { nutritionFilterCount, nutritionLimits, readBasis } from '../lib/nutritionBasis'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 10
 
 
 export default function RecipesPage() {
