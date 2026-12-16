@@ -138,8 +138,7 @@ export default function FinderResultCard({
             />
           </div>
           <p className="mt-1.5 text-[0.8125rem] font-bold uppercase">
-            {hit.matched_ingredients} of {hit.total_ingredients} ingredients ·{' '}
-            {coverage}%
+            {hit.matched_ingredients} of {hit.total_ingredients} ingredients
           </p>
         </div>
 

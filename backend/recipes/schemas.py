@@ -2,6 +2,7 @@ from datetime import date, datetime
 
 from ninja import Schema
 
+from .household import household_line
 from .nutrition_filters import nutrition_flags, nutrition_tier
 from .wording import display_name
 
@@ -70,10 +71,16 @@ class RecipeIngredientOut(Schema):
     grams_method: str = ""
     grams_detail: str = ""
     grams_confidence: float | None = None
+    # Plain water or ice: every kitchen has it, so it is never to buy.
+    household: bool = False
 
     @staticmethod
     def resolve_display_name(obj):
         return display_name(obj.raw_text, obj.ingredient.name)
+
+    @staticmethod
+    def resolve_household(obj):
+        return household_line(obj.raw_text, obj.ingredient.name)
 
 
 class NutritionOut(Schema):

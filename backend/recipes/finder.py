@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from django.db.models import Count, Max, Sum, TextField
 from django.db.models.functions import Cast, Length
 
+from .household import household_line, is_household
 from .matching import significant, tokenize
 from .wording import food_name
 
@@ -99,6 +100,9 @@ class _Catalogue:
     lines: dict
     # ingredient id -> ids of the recipes that use it
     used_by: dict
+    # (recipe id, ingredient id) pairs whose lines are plain water or ice,
+    # which every kitchen has whatever the pantry says
+    household: frozenset = frozenset()
 
 
 def _fingerprint():
@@ -144,7 +148,21 @@ def _build(fingerprint):
     for recipe_id, ingredient_id in rows:
         lines.setdefault(recipe_id, []).append(ingredient_id)
         used_by[ingredient_id].add(recipe_id)
-    return _Catalogue(fingerprint, ingredients, dict(by_token), lines, dict(used_by))
+
+    # A pair counts only when every one of its lines is plain water or ice,
+    # so "rose water" matched to bottled water stays something to buy.
+    household_ids = [pk for pk, (name, _) in ingredients.items() if is_household(name)]
+    verdicts = defaultdict(list)
+    rows = RecipeIngredient.objects.filter(ingredient_id__in=household_ids).values_list(
+        "recipe_id", "ingredient_id", "raw_text"
+    )
+    for recipe_id, ingredient_id, raw_text in rows:
+        name = ingredients[ingredient_id][0]
+        verdicts[recipe_id, ingredient_id].append(household_line(raw_text, name))
+    household = frozenset(pair for pair, seen in verdicts.items() if all(seen))
+    return _Catalogue(
+        fingerprint, ingredients, dict(by_token), lines, dict(used_by), household
+    )
 
 
 def _current_catalogue():
@@ -275,11 +293,13 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
                     matched.append(position)
         matched_terms_seen.update(used)
         distinct = set(ingredient_ids)
+        have = distinct & touching.keys()
+        have |= {pk for pk in distinct if (recipe_id, pk) in catalogue.household}
         hits.append(
             FinderHit(
                 recipe=recipe_id,
                 matched=[terms[position].display for position in matched],
-                matched_ingredients=len(distinct & touching.keys()),
+                matched_ingredients=len(have),
                 total_ingredients=len(distinct),
             )
         )
@@ -312,7 +332,7 @@ def find_recipes(recipes, raw_ingredients, page=1, page_size=20, mode="any"):
         # pays for it.
         missing_seen = set()
         for ingredient_id, raw_text in wording.get(hit.recipe, []):
-            if ingredient_id in touching:
+            if ingredient_id in touching or (hit.recipe, ingredient_id) in catalogue.household:
                 continue
             name = _shopping_name(raw_text, *ingredients[ingredient_id])
             key = name.casefold()

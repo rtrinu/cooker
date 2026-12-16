@@ -475,6 +475,11 @@ export interface components {
             grams_detail: string;
             /** Grams Confidence */
             grams_confidence?: number | null;
+            /**
+             * Household
+             * @default false
+             */
+            household: boolean;
         };
         /** PagedIngredientOut */
         PagedIngredientOut: {

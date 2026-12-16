@@ -13,7 +13,7 @@ import { activeFilterCount, FILTER_KEYS, finderFilters } from '../lib/finderFilt
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { usePageTitle } from '../lib/usePageTitle'
 
-const PAGE_SIZE = 10
+const PAGE_SIZE = 9
 
 const TABS: { mode: FinderMode; label: string }[] = [
   { mode: 'any', label: 'Any of my ingredients' },
@@ -187,7 +187,6 @@ export default function FinderPage() {
           <PageHero
             crumb="Finder"
             title="What can you make?"
-            intro="Rank recipes by the ingredients you already have. The list shows what each recipe still needs, and every card carries its calories, protein, fat and fibre."
           />
           <div className="mt-10 max-w-4xl">
             <PantryForm

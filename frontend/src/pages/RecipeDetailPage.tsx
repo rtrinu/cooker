@@ -24,12 +24,17 @@ import { plainName } from '../lib/recipeName'
 import RecipeName from '../components/RecipeName'
 
 // A pantry term covers a line when it touches either the recipe's wording
-// ("ketchup") or the food it was matched to ("Catsup").
+// ("ketchup") or the food it was matched to ("Catsup"). Plain water and ice
+// are in every kitchen, whatever the pantry says.
 function haveLine(
   term: string,
-  item: { display_name: string; ingredient: { name: string } },
+  item: { display_name: string; household?: boolean; ingredient: { name: string } },
 ) {
-  return termsTouch(term, item.display_name) || termsTouch(term, item.ingredient.name)
+  return (
+    Boolean(item.household) ||
+    termsTouch(term, item.display_name) ||
+    termsTouch(term, item.ingredient.name)
+  )
 }
 
 export default function RecipeDetailPage() {

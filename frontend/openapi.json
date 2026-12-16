@@ -1531,6 +1531,11 @@
               }
             ],
             "title": "Grams Confidence"
+          },
+          "household": {
+            "default": false,
+            "title": "Household",
+            "type": "boolean"
           }
         },
         "required": [

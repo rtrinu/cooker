@@ -17,6 +17,7 @@ day or more.
 | 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
 | 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
+| 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
 
 Notes on the order:
 - **#1 before #6.** Most recipes have no per-serving figure, so a calories or
@@ -225,3 +226,20 @@ Still to do:
   thread as it starts (`warm_catalogue`, called from `wsgi.py` and
   `asgi.py`). The first search after a restart dropped from about 1.1–1.5 s
   to 0.2 s. Each worker process still holds and warms its own copy.
+
+## 9. Recipe ranking by users
+
+Users can like a recipe. Likes raise its popularity, so recipes other people
+have cooked and liked are easier to find and more likely to be trusted.
+
+- [ ] Decide how a like is tied to a person: accounts, or one like per
+  browser without an account. Accounts make likes harder to game.
+- [ ] A like button on the recipe page and on Finder and recipe-list cards,
+  with the count shown.
+- [ ] Store likes (a `RecipeLike` model, unique per user and recipe) and keep
+  a cached count on `Recipe`.
+- [ ] Use popularity in ranking: a "Most liked" sort on the Recipes page, and
+  a tie-break in the Finder after "fewest to buy", so popularity never beats
+  what the user can actually cook.
+- [ ] Guard against abuse: rate limits, and no likes from the same user twice.
+

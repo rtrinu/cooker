@@ -98,6 +98,25 @@ class ApiTests(TestCase):
     def _finder(self, **params):
         return self.client.get("/recipes/finder", query_params=params).json()
 
+    def test_finder_counts_water_as_already_in_the_kitchen(self):
+        recipe = self._recipe_with("Dough", ["Flour", "Beverages, water, tap, drinking"])
+        RecipeIngredient.objects.filter(recipe=recipe, position=2).update(
+            raw_text="1 cup warm water (110 degrees F)"
+        )
+        rose = self._recipe_with("Syrup", ["Sugar", "Water, bottled, generic"])
+        RecipeIngredient.objects.filter(recipe=rose, position=2).update(
+            raw_text="1 teaspoon rose water"
+        )
+        # Water alone never puts a recipe on the list.
+        self.assertEqual(self._finder(ingredients="salt")["count"], 0)
+        hits = {hit["recipe"]["name"]: hit for hit in self._finder(ingredients="flour, sugar")["items"]}
+        self.assertEqual(hits["Dough"]["missing"], [])
+        self.assertEqual(hits["Dough"]["matched_ingredients"], 2)
+        # "rose water" matched to bottled water is still something to buy.
+        self.assertEqual(hits["Syrup"]["matched_ingredients"], 1)
+        detail = self.client.get(f"/recipes/{recipe.pk}").json()
+        self.assertEqual([line["household"] for line in detail["ingredients"]], [False, True])
+
     def test_finder_sees_ingredient_and_line_changes_after_a_search(self):
         self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
         # A save goes through Django's signals...

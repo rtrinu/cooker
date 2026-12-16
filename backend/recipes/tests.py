@@ -3938,3 +3938,43 @@ class DishPhotoTests(TestCase):
                                                "license": "CC BY 4.0", "file_page": "https://x/File:bb.jpg"})
         self.assertEqual((photo["photo_kind"], photo["photo_subject"], photo["photo_credit"]),
                          ("example", "Banana bread", "A. Baker"))
+
+
+class HouseholdTests(TestCase):
+    def test_plain_water_and_ice_only(self):
+        from .household import is_household
+
+        for text in [
+            "Water, bottled, generic",
+            "Beverages, water, tap, drinking",
+            "cubes ice",
+            "ice-cold water",
+            "boiling water to cover",
+            "warm water (110 degrees F/45 degrees C)",
+        ]:
+            self.assertTrue(is_household(text), text)
+        for text in [
+            "sparkling water",
+            "rose water",
+            "coconut water",
+            "reserved pasta water",
+            "chicken broth or water",
+            "Ice creams, vanilla",
+            "tonic water",
+        ]:
+            self.assertFalse(is_household(text), text)
+
+    def test_split_bracket_lines_are_repaired(self):
+        from .management.commands.fix_split_brackets import repaired_line
+
+        self.assertEqual(
+            repaired_line("4 8 ounce) salmon filets"),
+            ("4 (8 ounce) salmon filets", "salmon filets"),
+        )
+        self.assertEqual(
+            repaired_line("8 tablespoons) butter"), ("8 tablespoons butter", "butter")
+        )
+        self.assertEqual(
+            repaired_line("1 (12-count) package) Hawaiian rolls"),
+            ("1 (12-count) package Hawaiian rolls", "Hawaiian rolls"),
+        )
