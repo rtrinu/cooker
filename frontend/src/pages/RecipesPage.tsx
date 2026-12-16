@@ -244,7 +244,7 @@ export default function RecipesPage() {
               </EmptyState>
             )}
             {recipes.data && recipes.data.items.length > 0 && (
-              <ul className="paper torn pt-2 [--torn-pad:0.5rem]">
+              <ul className="paper torn @container pt-2 [--torn-pad:0.5rem]">
                 {recipes.data.items.map((recipe) => (
                   <li
                     key={recipe.id}
