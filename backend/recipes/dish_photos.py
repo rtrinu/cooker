@@ -5,11 +5,17 @@ Two kinds, never mixed up on the page:
 * ``recipe``: a photo of this very recipe. Only the USDA Team Nutrition
   cards have one (public domain, listed in ``data/usda_photos.json`` by the
   card's source id).
-* ``example``: a freely licensed photo of the *kind* of dish, the lead image
-  of the Wikipedia article the recipe name ends in ("Easy Banana Bread" ->
-  Banana bread). ``fetch_dish_photos`` looks the common name endings up once
-  and keeps the answers in ``data/dish_photos.json``; ``assign_photos`` reads
-  both files, so assigning needs no network.
+* ``example``: a freely licensed photo of the *kind* of dish, from the
+  Wikimedia Commons category of the Wikipedia article the recipe name ends
+  in ("Easy Banana Bread" -> Banana bread). No photo goes to two recipes:
+  each recipe takes the next unused photo of its dish, then of a broader
+  dish ("bread"), and goes without when those run out.
+
+``fetch_dish_photos`` finds the article for each common name ending
+(``data/dish_photos.json``); ``fetch_photo_pools`` lists each article's
+Commons photos (``data/dish_pools.json``) and their credits
+(``data/photo_files.json``); ``assign_photos`` reads the files, so
+assigning needs no network.
 
 A name ending only counts if its article reads as a dish or drink (the short
 description says so) and is not a plant, an animal or a list; a recipe whose
@@ -18,11 +24,16 @@ name matches nothing keeps no picture rather than a wrong one.
 
 import json
 import re
+import unicodedata
 from pathlib import Path
+from urllib.parse import unquote
 
 DATA = Path(__file__).resolve().parent / "data"
 DISH_PHOTOS = DATA / "dish_photos.json"
 USDA_PHOTOS = DATA / "usda_photos.json"
+DISH_POOLS = DATA / "dish_pools.json"
+PHOTO_FILES = DATA / "photo_files.json"
+PHOTO_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 USDA_PAGE = "https://www.fna.usda.gov/tn/recipes-healthy-kids-cookbook-homes"
 
 # What a dish's short description says: "Baked dessert", "Italian pasta dish".
@@ -74,6 +85,21 @@ ARTICLES = {
     "shrimp": "Shrimp and prawn as food",
 }
 
+# Articles a name ending reached that are not a dish to show (checked by
+# hand): methods, meals, tools, ingredients, drinks whose photos are of
+# bottles and signs, and loose matches ("magic cake" -> cannabis edible).
+BLOCKED_ARTICLES = {
+    "Baking", "Breakfast", "Dinner", "Dessert", "Snack", "Side dish", "Sauce",
+    "Hors d'oeuvre", "Cannabis edible", "Dog food", "Baby food", "Frying pan",
+    "Sticker", "Snaps", "Seasoning", "Spice", "Sugar", "Marination",
+    "Taffy (candy)", "Liquor", "Liqueur", "Loaf", "Purée", "Skewer", "Wine",
+    "Beer", "Rum", "Vodka", "Coffee", "Tea", "Chocolate", "Potato",
+    "Ontbijtkoek", "Finnish bread", "Hodu-gwaja", "Buko pie",
+    "Avocado and milk in ice", "Tablet (confectionery)", "Snack cake",
+    "Leblebi", "Lettuce sandwich", "Nut roll", "Chicken mull", "Stir frying",
+    "Icing (food)", "Cocktail",
+}
+
 ROMAN = re.compile(r"\s+(?:i{1,3}|iv|v|vi{1,3})$")
 STOP_START = {"and", "or", "with", "of", "the", "a", "my", "our"}
 
@@ -114,6 +140,15 @@ def is_dish(description):
     return bool(FOOD_WORDS.search(description)) and not NOT_A_DISH.search(description)
 
 
+def load_dishes():
+    """Name ending -> dish article, without the blocked articles."""
+    return {
+        term: dish
+        for term, dish in load(DISH_PHOTOS).items()
+        if not term.startswith("_") and dish["article"] not in BLOCKED_ARTICLES
+    }
+
+
 def load(path):
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -121,34 +156,99 @@ def load(path):
         return {}
 
 
-def photo_for(recipe, dishes, usda):
-    """The photo fields for ``recipe``, or blanks when nothing fits."""
+def file_name(file_page):
+    """``https://commons.../wiki/File:A_b.jpg`` -> ``A_b.jpg``."""
+    return unquote(file_page.rsplit("File:", 1)[-1]).replace(" ", "_")
+
+
+SMALL_WORDS = {"and", "of", "the", "with", "a", "au", "de", "la", "le", "en", "in", "food", "dish", "dessert", "drink", "cocktail", "confection", "confectionery", "candy", "primal", "cut"}
+
+
+def _plain(text):
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z]+", " ", text.casefold())
+
+
+def names_dish(article, name):
+    """Whether a photo's file name names the dish: every main word of the
+    article (its first five letters, so "lasagne" counts for Lasagna) is in
+    it. Commons categories also hold photos of ingredients, shops and
+    people; their names rarely carry every word."""
+    title = re.sub(r"\(.*?\)", "", article)
+    words = [w for w in _plain(title).split() if w not in SMALL_WORDS and len(w) > 1]
+    if not words:
+        words = _plain(title).split()
+    plain = _plain(name)
+    return all(word[:5] in plain for word in words)
+
+
+def dish_pool(article, pool):
+    """The article's lead photo, then the photos whose names name the dish."""
+    return pool[:1] + [name for name in pool[1:] if names_dish(article, name)]
+
+
+def plan(recipes, dishes, pools, usable=None):
+    """Pick one photo per recipe, never the same photo twice.
+
+    ``recipes`` is ``(id, name)`` pairs, taken in that order; ``dishes`` maps
+    a name ending to its article; ``pools`` maps an article to its Commons
+    file names. With ``usable``, only those files are handed out. Returns
+    ``{recipe_id: (article, file)}``.
+    """
+    used = set()
+    filtered = {}
+    position = {}
+    chosen = {}
+    for recipe_id, name in recipes:
+        for term in dish_terms(name):
+            dish = dishes.get(term)
+            if not dish:
+                continue
+            article = dish["article"]
+            if article not in filtered:
+                filtered[article] = dish_pool(article, pools.get(article) or [])
+            pool = filtered[article]
+            index = position.get(article, 0)
+            while index < len(pool) and (pool[index] in used or (usable is not None and pool[index] not in usable)):
+                index += 1
+            position[article] = index
+            if index < len(pool):
+                used.add(pool[index])
+                chosen[recipe_id] = (article, pool[index])
+                break
+    return chosen
+
+
+BLANK = {
+    "photo_url": "",
+    "photo_kind": "",
+    "photo_subject": "",
+    "photo_credit": "",
+    "photo_license": "",
+    "photo_page_url": "",
+}
+
+
+def usda_photo(recipe, usda):
     card = usda.get(recipe.source_id) if recipe.source == "usda-team-nutrition" else None
-    if card:
-        return {
-            "photo_url": card["image"],
-            "photo_kind": "recipe",
-            "photo_subject": recipe.name,
-            "photo_credit": "USDA Team Nutrition",
-            "photo_license": "Public domain",
-            "photo_page_url": USDA_PAGE,
-        }
-    for term in dish_terms(recipe.name):
-        dish = dishes.get(term)
-        if dish:
-            return {
-                "photo_url": dish["image"],
-                "photo_kind": "example",
-                "photo_subject": dish["article"],
-                "photo_credit": dish.get("artist", "")[:300],
-                "photo_license": dish.get("license", "")[:100],
-                "photo_page_url": dish["file_page"],
-            }
+    if not card:
+        return None
     return {
-        "photo_url": "",
-        "photo_kind": "",
-        "photo_subject": "",
-        "photo_credit": "",
-        "photo_license": "",
-        "photo_page_url": "",
+        "photo_url": card["image"],
+        "photo_kind": "recipe",
+        "photo_subject": recipe.name,
+        "photo_credit": "USDA Team Nutrition",
+        "photo_license": "Public domain",
+        "photo_page_url": USDA_PAGE,
+    }
+
+
+def example_photo(article, info):
+    return {
+        "photo_url": info["image"],
+        "photo_kind": "example",
+        "photo_subject": article,
+        "photo_credit": info.get("artist", "")[:300],
+        "photo_license": info.get("license", "")[:100],
+        "photo_page_url": info["file_page"],
     }

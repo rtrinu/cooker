@@ -3877,31 +3877,64 @@ class DishPhotoTests(TestCase):
         self.assertFalse(is_dish("Domesticated bird"))
         self.assertFalse(is_dish(""))
 
-    def test_photo_choice(self):
-        from types import SimpleNamespace
+    def test_photo_names_must_name_the_dish(self):
+        from recipes.dish_photos import dish_pool, names_dish
 
-        from recipes.dish_photos import photo_for
+        self.assertTrue(names_dish("Banana bread", "Banana_bread_3.jpg"))
+        self.assertFalse(names_dish("Banana bread", "Banana_6.jpg"))
+        self.assertTrue(names_dish("Lasagna", "Lasagne_al_forno.jpg"))
+        self.assertTrue(names_dish("Crêpe", "Crepes_with_jam.jpg"))
+        self.assertTrue(names_dish("Cobbler (food)", "Peach_cobbler.jpg"))
+        # The article's own lead photo stays first whatever its name.
+        self.assertEqual(
+            dish_pool("Banana bread", ["Lead.jpg", "Banana_6.jpg", "Banana_bread_2.jpg"]),
+            ["Lead.jpg", "Banana_bread_2.jpg"],
+        )
+
+    def test_no_photo_is_used_twice(self):
+        from recipes.dish_photos import plan
 
         dishes = {
-            "banana bread": {"image": "https://x/bb.jpg", "article": "Banana bread",
-                             "artist": "A. Baker", "license": "CC BY 4.0",
-                             "file_page": "https://x/File:bb.jpg"},
-            "bread": {"image": "https://x/b.jpg", "article": "Bread",
-                      "license": "CC0", "file_page": "https://x/File:b.jpg"},
+            "banana bread": {"article": "Banana bread"},
+            "bread": {"article": "Bread"},
         }
-        usda = {"PeppyQuinoaCACFPhomerecipe": {"image": "https://usda/pq.jpg"}}
+        pools = {
+            "Banana bread": ["banana_bread_1.jpg", "banana_bread_2.jpg"],
+            "Bread": ["banana_bread_1.jpg", "bread_1.jpg"],
+        }
+        chosen = plan(
+            [(1, "Banana Bread"), (2, "Easy Banana Bread"), (3, "Best Banana Bread"),
+             (4, "Banana Bread II"), (5, "Black Magic")],
+            dishes,
+            pools,
+        )
+        self.assertEqual(chosen[1], ("Banana bread", "banana_bread_1.jpg"))
+        self.assertEqual(chosen[2], ("Banana bread", "banana_bread_2.jpg"))
+        # Banana bread has run out: a broader dish, skipping the photo
+        # already used, then nothing.
+        self.assertEqual(chosen[3], ("Bread", "bread_1.jpg"))
+        self.assertNotIn(4, chosen)
+        self.assertNotIn(5, chosen)
+        used = [name for _, name in chosen.values()]
+        self.assertEqual(len(used), len(set(used)))
+        # Only usable (credited) files are handed out.
+        self.assertEqual(
+            plan([(1, "Banana Bread")], dishes, pools, usable={"banana_bread_2.jpg"})[1][1],
+            "banana_bread_2.jpg",
+        )
 
-        loaf = SimpleNamespace(name="Easy Banana Bread", source="kaggle-64k", source_id="")
-        photo = photo_for(loaf, dishes, usda)
-        self.assertEqual(photo["photo_kind"], "example")
-        self.assertEqual(photo["photo_subject"], "Banana bread")
-        self.assertEqual(photo["photo_credit"], "A. Baker")
+    def test_usda_and_example_fields(self):
+        from types import SimpleNamespace
+
+        from recipes.dish_photos import example_photo, usda_photo
 
         card = SimpleNamespace(name="Peppy Quinoa", source="usda-team-nutrition",
                                source_id="PeppyQuinoaCACFPhomerecipe")
-        photo = photo_for(card, dishes, usda)
-        self.assertEqual((photo["photo_kind"], photo["photo_url"]), ("recipe", "https://usda/pq.jpg"))
-        self.assertEqual(photo["photo_license"], "Public domain")
+        photo = usda_photo(card, {"PeppyQuinoaCACFPhomerecipe": {"image": "https://usda/pq.jpg"}})
+        self.assertEqual((photo["photo_kind"], photo["photo_license"]), ("recipe", "Public domain"))
+        self.assertIsNone(usda_photo(SimpleNamespace(source="kaggle-64k", source_id=""), {}))
 
-        odd = SimpleNamespace(name="Black Magic", source="kaggle-64k", source_id="")
-        self.assertEqual(photo_for(odd, dishes, usda)["photo_url"], "")
+        photo = example_photo("Banana bread", {"image": "https://x/bb.jpg", "artist": "A. Baker",
+                                               "license": "CC BY 4.0", "file_page": "https://x/File:bb.jpg"})
+        self.assertEqual((photo["photo_kind"], photo["photo_subject"], photo["photo_credit"]),
+                         ("example", "Banana bread", "A. Baker"))
