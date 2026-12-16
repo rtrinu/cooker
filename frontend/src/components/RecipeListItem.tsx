@@ -51,7 +51,7 @@ export default function RecipeListItem({
       <span className="flex flex-col gap-1 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft md:items-end md:text-right">
         {figures ? (
           <span className="whitespace-nowrap font-bold text-print tabular-nums">
-            {figures.mark && `${figures.mark} `}
+            {figures.mark === '≥' && '≥ '}
             {Math.round(figures.values.kcal)} kcal · {figures.label.toLowerCase()}
           </span>
         ) : (
