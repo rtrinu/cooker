@@ -18,10 +18,10 @@ day or more.
 | 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
 | 11 | Diet tags wrong when the ingredient list is missing lines (Gold Rush is "halal" but uses bourbon) | Trust in the diet filters | M |
 | 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
-| 13 | Landing page: example kitchen not interactive, and clearly labelled as an example | Less confusion on the homepage | S |
-| 14 | Make "Browse ingredients" more prominent | More people find the ingredient browser | S |
+| 13 | ~~Landing page: example kitchen not interactive, and clearly labelled as an example~~ (done) | Less confusion on the homepage | S |
+| 14 | ~~Make "Browse ingredients" more prominent~~ (done) | More people find the ingredient browser | S |
 | 15 | Estimated time to make each recipe | Helps people choose what to cook | M–L |
-| 12 | Landing page: no card flip in the "Only numbers someone measured" animation | Calmer homepage | S |
+| 12 | ~~Landing page: no card flip in the "Only numbers someone measured" animation~~ (done) | Calmer homepage | S |
 | 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 
@@ -287,21 +287,21 @@ import, and the diet estimate only reads the ingredient lines.
 - [ ] Find other recipes like this (ingredients named in the method that
   aren't in the list) and repair or flag them.
 
-## 12. "Only numbers someone measured" animation
+## 12. "Only numbers someone measured" animation (done)
 
-- [ ] Keep the animation of the nutrition section on the landing page, but
+- [x] Keep the animation of the nutrition section on the landing page, but
   drop the card turning over. The numbers can change in place.
 
-## 13. Example kitchen on the landing page
+## 13. Example kitchen on the landing page (done)
 
-- [ ] Make the example kitchen read-only: no removing labels, no adding, no
+- [x] Make the example kitchen read-only: no removing labels, no adding, no
   ticking boxes on the tickets.
-- [ ] Label it clearly as an example ("Example kitchen"), with the button
+- [x] Label it clearly as an example ("Example kitchen"), with the button
   to the Finder as the way to use your own ingredients.
 
-## 14. Browse ingredients
+## 14. Browse ingredients (done)
 
-- [ ] Make "Browse ingredients" more prominent in the Finder (and next to
+- [x] Make "Browse ingredients" more prominent in the Finder (and next to
   the ingredient input elsewhere), e.g. a proper button beside the input
   rather than a small link, so people know they can pick from a list.
 
