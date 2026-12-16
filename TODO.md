@@ -18,6 +18,7 @@ day or more.
 | 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 | 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
+| 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
 
 Notes on the order:
 - **#1 before #6.** Most recipes have no per-serving figure, so a calories or
@@ -242,4 +243,24 @@ have cooked and liked are easier to find and more likely to be trusted.
   a tie-break in the Finder after "fewest to buy", so popularity never beats
   what the user can actually cook.
 - [ ] Guard against abuse: rate limits, and no likes from the same user twice.
+
+## 10. Allergen warnings
+
+Today the diet estimate tags dairy-free, gluten-free and nut-free, and warns
+about pork, alcohol and shellfish. Extend it to the 14 major allergens in UK
+and EU law: celery, cereals containing gluten, crustaceans, eggs, fish, lupin,
+milk, molluscs, mustard, peanuts, sesame, soya, sulphites and tree nuts.
+
+- [ ] Detect each allergen from the ingredient lines in `diet.py`, with the
+  same care over look-alikes it already takes ("coconut milk" is not milk,
+  "peanut butter" is not butter but is peanuts).
+- [ ] Show a "Contains" line on the recipe page listing every allergen found,
+  and a short marker on Finder and recipe-list cards.
+- [ ] When a recipe contains an allergen, link to similar recipes without it,
+  e.g. "Contains eggs · see egg-free brownies", matched on the same dish or
+  category.
+- [ ] An allergen filter in the Finder and on the Recipes page ("free from"
+  eggs, milk and so on).
+- [ ] Keep the existing caveat: these are estimates from the ingredient list,
+  not certified, and people should check product labels.
 
