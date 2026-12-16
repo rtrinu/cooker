@@ -35,6 +35,8 @@ type PageHeroProps = {
   crumb: string
   title: string
   intro: ReactNode
+  // Beside the title, on its baseline: a count, say.
+  aside?: ReactNode
   children?: ReactNode
 }
 
@@ -42,6 +44,7 @@ export default function PageHero({
   crumb,
   title,
   intro,
+  aside,
   children,
 }: PageHeroProps) {
   return (
@@ -49,7 +52,10 @@ export default function PageHero({
       <Breadcrumb current={crumb} />
 
       <header className="mt-4">
-        <h1 className="hero-rise h-poster max-w-[14ch] text-cream">{title}</h1>
+        <div className="flex flex-wrap items-end gap-x-[clamp(1.25rem,3vw,2.5rem)] gap-y-2">
+          <h1 className="hero-rise h-poster max-w-[14ch] text-cream">{title}</h1>
+          {aside}
+        </div>
         <p className="mt-6 max-w-[34ch] text-lead text-cream">{intro}</p>
         {children}
       </header>

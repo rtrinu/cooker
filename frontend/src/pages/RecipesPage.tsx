@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { getRecipes, getStats, type NutritionLimits } from '../api/client'
 import { EmptyState, ErrorState, LoadingRows } from '../components/DataState'
 import PageHero from '../components/PageHero'
+import TickingNumber from '../components/TickingNumber'
 import Pagination from '../components/Pagination'
 import NutritionRanges from '../components/NutritionRanges'
 import RecipeListItem from '../components/RecipeListItem'
@@ -102,6 +103,21 @@ export default function RecipesPage() {
             crumb="Recipes"
             title="Recipes"
             intro="Search every recipe by name, then narrow the list by category, cuisine, diet, calories and protein. Open one to see its ingredients, method, nutrition and original source."
+            aside={
+              <p className="hero-rise ml-auto pb-[0.3em] text-right text-cream-soft">
+                <span aria-live="polite" className="sr-only">
+                  {total === undefined ? '' : `${total} ${hasFilters ? 'matching recipes' : 'recipes to cook'}`}
+                </span>
+                <TickingNumber
+                  aria-hidden
+                  value={total ?? 0}
+                  className="block font-serif text-[clamp(2.75rem,1.6rem+4.5vw,5.5rem)] font-semibold leading-none tracking-[-0.02em] tabular-nums text-heat [text-shadow:0_0_22px_rgb(255_122_31/0.4)]"
+                />
+                <span aria-hidden="true" className="dots mt-1 block text-[0.9375rem]">
+                  {hasFilters ? 'matching recipes' : 'recipes to cook'}
+                </span>
+              </p>
+            }
           />
         </div>
       </section>
@@ -205,11 +221,6 @@ export default function RecipesPage() {
           </aside>
 
           <div ref={resultsRef} className="min-w-0 lg:col-span-8">
-            <div className="mb-4 flex justify-end">
-              <span aria-live="polite" className="meta-chip">
-                {total ?? '—'} {hasFilters ? 'matching recipes' : 'recipes to cook'}
-              </span>
-            </div>
             {recipes.isPending && <LoadingRows label="Loading recipes" rows={6} />}
             {recipes.isError && (
               <ErrorState
