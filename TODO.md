@@ -20,7 +20,7 @@ day or more.
 | 10 | ~~Allergen warnings for the 14 major allergens, and links to allergen-free recipes~~ (done) | Safety for anyone with an allergy | M–L |
 | 13 | ~~Landing page: example kitchen not interactive, and clearly labelled as an example~~ (done) | Less confusion on the homepage | S |
 | 14 | ~~Make "Browse ingredients" more prominent~~ (done) | More people find the ingredient browser | S |
-| 15 | Estimated time to make each recipe | Helps people choose what to cook | M–L |
+| 15 | ~~Estimated time to make each recipe~~ (done) | Helps people choose what to cook | M–L |
 | 12 | ~~Landing page: no card flip in the "Only numbers someone measured" animation~~ (done) | Calmer homepage | S |
 | 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
@@ -315,12 +315,21 @@ import.
   the ingredient input elsewhere), e.g. a proper button beside the input
   rather than a small link, so people know they can pick from a list.
 
-## 15. Time to make
+## 15. Time to make (done)
 
-- [ ] Show an estimated total time (prep plus cook) on recipe pages and
-  cards. Use the source's own times where the import has them; otherwise
-  estimate from the method (stated times like "bake 30 minutes", plus a
-  per-step allowance), marked as an estimate.
-- [ ] A time filter ("under 30 minutes") in the Finder and on the Recipes
-  page.
+None of the imported recipes carry times (the Kaggle file's prep and cook
+columns are the dataset's own rough guesses, e.g. 74 minutes' cooking for
+air-fryer potato slices whose method says 3 to 5), so `recipes/timing.py`
+estimates them from each method.
 
+- [x] Adds up every stated duration (longer end of a range, "per side"
+  twice, "overnight" as 8 hours), plus hands-on time: 5 minutes to start, 1
+  per ingredient, 3 per untimed step, 5 more for steps that knead, roll out,
+  fill each, repeat or work in batches. Intervals ("every 5 minutes") and
+  storage notes don't count. A time in the title ("10-Minute Mug Cake")
+  caps it. Waiting (chilling, rising, marinating) is reported separately.
+  Median 60 minutes; 5,354 recipes take 30 minutes or less.
+- [x] Shown as "About 45 min" on recipe pages (with "including 4 hr
+  waiting"), Finder cards and Recipes-page lines.
+- [x] A "Ready in" filter (15 min to 2 hr) in the Finder and on the
+  Recipes page (API: `max_mins`).

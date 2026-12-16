@@ -310,6 +310,6 @@ def apply_timing(recipe, ingredient_count):
         recipe.total_mins = recipe.prep_mins + recipe.cook_mins
         recipe.wait_mins = 0
         return
-    timing = estimate(recipe.directions, ingredient_count)
+    timing = estimate(recipe.directions, ingredient_count, recipe.name)
     recipe.total_mins = timing.total_mins if timing else None
     recipe.wait_mins = timing.wait_mins if timing else None

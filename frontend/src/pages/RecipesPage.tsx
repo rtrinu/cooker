@@ -12,6 +12,7 @@ import { useSearchFeedback } from '../lib/searchFeedback'
 import { byLabel, taxonomyLabel } from '../lib/labels'
 import { ALLERGENS, parseAllergens, toggleAllergen } from '../lib/allergens'
 import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
+import { parseMaxMins, READY_IN } from '../lib/time'
 import { usePageTitle } from '../lib/usePageTitle'
 import { nutritionFilterCount, nutritionLimits, readBasis } from '../lib/nutritionBasis'
 
@@ -28,6 +29,7 @@ export default function RecipesPage() {
   const diet = diets.join(',')
   const freeFromList = parseAllergens(params.get('free_from'))
   const freeFrom = freeFromList.join(',')
+  const maxMins = parseMaxMins(params.get('max_mins'))
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
 
   // On the whole recipe or per 100 g: per serving could judge almost no
@@ -45,6 +47,7 @@ export default function RecipesPage() {
         cuisine,
         diet,
         freeFrom,
+        maxMins,
         basis,
         kcalMin,
         kcalMax,
@@ -63,6 +66,7 @@ export default function RecipesPage() {
         cuisine,
         diet,
         freeFrom,
+        maxMins,
         ...limits,
         page,
         pageSize: PAGE_SIZE,
@@ -97,7 +101,7 @@ export default function RecipesPage() {
 
   const hasNutritionFilters = nutritionFilterCount(params) > 0
   const hasFilters =
-    Boolean(q || category || cuisine || diet || freeFrom) || hasNutritionFilters
+    Boolean(q || category || cuisine || diet || freeFrom || maxMins) || hasNutritionFilters
   const total = recipes.data?.count
 
   return (
@@ -178,6 +182,24 @@ export default function RecipesPage() {
                   {byLabel(stats.data?.cuisines ?? [], (item) => item.cuisine).map((item) => (
                     <option key={item.cuisine} value={item.cuisine}>
                       {taxonomyLabel(item.cuisine)} ({item.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="max-mins" className="pad-label">
+                  Ready in
+                </label>
+                <select
+                  id="max-mins"
+                  value={maxMins ?? ''}
+                  onChange={(event) => updateParam('max_mins', event.target.value)}
+                  className="pad-field mt-2 text-body"
+                >
+                  <option value="">Any time</option>
+                  {READY_IN.map((choice) => (
+                    <option key={choice.value} value={choice.value}>
+                      {choice.label} or less
                     </option>
                   ))}
                 </select>

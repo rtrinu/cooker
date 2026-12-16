@@ -4,6 +4,7 @@ import type { SetURLSearchParams } from 'react-router-dom'
 import { getStats } from '../api/client'
 import { ALLERGENS, parseAllergens, toggleAllergen } from '../lib/allergens'
 import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
+import { parseMaxMins, READY_IN } from '../lib/time'
 import { byLabel, taxonomyLabel } from '../lib/labels'
 import { activeFilterCount, FILTER_KEYS } from '../lib/finderFilters'
 import NutritionRanges from './NutritionRanges'
@@ -21,6 +22,7 @@ export default function FinderFilters({
   const diets = parseDiets(params.get('diet'))
   const freeFrom = parseAllergens(params.get('free_from'))
   const cuisine = params.get('cuisine') ?? ''
+  const maxMins = parseMaxMins(params.get('max_mins'))
 
   function update(key: string, value: string) {
     const next = new URLSearchParams(params)
@@ -126,6 +128,25 @@ export default function FinderFilters({
             <p className="mt-3 text-small text-print-soft">
               Only recipes filed under a cuisine have one, so choosing a
               cuisine leaves most recipes out.
+            </p>
+            <label htmlFor="finder-time" className="pad-label mt-6 block">
+              Ready in
+            </label>
+            <select
+              id="finder-time"
+              value={maxMins ?? ''}
+              onChange={(event) => update('max_mins', event.target.value)}
+              className="pad-field mt-2 text-body"
+            >
+              <option value="">Any time</option>
+              {READY_IN.map((choice) => (
+                <option key={choice.value} value={choice.value}>
+                  {choice.label} or less
+                </option>
+              ))}
+            </select>
+            <p className="mt-3 text-small text-print-soft">
+              Estimated from each method, waiting included.
             </p>
           </div>
 

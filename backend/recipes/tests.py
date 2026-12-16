@@ -4017,6 +4017,18 @@ class TimingTests(TestCase):
         # storage note are skipped, and the note counts as an untimed step.
         self.assertEqual(timing.total_mins, 30)
 
+    def test_a_time_in_the_title_caps_the_estimate(self):
+        from .timing import estimate
+
+        method = "Mix everything.\nMicrowave for 90 seconds.\nTop and serve."
+        self.assertEqual(estimate(method, 8, "10-Minute Mug Cake").total_mins, 10)
+        self.assertEqual(estimate(method, 8, "Mug Cake").total_mins, 20)
+
+    def test_kneading_and_batches_add_hands_on_time(self):
+        plain = self.estimate("Mix the dough.", 0).total_mins
+        kneaded = self.estimate("Knead the dough until smooth.", 0).total_mins
+        self.assertGreater(kneaded, plain)
+
     def test_no_method_no_estimate(self):
         self.assertIsNone(self.estimate("", 3))
 

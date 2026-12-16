@@ -3,6 +3,7 @@ import PhotoThumb from './PhotoThumb'
 import RecipeName from './RecipeName'
 import type { NutritionLimits, RecipeList } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
+import { timeLabel } from '../lib/time'
 import { basisFigures, nutritionFlagLabel } from '../lib/nutrition'
 import type { Basis } from '../lib/nutritionBasis'
 
@@ -64,6 +65,11 @@ export default function RecipeListItem({
           ) : (
             <span>{recipe.nutrition ? 'weight not measured' : 'kcal not measured'}</span>
           )}
+          {recipe.total_mins ? (
+            <span className="whitespace-nowrap normal-case tracking-normal">
+              {timeLabel(recipe.total_mins)}
+            </span>
+          ) : null}
           {flags.map((label) => (
             <span key={label} className="normal-case tracking-normal">
               {label}

@@ -20,6 +20,7 @@ import { FRYING_NOTE, isFryingFat } from '../lib/frying'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
+import { timeLabel, waitLabel } from '../lib/time'
 import { usePageTitle } from '../lib/usePageTitle'
 import { plainName } from '../lib/recipeName'
 import RecipeName from '../components/RecipeName'
@@ -83,12 +84,18 @@ export default function RecipeDetailPage() {
     .split('\n')
     .map((step) => step.trim())
     .filter(Boolean)
-  const timing = [
+  // The source's own prep and cook times where it gave them, otherwise the
+  // estimate from the method.
+  const sourceTiming = [
     data.prep_mins ? `${data.prep_mins} min prep` : '',
     data.cook_mins ? `${data.cook_mins} min cook` : '',
   ]
     .filter(Boolean)
     .join(' · ')
+  const estimate = timeLabel(data.total_mins)
+  const wait = waitLabel(data.wait_mins)
+  const timing =
+    sourceTiming || (estimate && (wait ? `${estimate}, ${wait}` : estimate))
   const meta = [
     data.servings ? `Serves ${data.servings}` : '',
     data.serving_size,

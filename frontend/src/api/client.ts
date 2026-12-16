@@ -34,6 +34,8 @@ export type RecipeQuery = {
   diet?: string
   // Comma-separated allergen codes none of which may be present.
   freeFrom?: string
+  // Ready in at most this many minutes, by the estimate.
+  maxMins?: number
   // What the limits apply to; the API's default is per serving.
   basis?: 'serving' | 'whole' | 'per100g'
   kcalMin?: number
@@ -57,6 +59,7 @@ export async function getRecipes({
   tag,
   diet,
   freeFrom,
+  maxMins,
   basis,
   kcalMin,
   kcalMax,
@@ -76,6 +79,7 @@ export async function getRecipes({
           tag: tag || undefined,
           diet: diet || undefined,
           free_from: freeFrom || undefined,
+          max_mins: maxMins,
           basis,
           kcal_min: kcalMin,
           kcal_max: kcalMax,
@@ -120,6 +124,7 @@ export type FinderQuery = {
   slugs?: string[]
   diet?: string
   freeFrom?: string
+  maxMins?: number
   cuisine?: string
   // On the whole recipe or per 100 g, as `basis` says.
   basis?: 'whole' | 'per100g'
@@ -137,6 +142,7 @@ export async function getFinder({
   slugs,
   diet,
   freeFrom,
+  maxMins,
   cuisine,
   basis,
   kcalMin,
@@ -155,6 +161,7 @@ export async function getFinder({
           slugs: slugs?.length ? slugs.join(',') : undefined,
           diet: diet || undefined,
           free_from: freeFrom || undefined,
+          max_mins: maxMins,
           cuisine: cuisine || undefined,
           basis,
           kcal_min: kcalMin,

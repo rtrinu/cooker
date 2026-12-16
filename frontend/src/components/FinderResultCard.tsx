@@ -4,6 +4,7 @@ import type { FinderRecipe } from '../api/client'
 import { allergenLabel } from '../lib/allergens'
 import { incompleteNote } from '../lib/diet'
 import { photoCaption } from '../lib/photo'
+import { timeLabel } from '../lib/time'
 import { taxonomyLabel } from '../lib/labels'
 import { basisFigures } from '../lib/nutrition'
 import type { Basis } from '../lib/nutritionBasis'
@@ -53,7 +54,11 @@ export default function FinderResultCard({
       <article className="paper torn clip flex h-full flex-col px-6 pt-8 font-print text-[0.875rem] leading-normal transition-transform duration-300 ease-[var(--ease-out-expo)] [--torn-pad:1.5rem] group-hover:-translate-y-1 md:px-7">
         <p className="dots flex justify-between gap-3 border-b-2 print-rule border-dashed pb-2.5 text-[0.9375rem]">
           <span>No {String(rank).padStart(2, '0')}</span>
-          {recipe.servings ? <span>Serves {recipe.servings}</span> : null}
+          <span>
+            {[recipe.servings ? `Serves ${recipe.servings}` : '', timeLabel(recipe.total_mins)]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
         </p>
 
         {recipe.photo && (

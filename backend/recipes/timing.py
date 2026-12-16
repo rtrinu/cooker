@@ -55,6 +55,15 @@ WAITING = re.compile(
 INTERVAL = re.compile(r"\b(?:every|each)\s+$", re.IGNORECASE)
 CLAUSE = re.compile(r"[.;!?]\s+|\n")
 
+# Work a method rarely times but that takes a while: each step that does it
+# gets LABOUR_MINS more, once.
+LABOUR = re.compile(
+    r"\b(?:knead\w*|roll (?:out|up|into)|shape|form into|fill each|stuff each|"
+    r"repeat with|in batches|thread|skewer|assemble|pipe|peel and|dice|mince|julienne)\b",
+    re.IGNORECASE,
+)
+LABOUR_MINS = 5
+
 SETUP_MINS = 5
 PER_INGREDIENT_MINS = 1
 PER_UNTIMED_STEP_MINS = 3
@@ -102,20 +111,26 @@ def _minutes(match):
     return value
 
 
+def _title_mins(title):
+    match = DURATION.search(str(title or ""))
+    return _minutes(match) if match else None
+
+
 def _round(mins):
     """To the nearest 5 minutes under an hour, the nearest 15 above."""
     step = 5 if mins < 60 else 15
     return max(step, int(round(mins / step)) * step)
 
 
-def estimate(directions, ingredient_count):
+def estimate(directions, ingredient_count, title=""):
     """A :class:`Timing` for a method and its number of ingredient lines,
-    or None when there is no method to read."""
+    or None when there is no method to read. A time in the ``title``
+    ("10-Minute Mug Cake") is the author's own claim, so it caps the total."""
     steps = [step for step in str(directions or "").splitlines() if step.strip()]
     if not steps:
         return None
     worked = waited = 0.0
-    untimed = 0
+    untimed = labour = 0
     for step in steps:
         timed = False
         for clause in CLAUSE.split(step):
@@ -137,8 +152,13 @@ def estimate(directions, ingredient_count):
                 worked += found
         if not timed:
             untimed += 1
+        if LABOUR.search(step):
+            labour += LABOUR_MINS
     hands_on = SETUP_MINS + PER_INGREDIENT_MINS * ingredient_count
-    hands_on += PER_UNTIMED_STEP_MINS * untimed
+    hands_on += PER_UNTIMED_STEP_MINS * untimed + labour
     total = _round(hands_on + worked + waited)
+    claimed = _title_mins(title)
+    if claimed and claimed < total and not waited:
+        total = max(5, _round(claimed))
     wait = _round(waited) if waited >= 15 else 0
     return Timing(total_mins=total, wait_mins=min(wait, total))
