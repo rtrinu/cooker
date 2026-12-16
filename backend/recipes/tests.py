@@ -3978,3 +3978,45 @@ class HouseholdTests(TestCase):
             repaired_line("1 (12-count) package) Hawaiian rolls"),
             ("1 (12-count) package Hawaiian rolls", "Hawaiian rolls"),
         )
+
+
+class TimingTests(TestCase):
+    def estimate(self, directions, ingredients=4):
+        from .timing import estimate
+
+        return estimate(directions, ingredients)
+
+    def test_stated_times_add_up_with_the_longer_end_of_a_range(self):
+        timing = self.estimate(
+            "Preheat the oven.\nBake until golden, 25 to 30 minutes.", ingredients=5
+        )
+        # 5 setup + 5 ingredients + 3 for the untimed step + 30 baking = 43 -> 45.
+        self.assertEqual(timing.total_mins, 45)
+        self.assertEqual(timing.wait_mins, 0)
+
+    def test_waiting_is_counted_and_reported(self):
+        timing = self.estimate("Mix everything.\nCover and refrigerate for 4 hours.")
+        self.assertEqual(timing.wait_mins, 240)
+        self.assertEqual(timing.total_mins, 255)
+        overnight = self.estimate("Mix everything.\nChill overnight.")
+        self.assertEqual(overnight.wait_mins, 480)
+
+    def test_hours_fractions_seconds_and_per_side(self):
+        # 95 rounds to the nearest quarter hour.
+        self.assertEqual(self.estimate("Roast for 1 1/2 hours.", 0).total_mins, 90)
+        self.assertEqual(self.estimate("Shake for 15 seconds.", 0).total_mins, 5)
+        self.assertEqual(self.estimate("Grill 4 minutes per side.", 0).total_mins, 15)
+
+    def test_storage_and_stirring_intervals_are_not_time(self):
+        timing = self.estimate(
+            "Simmer, stirring every 5 minutes, for 20 minutes.\n"
+            "Keeps in the fridge for up to 3 days.",
+            0,
+        )
+        # Only the first clause's 20 minutes: "every 5 minutes" and the
+        # storage note are skipped, and the note counts as an untimed step.
+        self.assertEqual(timing.total_mins, 30)
+
+    def test_no_method_no_estimate(self):
+        self.assertIsNone(self.estimate("", 3))
+

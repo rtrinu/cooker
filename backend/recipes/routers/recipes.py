@@ -25,7 +25,9 @@ def get_recipe_or_404(**lookup):
     return recipe
 
 
-def filter_cuisine_and_diet(recipes, cuisine=None, diet=None, free_from=None):
+def filter_cuisine_and_diet(recipes, cuisine=None, diet=None, free_from=None, max_mins=None):
+    if max_mins:
+        recipes = recipes.filter(total_mins__lte=max_mins)
     if free_from:
         # Comma-separated allergen codes, none of which may be present. A list
         # with gaps can't vouch for what it leaves out, so those recipes go.
@@ -65,6 +67,7 @@ def list_recipes(
     tag: str | None = None,
     diet: str | None = None,
     free_from: str | None = None,
+    max_mins: int | None = None,
     kcal_min: float | None = None,
     kcal_max: float | None = None,
     protein_min: float | None = None,
@@ -82,7 +85,7 @@ def list_recipes(
         # JSONField containment is not supported on SQLite, so fall back to a
         # text match against the serialized list. Good enough for filtering.
         recipes = recipes.filter(tags__icontains=tag)
-    recipes = filter_cuisine_and_diet(recipes, cuisine, diet, free_from)
+    recipes = filter_cuisine_and_diet(recipes, cuisine, diet, free_from, max_mins)
     return apply_nutrition_filters(
         recipes,
         kcal_min=kcal_min,
@@ -103,6 +106,7 @@ def find_by_ingredients(
     slugs: str | None = None,
     diet: str | None = None,
     free_from: str | None = None,
+    max_mins: int | None = None,
     cuisine: str | None = None,
     kcal_min: float | None = None,
     kcal_max: float | None = None,
@@ -121,7 +125,7 @@ def find_by_ingredients(
     recipes = Recipe.objects.select_related("nutrition").prefetch_related(
         "ingredients__ingredient"
     )
-    recipes = filter_cuisine_and_diet(recipes, cuisine, diet, free_from)
+    recipes = filter_cuisine_and_diet(recipes, cuisine, diet, free_from, max_mins)
     if any(v is not None for v in (kcal_min, kcal_max, protein_min, protein_max)):
         recipes = recipes.exclude(nutrition__isnull=True)
         if basis == "per100g":

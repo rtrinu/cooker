@@ -169,6 +169,11 @@ class Recipe(models.Model):
     serving_size = models.CharField(max_length=100, blank=True)
     prep_mins = models.PositiveIntegerField(null=True, blank=True)
     cook_mins = models.PositiveIntegerField(null=True, blank=True)
+    # Estimated from the method by ``recipes.timing`` (or the source's own
+    # prep and cook times, where it gave them): the whole time from start to
+    # table, and how much of it is waiting (chilling, rising, marinating).
+    total_mins = models.PositiveIntegerField(null=True, blank=True, db_index=True)
+    wait_mins = models.PositiveIntegerField(null=True, blank=True)
     tags = models.JSONField(default=list, blank=True)
     category = models.CharField(max_length=50, blank=True)
     cuisine = models.CharField(max_length=50, blank=True, db_index=True)

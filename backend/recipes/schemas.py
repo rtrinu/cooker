@@ -115,6 +115,9 @@ class RecipeListOut(Schema):
     serving_size: str
     prep_mins: int | None = None
     cook_mins: int | None = None
+    # Start to table, estimated from the method, and the waiting part of it.
+    total_mins: int | None = None
+    wait_mins: int | None = None
     tags: list[str]
     category: str
     cuisine: str

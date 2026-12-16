@@ -264,6 +264,8 @@ DIET_UPDATE_FIELDS = (
     "allergen_codes",
     "missing_ingredients",
     "ingredients_incomplete",
+    "total_mins",
+    "wait_mins",
 )
 
 # How a food missing from the list reads to the rules, where its name alone
@@ -294,4 +296,20 @@ def apply_diet(recipe, lines):
     for tag, field_name in DIET_FIELDS.items():
         setattr(recipe, field_name, tag in profile.tags)
     recipe.diet_contains = profile.contains
+    apply_timing(recipe, len(lines))
     return profile
+
+
+def apply_timing(recipe, ingredient_count):
+    """Set ``recipe.total_mins`` and ``wait_mins``: the source's own times
+    where it gave both, otherwise an estimate from the method. Done with the
+    diet fields because every importer already refreshes those."""
+    from .timing import estimate
+
+    if recipe.prep_mins is not None and recipe.cook_mins is not None:
+        recipe.total_mins = recipe.prep_mins + recipe.cook_mins
+        recipe.wait_mins = 0
+        return
+    timing = estimate(recipe.directions, ingredient_count)
+    recipe.total_mins = timing.total_mins if timing else None
+    recipe.wait_mins = timing.wait_mins if timing else None

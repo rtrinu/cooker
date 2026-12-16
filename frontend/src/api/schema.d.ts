@@ -318,6 +318,10 @@ export interface components {
             prep_mins?: number | null;
             /** Cook Mins */
             cook_mins?: number | null;
+            /** Total Mins */
+            total_mins?: number | null;
+            /** Wait Mins */
+            wait_mins?: number | null;
             /** Tags */
             tags: string[];
             /** Category */
@@ -409,6 +413,10 @@ export interface components {
             prep_mins?: number | null;
             /** Cook Mins */
             cook_mins?: number | null;
+            /** Total Mins */
+            total_mins?: number | null;
+            /** Wait Mins */
+            wait_mins?: number | null;
             /** Tags */
             tags: string[];
             /** Category */
@@ -632,6 +640,7 @@ export interface operations {
                 tag?: string | null;
                 diet?: string | null;
                 free_from?: string | null;
+                max_mins?: number | null;
                 kcal_min?: number | null;
                 kcal_max?: number | null;
                 protein_min?: number | null;
@@ -667,6 +676,7 @@ export interface operations {
                 slugs?: string | null;
                 diet?: string | null;
                 free_from?: string | null;
+                max_mins?: number | null;
                 cuisine?: string | null;
                 kcal_min?: number | null;
                 kcal_max?: number | null;

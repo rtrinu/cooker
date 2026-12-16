@@ -162,6 +162,22 @@
           },
           {
             "in": "query",
+            "name": "max_mins",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Mins"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
             "name": "kcal_min",
             "schema": {
               "anyOf": [
@@ -378,6 +394,22 @@
                 }
               ],
               "title": "Free From"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "max_mins",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Mins"
             },
             "required": false
           },
@@ -1069,6 +1101,28 @@
             ],
             "title": "Cook Mins"
           },
+          "total_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Mins"
+          },
+          "wait_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Mins"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -1371,6 +1425,28 @@
               }
             ],
             "title": "Cook Mins"
+          },
+          "total_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Mins"
+          },
+          "wait_mins": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wait Mins"
           },
           "tags": {
             "items": {
