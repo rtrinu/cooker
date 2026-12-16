@@ -28,3 +28,10 @@ export function taxonomyLabel(value: string) {
 export function licenseLabel(value: string) {
   return LICENSES[value] ?? value
 }
+
+/** Filter options A to Z by the label the page shows. */
+export function byLabel<T>(items: T[], key: (item: T) => string): T[] {
+  return [...items].sort((a, b) =>
+    taxonomyLabel(key(a)).localeCompare(taxonomyLabel(key(b)), 'en', { sensitivity: 'base' }),
+  )
+}

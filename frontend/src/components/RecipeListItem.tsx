@@ -30,18 +30,22 @@ export default function RecipeListItem({
   const facets = [recipe.category, recipe.cuisine]
     .filter(Boolean)
     .map(taxonomyLabel)
+    .sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }))
 
   // Fixed columns, so every line's calories sit at the same place: name,
   // category, calories (right-aligned), arrow. Small screens stack them.
   return (
     <Link
       to={target}
-      className="group grid min-h-16 gap-x-6 gap-y-1.5 px-5 py-4 transition-colors -outline-offset-3 hover:bg-mark/10 focus-visible:bg-mark/10 md:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_12.5rem_1.25rem] md:items-baseline md:px-8 md:py-5"
+      className="group grid min-h-16 gap-x-6 gap-y-1.5 px-5 py-4 transition-colors -outline-offset-3 hover:bg-mark/10 focus-visible:bg-mark/10 md:grid-cols-[minmax(0,1fr)_15rem_12.5rem_1.25rem] md:items-center md:px-8 md:py-5"
     >
       <h3 className="h-title min-w-0 text-[clamp(1.3125rem,1.15rem+0.5vw,1.625rem)]">
         <RecipeName name={recipe.name} />
       </h3>
-      <span className="min-w-0 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft">
+      <span
+        title={facets.join(' · ')}
+        className="min-w-0 truncate font-print text-[0.8125rem] uppercase tracking-wide text-print-soft"
+      >
         {facets.join(' · ')}
       </span>
       <span className="flex flex-col gap-1 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft md:items-end md:text-right">

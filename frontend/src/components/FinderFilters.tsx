@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { SetURLSearchParams } from 'react-router-dom'
 import { getStats } from '../api/client'
 import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
-import { taxonomyLabel } from '../lib/labels'
+import { byLabel, taxonomyLabel } from '../lib/labels'
 import { activeFilterCount, FILTER_KEYS } from '../lib/finderFilters'
 import NutritionRanges from './NutritionRanges'
 
@@ -94,7 +94,7 @@ export default function FinderFilters({
               className="pad-field mt-2 text-body"
             >
               <option value="">Every cuisine</option>
-              {stats.data?.cuisines.map((item) => (
+              {byLabel(stats.data?.cuisines ?? [], (item) => item.cuisine).map((item) => (
                 <option key={item.cuisine} value={item.cuisine}>
                   {taxonomyLabel(item.cuisine)} ({item.count})
                 </option>

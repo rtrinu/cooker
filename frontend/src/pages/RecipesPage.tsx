@@ -9,7 +9,7 @@ import NutritionRanges from '../components/NutritionRanges'
 import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
 import { useSearchFeedback } from '../lib/searchFeedback'
-import { taxonomyLabel } from '../lib/labels'
+import { byLabel, taxonomyLabel } from '../lib/labels'
 import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
 import { nutritionFilterCount, nutritionLimits, readBasis } from '../lib/nutritionBasis'
@@ -152,7 +152,7 @@ export default function RecipesPage() {
                   className="pad-field mt-2 text-body"
                 >
                   <option value="">Every category</option>
-                  {stats.data?.categories.map((item) => (
+                  {byLabel(stats.data?.categories ?? [], (item) => item.category).map((item) => (
                     <option key={item.category} value={item.category}>
                       {taxonomyLabel(item.category)} ({item.count})
                     </option>
@@ -170,7 +170,7 @@ export default function RecipesPage() {
                   className="pad-field mt-2 text-body"
                 >
                   <option value="">Every cuisine</option>
-                  {stats.data?.cuisines.map((item) => (
+                  {byLabel(stats.data?.cuisines ?? [], (item) => item.cuisine).map((item) => (
                     <option key={item.cuisine} value={item.cuisine}>
                       {taxonomyLabel(item.cuisine)} ({item.count})
                     </option>
