@@ -124,17 +124,17 @@ export default function PantryForm({
       onClick={() => setPickerOpen((current) => !current)}
       aria-expanded={pickerOpen}
       aria-controls={pickerId}
-      className="btn btn-quiet"
+      className="btn btn-cream"
     >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
         <path
-          d={pickerOpen ? 'M2 7h10' : 'M2 7h10M7 2v10'}
+          d={pickerOpen ? 'M3 8h10' : 'M2 3.5h12M2 8h12M2 12.5h12'}
           stroke="currentColor"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
       </svg>
-      Browse ingredients
+      {pickerOpen ? 'Close the ingredient list' : 'Browse ingredients'}
     </button>
   )
 
@@ -199,7 +199,8 @@ export default function PantryForm({
         </Button>
       </div>
       <p id={`${id}-hint`} className="mt-3 text-small text-cream-soft">
-        Separate ingredients with commas. Partial matches count.
+        Separate ingredients with commas, or pick them from Browse ingredients.
+        Partial matches count.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">

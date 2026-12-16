@@ -913,11 +913,14 @@
 .landing .how{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--s4) clamp(32px,4vw,64px);align-items:start}
 .landing .mini{position:relative;padding-top:150px}
 .landing .mwriter{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.landing .mwriter .eg{font:400 calc(24px*var(--scale))/1 var(--f-hand);color:var(--wall-ink);transform:rotate(-2deg)}
+.landing .mwriter .eg{padding:6px 12px 4px;background:var(--heat);color:#1b0e05;font:400 calc(24px*var(--scale))/1 var(--f-hand);transform:rotate(-2deg)}
 .landing .mfield{display:inline-flex;align-items:center;min-height:46px;min-width:200px;padding:0 14px;border:2px dashed color-mix(in srgb,var(--wall-ink) 55%,transparent)}
-.landing .mfield input{width:100%;border:0;background:transparent;color:var(--wall-ink);font:400 calc(21px*var(--scale))/1 var(--f-hand);outline:0}
-.landing .mfield input::placeholder{color:var(--wall-ink);opacity:.85}
-.landing .mfield:focus-within{border-style:solid;background:var(--tape)}
+.landing .mfield .mtype{width:100%;color:var(--wall-ink);font:400 calc(21px*var(--scale))/1 var(--f-hand);white-space:nowrap}
+/* the example kitchen is a demonstration: nothing in it responds to the pointer */
+.landing .ranking .tabs,.landing .ranking .mini{pointer-events:none;user-select:none}
+.landing .ranking .ptab{cursor:default}
+.landing .ranking .ptab[data-on=true]{background:var(--heat);color:#1b0e05;opacity:1;transform:rotate(-1.5deg) translateY(-2px);box-shadow:0 8px 12px -8px rgba(0,0,0,.7)}
+.landing .ranking .ptab[data-on=true]::after{content:'';position:absolute;left:12px;right:14px;bottom:5px;height:3px;border-radius:2px;background:#1b0e05;transform:rotate(-1deg)}
 .landing .mfield:focus-within input{color:var(--tape-ink)}
 .landing .dtapes{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;margin-bottom:28px}
 .landing .dtapes .tape{font-size:calc(18px*var(--scale));min-height:44px;padding:8px 12px 7px}

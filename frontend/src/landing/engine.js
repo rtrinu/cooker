@@ -391,7 +391,7 @@ export function mountLanding(ROOT, api) {
     if (!r) return
     if (hits[0]) $('#panel-front').innerHTML = ticketHTML(hits[0], 0, 0)
     const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${r.partial ? '≥ ' : ''}${Math.round(v * 10) / 10} g</b>`)
-    $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${nameHTML(r.name)}</h3><div class="fact" style="border:0;padding-top:0">${r.serves || r.kcal == null ? `Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Whole recipe, serving count not given'}</div>
+    $('#panel').innerHTML = `<div class="back">Nutrition · ticket No 01</div><h3>${nameHTML(r.name)}</h3><div class="fact" style="border:0;padding-top:0">${r.serves || r.kcal == null ? `Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Whole recipe, serving count not given'}</div>
   <div class="fact big"><span>Calories</span><span>${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
   <div class="fact"><span>Protein</span>${g(r.protein)}</div><div class="fact"><span>Carbohydrate</span>${g(r.carbs)}</div>
   <div class="fact"><span>Fat</span>${g(r.fat)}</div><div class="fact"><span>Fiber</span>${g(r.fiber)}</div>
@@ -1016,11 +1016,12 @@ export function mountLanding(ROOT, api) {
       const flip = $('#flip')
       if (flip) {
         const r = flip.getBoundingClientRect()
+        // The label faces front from the start; the notes beside it arrive
+        // once it is well in view.
         const p = reduced() ? 1 : Math.min(1, Math.max(0, (H * 0.92 - r.top) / (H * 0.5)))
-        const e = p * p * (3 - 2 * p)
-        flip.style.setProperty('--turn', (e * 180).toFixed(2) + 'deg')
+        flip.style.setProperty('--turn', '180deg')
         flip.style.setProperty('--lift', '0px')
-        flip.parentElement.classList.toggle('turned', e > 0.92)
+        flip.parentElement.classList.toggle('turned', p > 0.92)
       }
       // the service clock: 18:00 at the top of the page, each section's tag on time, 23:58 at the close
       const marks = [[0, 18 * 60]]
@@ -1053,7 +1054,8 @@ export function mountLanding(ROOT, api) {
   // ---------- the mini rail: how the rail ranks, on an example kitchen ----------
   // Four stub tickets on a short chrome rail, ranked by the real finder for an
   // example kitchen. It plays a short script (a tab switch, labels going up,
-  // one ticket reaching READY) until the visitor touches it, then it's theirs.
+  // one ticket reaching READY) on a loop. It is a demonstration only: the
+  // visitor's own kitchen is the one at the top of the page.
   // `rank(labels, mode)` resolves to the four examples in finder order (see
   // rules.ts: pickDemo); `examples` are those four with their card lengths.
   function MiniRail(section, rank, examples) {
@@ -1153,30 +1155,23 @@ export function mountLanding(ROOT, api) {
       for (const extra of [...box.children].slice(lines.length)) extra.remove()
     }
     function drawTapes(fresh) {
-      tapesEl.innerHTML = labels.map((t) => `<button type="button" class="tape${t === fresh ? ' sticking' : ''}" data-t="${esc(t)}" style="--r:${((hash(t) - 0.5) * 6).toFixed(2)}deg" aria-label="${esc(t)}, take it down">${esc(t)}</button>`).join('')
+      tapesEl.innerHTML = labels.map((t) => `<span class="tape${t === fresh ? ' sticking' : ''}" data-t="${esc(t)}" style="--r:${((hash(t) - 0.5) * 6).toFixed(2)}deg">${esc(t)}</span>`).join('')
     }
     function showMode(m, chosen = false) {
       mode = m
-      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.mode === m)))
+      tabs.forEach((t) => t.setAttribute('data-on', String(t.dataset.mode === m)))
       means.textContent = MEANS[m]
       if (chosen) { demoMode = m; renderCtas() }
     }
 
-    // ---- the script, until someone takes over ----
+    // ---- the script, on a loop ----
     const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-    function stop() {
-      if (stopped) return
-      stopped = true
-      input.value = ''
-      stage.classList.add('yours')
-    }
-    for (const t of ['pointerdown', 'focusin', 'keydown']) section.addEventListener(t, stop)
     async function step(s) {
       if (s.mode) showMode(s.mode)
       if (s.add) {
-        if (!still()) { input.value = ''; for (const ch of s.add) { if (stopped) return; input.value += ch; await wait(120) } await wait(380) }
+        if (!still()) { input.textContent = ''; for (const ch of s.add) { if (stopped) return; input.textContent += ch; await wait(120) } await wait(380) }
         if (stopped) return
-        input.value = ''; labels = [...labels, s.add]; drawTapes(s.add)
+        input.textContent = ''; labels = [...labels, s.add]; drawTapes(s.add)
       }
       if (s.drop) {
         const el = tapesEl.querySelector(`[data-t="${CSS.escape(s.drop)}"]`); if (el) el.classList.add('peeling')
@@ -1195,27 +1190,6 @@ export function mountLanding(ROOT, api) {
         const first = await rank(labels, mode); if (!stopped) render(first, true)
       }
     }
-
-    // ---- the visitor's turn ----
-    let seq = 0
-    async function rerank() {
-      if (broken) return
-      const my = ++seq
-      try { const next = await rank(labels, mode); if (my === seq) render(next, true) } catch { /* keep the last good order */ }
-    }
-    tabs.forEach((t) => t.addEventListener('click', () => { if (broken || t.dataset.mode === mode) return; stop(); showMode(t.dataset.mode, true); rerank() }))
-    input.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' || broken) return
-      e.preventDefault()
-      const v = input.value.trim().toLowerCase()
-      input.value = ''
-      if (!v || labels.includes(v)) return
-      labels = [...labels, v]; drawTapes(v); rerank()
-    })
-    tapesEl.addEventListener('click', (e) => {
-      const b = e.target.closest('.tape'); if (!b || broken) return
-      labels = labels.filter((x) => x !== b.dataset.t); drawTapes(); rerank()
-    })
 
     onWin('resize', () => {
       for (const t of stubs.values()) if (t.rank >= 0) { t.m = null; t.x = t.tx = slot(t.rank) }
@@ -1242,7 +1216,6 @@ export function mountLanding(ROOT, api) {
       broken = true
       render(items, false, true)
       stage.classList.add('broken')
-      for (const el of [...tabs, input]) el.setAttribute('aria-disabled', 'true')
     })
   }
 

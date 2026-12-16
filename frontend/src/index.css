@@ -562,6 +562,17 @@
     color: var(--color-cream);
   }
 
+  /* Tier one, cream: a second slab beside the orange one, for an action
+     worth noticing that isn't the main one (Browse ingredients). */
+  .btn-cream {
+    background: var(--color-cream);
+    color: var(--color-tape-ink);
+  }
+
+  .btn-cream:hover {
+    background: var(--color-paper);
+  }
+
   /* On paper, the quiet button is printed. */
   .paper .btn-quiet {
     color: var(--color-print);

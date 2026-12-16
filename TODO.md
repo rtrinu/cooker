@@ -16,16 +16,20 @@ day or more.
 | 6 | ~~Finder filters: calories, protein, diet (now including halal), cuisine~~ (done) | Finder feature | M |
 | 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
 | 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
-| 8 | Smaller issues found along the way (see below) | Low | S each |
-| 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
-| 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
 | 11 | Diet tags wrong when the ingredient list is missing lines (Gold Rush is "halal" but uses bourbon) | Trust in the diet filters | M |
-| 12 | Landing page: no card flip in the "Only numbers someone measured" animation | Calmer homepage | S |
+| 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
 | 13 | Landing page: example kitchen not interactive, and clearly labelled as an example | Less confusion on the homepage | S |
 | 14 | Make "Browse ingredients" more prominent | More people find the ingredient browser | S |
 | 15 | Estimated time to make each recipe | Helps people choose what to cook | M–L |
+| 12 | Landing page: no card flip in the "Only numbers someone measured" animation | Calmer homepage | S |
+| 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
+| 8 | Smaller issues found along the way (see below) | Low | S each |
 
 Notes on the order:
+- **Open items are listed by priority, not by number.** #11 first: a wrong
+  diet tag can mislead someone who avoids alcohol or pork. #10 builds on the
+  same ingredient checks, so it follows. #13, #14 and #12 are quick and ship
+  together. #9 waits until the site has real users.
 - **#1 before #6.** Most recipes have no per-serving figure, so a calories or
   protein filter in the Finder would hide almost everything until #1 and #5
   are done.
