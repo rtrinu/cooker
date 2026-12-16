@@ -142,6 +142,13 @@ class ClassifyTests(SimpleTestCase):
             ["pork", "alcohol", "shellfish"],
         )
 
+    def test_pork_sausages_unless_the_line_names_another_meat(self):
+        for line in ("21 ounces bulk Italian sausage", "1 pound breakfast sausage", "2 bratwursts"):
+            self.assertEqual(contains(line), ["pork"], line)
+        for line in ("1 pound turkey Italian sausage", "1 pound beef kielbasa",
+                     "1 package chicken andouille sausage", "1 pound chicken sausage"):
+            self.assertEqual(contains(line), [], line)
+
     def test_contains_ignores_vinegars_extracts_and_oyster_mushrooms(self):
         self.assertEqual(
             contains(
@@ -189,6 +196,27 @@ class DietStorageTests(TestCase):
         self.assertEqual(carbonara.diet, ["dairy-free", "nut-free"])
         self.assertEqual(carbonara.diet_contains, ["pork"])
         self.assertIn("recipes=2", output.getvalue())
+
+    def test_spirits_only_the_method_names_block_halal(self):
+        # Gold Rush lost its bourbon line on import; the method still pours it.
+        cocktail = self.recipe("Gold Rush", "1/4 cup honey", "2 tablespoons water")
+        cocktail.directions = "Add bourbon, honey syrup and lemon juice. Shake."
+        cocktail.save()
+        bread = self.recipe("Focaccia", "4 cups flour", "1 packet yeast")
+        bread.directions = "The top of the bowl should look like a foamy beer."
+        bread.save()
+        eggs = self.recipe("Scotch Eggs", "4 eggs", "1 pound ground beef")
+        eggs.directions = "Make the scotch eggs."
+        eggs.save()
+
+        call_command("compute_diet", stdout=StringIO())
+
+        for recipe in (cocktail, bread, eggs):
+            recipe.refresh_from_db()
+        self.assertFalse(cocktail.is_halal)
+        self.assertEqual(cocktail.diet_contains, ["alcohol"])
+        self.assertTrue(bread.is_halal)
+        self.assertTrue(eggs.is_halal)
 
     def test_compute_diet_dry_run_writes_nothing(self):
         salad = self.recipe("Bean Salad", "1 can black beans")

@@ -191,6 +191,22 @@ FOODS = {
                r"zinfandel", r"sauvignon", r"sake", r"mirin", r"riesling", r"madeira",
                r"shaoxing"),
     ),
+    # Spirits and beer the steps pour in. A list that lost the line would
+    # otherwise let a bourbon cocktail pass as alcohol-free (and halal).
+    "spirits": (
+        _words(r"bourbon(?! vanilla)", r"whiske?y", r"scotch(?! bonnet| eggs?)", r"rum(?! extract| flavou?r)",
+               r"vodka", r"gin", r"tequila", r"mezcal", r"brandy", r"cognac", r"liqueurs?",
+               r"schnapps", r"amaretto(?! cookies?)", r"kahlua", r"triple sec", r"cointreau",
+               r"grand marnier", r"limoncello", r"irish cream", r"bitters"),
+        _words(r"bourbon", r"whiske?y", r"scotch", r"rum", r"vodka", r"gin", r"tequila",
+               r"mezcal", r"brandy", r"cognac", r"liqueurs?", r"schnapps", r"amaretto",
+               r"kahlua", r"triple sec", r"cointreau", r"grand marnier", r"limoncello",
+               r"irish cream", r"bitters", r"spirits?", r"liquor", r"alcohol", r"\w+ extract"),
+    ),
+    "beer": (
+        _words(r"(?<!root )(?<!ginger )(?<!non-alcoholic )(?<!foamy )beers?", r"lager", r"stout"),
+        _words(r"beers?", r"ales?", r"lager", r"stout", r"pilsner", r"ipa"),
+    ),
     "cinnamon": (
         _words(r"cinnamon"),
         _words(r"cinnamon", r"pumpkin pie spice", r"apple pie spice", r"spice", r"five[- ]spice"),
@@ -254,6 +270,8 @@ IGNORED = re.compile(
             r"potato starch|apple cider|bacon (?:grease|drippings|fat|bits))\b",
             r"\b(?:sugar|dairy|egg|gluten|nut|flour|yeast)[- ](?:free|snap peas?)\b",
             r"\b(?:without|no|not|avoid|omit|don't)\b[^.,;!]*",
+            # The cook's drink, not the recipe's: "drink one beer, then flip".
+            r"\bdrink(?:s|ing)? (?:a |one |another |the )?beers?\b",
         )
     )
 )

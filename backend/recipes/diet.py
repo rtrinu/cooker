@@ -40,6 +40,9 @@ MEAT_FREE_MARKERS = re.compile(
 PORK = _words(
     r"pork", r"bacon", r"ham", r"hams", r"prosciutto", r"pancetta", r"lard",
     r"chorizo", r"pepperoni", r"salami", r"guanciale", r"spare ?ribs",
+    # Sausages that are pork unless the line says otherwise.
+    r"italian sausages?", r"breakfast sausages?", r"bratwursts?", r"kielbasa",
+    r"andouille", r"mortadella",
 )
 SHELLFISH = _words(
     r"shrimps?", r"prawns?", r"crabs?", r"crabmeat", r"lobsters?",
@@ -154,7 +157,7 @@ ALCOHOL = re.compile(
         r"liqueur", r"sherry", r"sake", r"mirin", r"champagne", r"prosecco",
         r"vermouth", r"kahlua", r"amaretto", r"schnapps", r"hard cider",
         r"marsala", r"port", r"triple sec", r"grand marnier", r"cointreau",
-        r"mezcal", r"scotch", r"irish cream",
+        r"mezcal", r"scotch", r"irish cream", r"spirits", r"limoncello",
     )
 )
 ALCOHOL_EXEMPT = re.compile(
@@ -176,7 +179,8 @@ NOT_HALAL_EXEMPT = re.compile(
     r"(?:gelatine?|marshmallows?)|agar(?:[- ]agar)?|blood orange)\b"
 )
 PORK_EXEMPT = re.compile(r"\b(?:turkey (?:bacon|ham)|vegetarian[^,;]*|vegan[^,;]*|"
-                         r"(?:beef|turkey|chicken) pepperoni)\b")
+                         r"(?:beef|turkey|chicken|lamb|halal)(?: italian| breakfast)? "
+                         r"(?:pepperoni|sausages?|bratwursts?|kielbasa|andouille|mortadella))\b")
 
 
 @dataclass

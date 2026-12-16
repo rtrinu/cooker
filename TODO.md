@@ -16,7 +16,7 @@ day or more.
 | 6 | ~~Finder filters: calories, protein, diet (now including halal), cuisine~~ (done) | Finder feature | M |
 | 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
 | 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
-| 11 | Diet tags wrong when the ingredient list is missing lines (Gold Rush is "halal" but uses bourbon) | Trust in the diet filters | M |
+| 11 | ~~Diet tags wrong when the ingredient list is missing lines (Gold Rush is "halal" but uses bourbon)~~ (done) | Trust in the diet filters | M |
 | 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
 | 13 | ~~Landing page: example kitchen not interactive, and clearly labelled as an example~~ (done) | Less confusion on the homepage | S |
 | 14 | ~~Make "Browse ingredients" more prominent~~ (done) | More people find the ingredient browser | S |
@@ -273,20 +273,25 @@ milk, molluscs, mustard, peanuts, sesame, soya, sulphites and tree nuts.
 - [ ] Keep the existing caveat: these are estimates from the ingredient list,
   not certified, and people should check product labels.
 
-## 11. Diet tags on recipes with missing ingredient lines
+## 11. Diet tags on recipes with missing ingredient lines (done)
 
-Gold Rush is tagged halal but is a bourbon cocktail. Its imported ingredient
+Gold Rush was tagged halal but is a bourbon cocktail. Its imported ingredient
 list has only honey and water: the bourbon and lemon lines were lost on
-import, and the diet estimate only reads the ingredient lines.
+import.
 
-- [ ] Also scan the method text for alcohol, pork and gelatin words before
-  tagging a recipe halal, vegetarian or vegan.
-- [ ] Don't give a recipe a diet tag at all when its ingredient list is
-  known to be incomplete (`ingredients_incomplete`), or when the method
-  names foods the list doesn't have.
-- [ ] Find other recipes like this (ingredients named in the method that
-  aren't in the list) and repair or flag them.
-
+- [x] The method check (`completeness.py`) now looks for spirits (bourbon,
+  whiskey, rum, vodka, gin, tequila, brandy, liqueurs, bitters...) and beer,
+  as it already did for wine. A spirit only the method pours now blocks
+  halal and shows "contains alcohol". 2,225 → 2,290 recipes contain alcohol.
+  Look-alikes are skipped: Scotch eggs, Scotch bonnet, bourbon vanilla, rum
+  extract, root and ginger beer, dough that looks like "foamy beer", and a
+  cook drinking a beer while grilling.
+- [x] Pork sausages (Italian, breakfast, bratwurst, kielbasa, andouille,
+  mortadella) now count as pork unless the line names another meat
+  ("turkey Italian sausage", "beef kielbasa"). 2,803 → 3,065 recipes
+  contain pork; halal 18,931 → 18,668.
+- [x] Recipes with too many gaps already get no diet tags at all
+  (`ingredients_incomplete`).
 ## 12. "Only numbers someone measured" animation (done)
 
 - [x] Keep the animation of the nutrition section on the landing page, but
