@@ -19,6 +19,11 @@ day or more.
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 | 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
 | 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
+| 11 | Diet tags wrong when the ingredient list is missing lines (Gold Rush is "halal" but uses bourbon) | Trust in the diet filters | M |
+| 12 | Landing page: no card flip in the "Only numbers someone measured" animation | Calmer homepage | S |
+| 13 | Landing page: example kitchen not interactive, and clearly labelled as an example | Less confusion on the homepage | S |
+| 14 | Make "Browse ingredients" more prominent | More people find the ingredient browser | S |
+| 15 | Estimated time to make each recipe | Helps people choose what to cook | M–L |
 
 Notes on the order:
 - **#1 before #6.** Most recipes have no per-serving figure, so a calories or
@@ -263,4 +268,45 @@ milk, molluscs, mustard, peanuts, sesame, soya, sulphites and tree nuts.
   eggs, milk and so on).
 - [ ] Keep the existing caveat: these are estimates from the ingredient list,
   not certified, and people should check product labels.
+
+## 11. Diet tags on recipes with missing ingredient lines
+
+Gold Rush is tagged halal but is a bourbon cocktail. Its imported ingredient
+list has only honey and water: the bourbon and lemon lines were lost on
+import, and the diet estimate only reads the ingredient lines.
+
+- [ ] Also scan the method text for alcohol, pork and gelatin words before
+  tagging a recipe halal, vegetarian or vegan.
+- [ ] Don't give a recipe a diet tag at all when its ingredient list is
+  known to be incomplete (`ingredients_incomplete`), or when the method
+  names foods the list doesn't have.
+- [ ] Find other recipes like this (ingredients named in the method that
+  aren't in the list) and repair or flag them.
+
+## 12. "Only numbers someone measured" animation
+
+- [ ] Keep the animation of the nutrition section on the landing page, but
+  drop the card turning over. The numbers can change in place.
+
+## 13. Example kitchen on the landing page
+
+- [ ] Make the example kitchen read-only: no removing labels, no adding, no
+  ticking boxes on the tickets.
+- [ ] Label it clearly as an example ("Example kitchen"), with the button
+  to the Finder as the way to use your own ingredients.
+
+## 14. Browse ingredients
+
+- [ ] Make "Browse ingredients" more prominent in the Finder (and next to
+  the ingredient input elsewhere), e.g. a proper button beside the input
+  rather than a small link, so people know they can pick from a list.
+
+## 15. Time to make
+
+- [ ] Show an estimated total time (prep plus cook) on recipe pages and
+  cards. Use the source's own times where the import has them; otherwise
+  estimate from the method (stated times like "bake 30 minutes", plus a
+  per-step allowance), marked as an estimate.
+- [ ] A time filter ("under 30 minutes") in the Finder and on the Recipes
+  page.
 
