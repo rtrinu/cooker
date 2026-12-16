@@ -43,10 +43,7 @@ export default function RecipeListItem({
         {figures ? (
           <span className="font-bold text-print tabular-nums">
             {figures.mark && `${figures.mark} `}
-            {Math.round(figures.values.kcal)} kcal ·{' '}
-            {figures.mark && `${figures.mark} `}
-            {Math.round(figures.values.protein_g)} g protein ·{' '}
-            {figures.label.toLowerCase()}
+            {Math.round(figures.values.kcal)} kcal · {figures.label.toLowerCase()}
           </span>
         ) : (
           <span>{recipe.nutrition ? 'weight not measured' : 'kcal not measured'}</span>

@@ -34,7 +34,7 @@ export function Breadcrumb({
 type PageHeroProps = {
   crumb: string
   title: string
-  intro: ReactNode
+  intro?: ReactNode
   // Beside the title, on its baseline: a count, say.
   aside?: ReactNode
   children?: ReactNode
@@ -56,7 +56,7 @@ export default function PageHero({
           <h1 className="hero-rise h-poster max-w-[14ch] text-cream">{title}</h1>
           {aside}
         </div>
-        <p className="mt-6 max-w-[34ch] text-lead text-cream">{intro}</p>
+        {intro && <p className="mt-6 max-w-[34ch] text-lead text-cream">{intro}</p>}
         {children}
       </header>
     </>

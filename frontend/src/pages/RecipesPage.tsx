@@ -102,7 +102,6 @@ export default function RecipesPage() {
           <PageHero
             crumb="Recipes"
             title="Recipes"
-            intro="Search every recipe by name, then narrow the list by category, cuisine, diet, calories and protein. Open one to see its ingredients, method, nutrition and original source."
             aside={
               <p className="hero-rise ml-auto pb-[0.3em] text-right text-cream-soft">
                 <span aria-live="polite" className="sr-only">
@@ -201,9 +200,23 @@ export default function RecipesPage() {
               </div>
             </fieldset>
 
-            <div className="mt-7 border-t-2 print-rule border-dashed pt-5">
-              <NutritionRanges params={params} setParams={setParams} />
-            </div>
+            <details
+              open={hasNutritionFilters || undefined}
+              className="group mt-7 border-t-2 print-rule border-dashed pt-3"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+                <span className="dots text-[0.9375rem]">Nutrition</span>
+                <span
+                  aria-hidden="true"
+                  className="font-sans text-lead leading-none transition-transform group-open:rotate-180"
+                >
+                  ▾
+                </span>
+              </summary>
+              <div className="pb-2 pt-2">
+                <NutritionRanges params={params} setParams={setParams} heading={false} />
+              </div>
+            </details>
 
             {hasFilters && (
               <button

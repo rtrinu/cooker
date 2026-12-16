@@ -10,9 +10,12 @@ import RangeSlider, { type RangeValue } from './RangeSlider'
 export default function NutritionRanges({
   params,
   setParams,
+  heading = true,
 }: {
   params: URLSearchParams
   setParams: SetURLSearchParams
+  // Off when a surrounding dropdown already says "Nutrition".
+  heading?: boolean
 }) {
   const basis = readBasis(params)
   const bounds = BOUNDS[basis]
@@ -71,7 +74,7 @@ export default function NutritionRanges({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="dots text-[0.9375rem]">Nutrition</p>
+        {heading && <p className="dots text-[0.9375rem]">Nutrition</p>}
         <div role="group" aria-label="Nutrition basis" className="flex gap-2">
           {BASES.map((item) => (
             <button
