@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import RecipeName from './RecipeName'
 import type { FinderRecipe } from '../api/client'
 import { incompleteNote } from '../lib/diet'
+import { photoCaption } from '../lib/photo'
 import { taxonomyLabel } from '../lib/labels'
 import { basisFigures } from '../lib/nutrition'
 import type { Basis } from '../lib/nutritionBasis'
@@ -53,6 +54,25 @@ export default function FinderResultCard({
           <span>No {String(rank).padStart(2, '0')}</span>
           {recipe.servings ? <span>Serves {recipe.servings}</span> : null}
         </p>
+
+        {recipe.photo && (
+          <div className="relative mt-4 aspect-[16/9] overflow-hidden bg-print/8">
+            <img
+              src={recipe.photo.url}
+              alt=""
+              title={photoCaption(recipe.photo)}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="size-full object-cover"
+            />
+            {recipe.photo.kind !== 'recipe' && (
+              <span className="absolute left-2 top-2 bg-print px-2 py-1 text-[0.6875rem] font-bold uppercase tracking-wide text-paper">
+                Example
+              </span>
+            )}
+          </div>
+        )}
 
         <h3 className="h-title mt-4 text-[1.625rem]"><RecipeName name={recipe.name} /></h3>
         {categoryLine && (
