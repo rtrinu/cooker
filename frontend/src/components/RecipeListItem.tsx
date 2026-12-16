@@ -31,17 +31,22 @@ export default function RecipeListItem({
     .filter(Boolean)
     .map(taxonomyLabel)
 
+  // Fixed columns, so every line's calories sit at the same place: name,
+  // category, calories (right-aligned), arrow. Small screens stack them.
   return (
     <Link
       to={target}
-      className="group grid min-h-16 gap-x-6 gap-y-1.5 px-5 py-4 transition-colors -outline-offset-3 hover:bg-mark/10 focus-visible:bg-mark/10 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline md:px-8 md:py-5"
+      className="group grid min-h-16 gap-x-6 gap-y-1.5 px-5 py-4 transition-colors -outline-offset-3 hover:bg-mark/10 focus-visible:bg-mark/10 md:grid-cols-[minmax(0,1fr)_minmax(0,10rem)_12.5rem_1.25rem] md:items-baseline md:px-8 md:py-5"
     >
       <h3 className="h-title min-w-0 text-[clamp(1.3125rem,1.15rem+0.5vw,1.625rem)]">
         <RecipeName name={recipe.name} />
       </h3>
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft md:justify-end">
+      <span className="min-w-0 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft">
+        {facets.join(' · ')}
+      </span>
+      <span className="flex flex-col gap-1 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft md:items-end md:text-right">
         {figures ? (
-          <span className="font-bold text-print tabular-nums">
+          <span className="whitespace-nowrap font-bold text-print tabular-nums">
             {figures.mark && `${figures.mark} `}
             {Math.round(figures.values.kcal)} kcal · {figures.label.toLowerCase()}
           </span>
@@ -53,14 +58,13 @@ export default function RecipeListItem({
             {label}
           </span>
         ))}
-        {facets.length > 0 && <span>{facets.join(' · ')}</span>}
-        <span
-          aria-hidden="true"
-          className="font-sans text-lead leading-none text-print transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1"
-        >
-          →
-        </span>
-      </div>
+      </span>
+      <span
+        aria-hidden="true"
+        className="hidden font-sans text-lead leading-none text-print transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1 md:block"
+      >
+        →
+      </span>
     </Link>
   )
 }
