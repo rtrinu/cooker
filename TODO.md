@@ -17,7 +17,7 @@ day or more.
 | 6b | ~~Skeleton loading wherever something takes long to load~~ (done) | Homepage rail and labels, recipe page, ingredient browser | S–M |
 | 7 | ~~Janky rail dragging with the mouse~~ (done) | Homepage feel | M |
 | 11 | ~~Diet tags wrong when the ingredient list is missing lines (Gold Rush is "halal" but uses bourbon)~~ (done) | Trust in the diet filters | M |
-| 10 | Allergen warnings for the 14 major allergens, and links to allergen-free recipes | Safety for anyone with an allergy | M–L |
+| 10 | ~~Allergen warnings for the 14 major allergens, and links to allergen-free recipes~~ (done) | Safety for anyone with an allergy | M–L |
 | 13 | ~~Landing page: example kitchen not interactive, and clearly labelled as an example~~ (done) | Less confusion on the homepage | S |
 | 14 | ~~Make "Browse ingredients" more prominent~~ (done) | More people find the ingredient browser | S |
 | 15 | Estimated time to make each recipe | Helps people choose what to cook | M–L |
@@ -253,25 +253,30 @@ have cooked and liked are easier to find and more likely to be trusted.
   what the user can actually cook.
 - [ ] Guard against abuse: rate limits, and no likes from the same user twice.
 
-## 10. Allergen warnings
+## 10. Allergen warnings (done)
 
-Today the diet estimate tags dairy-free, gluten-free and nut-free, and warns
-about pork, alcohol and shellfish. Extend it to the 14 major allergens in UK
-and EU law: celery, cereals containing gluten, crustaceans, eggs, fish, lupin,
-milk, molluscs, mustard, peanuts, sesame, soya, sulphites and tree nuts.
+The 14 major allergens in UK and EU law: celery, cereals containing gluten,
+crustaceans, eggs, fish, lupin, milk, molluscs, mustard, peanuts, sesame,
+soya, sulphites and tree nuts.
 
-- [ ] Detect each allergen from the ingredient lines in `diet.py`, with the
-  same care over look-alikes it already takes ("coconut milk" is not milk,
-  "peanut butter" is not butter but is peanuts).
-- [ ] Show a "Contains" line on the recipe page listing every allergen found,
-  and a short marker on Finder and recipe-list cards.
-- [ ] When a recipe contains an allergen, link to similar recipes without it,
-  e.g. "Contains eggs · see egg-free brownies", matched on the same dish or
-  category.
-- [ ] An allergen filter in the Finder and on the Recipes page ("free from"
-  eggs, milk and so on).
-- [ ] Keep the existing caveat: these are estimates from the ingredient list,
-  not certified, and people should check product labels.
+- [x] `recipes/allergens.py` detects each one from the ingredient lines and
+  the foods only the method names, reusing the diet rules' look-alike
+  handling ("coconut milk" is not milk, peanuts are not tree nuts, soybean
+  oil is exempt, "dashi kombu" is kelp). Stored on `Recipe.allergen_codes`
+  by `compute_diet` and the importers. Counts: milk 15,359, gluten 14,981,
+  eggs 9,099, tree nuts 3,069, sulphites 2,406, soya 1,609, fish 1,583,
+  celery 1,560, mustard 1,297, sesame 758, crustaceans 723, peanuts 689,
+  molluscs 271, lupin 0.
+- [x] An "Allergens" panel on the recipe page: "Contains" stamps, or "none
+  of the 14 found" (with a warning when the list looks incomplete), and a
+  note to check labels.
+- [x] "Contains ..." on Finder cards.
+- [x] Links to allergen-free alternatives: each allergen on the recipe page
+  links to recipes in the same category without it.
+- [x] A "Free from" filter in the Finder and on the Recipes page (API:
+  `free_from`). It also leaves out recipes whose list looks incomplete.
+- [ ] Maybe: a marker on Recipes-page list lines (kept off for now; the
+  lines show only the name, category and calories).
 
 ## 11. Diet tags on recipes with missing ingredient lines (done)
 

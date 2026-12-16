@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import RecipeName from './RecipeName'
 import type { FinderRecipe } from '../api/client'
+import { allergenLabel } from '../lib/allergens'
 import { incompleteNote } from '../lib/diet'
 import { photoCaption } from '../lib/photo'
 import { taxonomyLabel } from '../lib/labels'
@@ -78,6 +79,12 @@ export default function FinderResultCard({
         {categoryLine && (
           <p className="mt-1 text-[0.8125rem] uppercase tracking-wide text-print-soft">
             {categoryLine}
+          </p>
+        )}
+        {recipe.allergens.length > 0 && (
+          <p className="mt-2 text-[0.8125rem] text-stamp">
+            <span className="font-bold uppercase">Contains</span>{' '}
+            {recipe.allergens.map(allergenLabel).join(', ').toLowerCase()}
           </p>
         )}
 

@@ -10,6 +10,7 @@ import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { byLabel, taxonomyLabel } from '../lib/labels'
+import { ALLERGENS, parseAllergens, toggleAllergen } from '../lib/allergens'
 import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
 import { nutritionFilterCount, nutritionLimits, readBasis } from '../lib/nutritionBasis'
@@ -25,6 +26,8 @@ export default function RecipesPage() {
   const cuisine = params.get('cuisine') ?? ''
   const diets = parseDiets(params.get('diet'))
   const diet = diets.join(',')
+  const freeFromList = parseAllergens(params.get('free_from'))
+  const freeFrom = freeFromList.join(',')
   const page = Math.max(1, Number(params.get('page') ?? '1') || 1)
 
   // On the whole recipe or per 100 g: per serving could judge almost no
@@ -41,6 +44,7 @@ export default function RecipesPage() {
         category,
         cuisine,
         diet,
+        freeFrom,
         basis,
         kcalMin,
         kcalMax,
@@ -58,6 +62,7 @@ export default function RecipesPage() {
         category,
         cuisine,
         diet,
+        freeFrom,
         ...limits,
         page,
         pageSize: PAGE_SIZE,
@@ -92,7 +97,7 @@ export default function RecipesPage() {
 
   const hasNutritionFilters = nutritionFilterCount(params) > 0
   const hasFilters =
-    Boolean(q || category || cuisine || diet) || hasNutritionFilters
+    Boolean(q || category || cuisine || diet || freeFrom) || hasNutritionFilters
   const total = recipes.data?.count
 
   return (
@@ -199,6 +204,42 @@ export default function RecipesPage() {
                 ))}
               </div>
             </fieldset>
+
+            <details
+              open={freeFrom ? true : undefined}
+              className="group mt-7 border-t-2 print-rule border-dashed pt-3"
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">
+                <span className="dots text-[0.9375rem]">
+                  Free from{freeFromList.length > 0 ? ` (${freeFromList.length})` : ''}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="font-sans text-lead leading-none transition-transform group-open:rotate-180"
+                >
+                  ▾
+                </span>
+              </summary>
+              <div className="flex flex-wrap gap-2 pt-3">
+                {ALLERGENS.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    aria-pressed={freeFromList.includes(item.value)}
+                    onClick={() =>
+                      updateParam('free_from', toggleAllergen(freeFromList, item.value))
+                    }
+                    className="print-toggle"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-small text-print-soft">
+                Leaves out recipes whose ingredients name the allergen, and
+                recipes whose ingredient list looks incomplete. Check labels.
+              </p>
+            </details>
 
             <details
               open={hasNutritionFilters || undefined}

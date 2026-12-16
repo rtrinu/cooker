@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { SetURLSearchParams } from 'react-router-dom'
 import { getStats } from '../api/client'
+import { ALLERGENS, parseAllergens, toggleAllergen } from '../lib/allergens'
 import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
 import { byLabel, taxonomyLabel } from '../lib/labels'
 import { activeFilterCount, FILTER_KEYS } from '../lib/finderFilters'
@@ -18,6 +19,7 @@ export default function FinderFilters({
   const [open, setOpen] = useState(count > 0)
   const stats = useQuery({ queryKey: ['stats'], queryFn: getStats, enabled: open })
   const diets = parseDiets(params.get('diet'))
+  const freeFrom = parseAllergens(params.get('free_from'))
   const cuisine = params.get('cuisine') ?? ''
 
   function update(key: string, value: string) {
@@ -81,6 +83,27 @@ export default function FinderFilters({
                 </button>
               ))}
             </div>
+          </fieldset>
+
+          <fieldset className="md:col-span-2 md:row-start-2">
+            <legend className="dots float-left w-full text-[0.9375rem]">Free from</legend>
+            <div className="clear-left flex flex-wrap gap-2 pt-4">
+              {ALLERGENS.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  aria-pressed={freeFrom.includes(item.value)}
+                  onClick={() => update('free_from', toggleAllergen(freeFrom, item.value))}
+                  className="print-toggle"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-small text-print-soft">
+              Leaves out recipes whose ingredients name the allergen, and
+              recipes whose ingredient list looks incomplete. Check labels.
+            </p>
           </fieldset>
 
           <div>

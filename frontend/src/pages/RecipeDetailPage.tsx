@@ -15,6 +15,7 @@ import {
   mayHaveRennet,
   incompleteNote,
 } from '../lib/diet'
+import { ALLERGEN_NOTE, allergenLabel } from '../lib/allergens'
 import { FRYING_NOTE, isFryingFat } from '../lib/frying'
 import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
@@ -201,6 +202,56 @@ export default function RecipeDetailPage() {
                 .filter(Boolean)
                 .join(' · ')}
             />
+
+            <section
+              aria-labelledby="allergens-heading"
+              className="paper rotate-[0.2deg] px-6 py-7 md:px-8"
+            >
+              <h2 id="allergens-heading" className="h-title">
+                Allergens
+              </h2>
+              {data.allergens.length > 0 ? (
+                <>
+                  <p className="mt-4 text-small font-semibold">Contains</p>
+                  <ul className="mt-2 flex flex-wrap gap-2 font-print text-[0.8125rem] font-bold uppercase tracking-wide">
+                    {data.allergens.map((item) => (
+                      <li
+                        key={item}
+                        className="px-3 py-2 text-stamp shadow-[inset_0_0_0_2px_var(--color-stamp)]"
+                      >
+                        {allergenLabel(item)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-5 text-small font-semibold">
+                    {data.category
+                      ? `${taxonomyLabel(data.category)} recipes without:`
+                      : 'Recipes without:'}
+                  </p>
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small">
+                    {data.allergens.map((item) => {
+                      const query = new URLSearchParams({ free_from: item })
+                      if (data.category) query.set('category', data.category)
+                      return (
+                        <li key={item}>
+                          <Link to={`/recipes?${query}`} className="print-link">
+                            {allergenLabel(item).toLowerCase()}{' '}
+                            <span aria-hidden="true">→</span>
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </>
+              ) : (
+                <p className="mt-4 text-small font-semibold">
+                  {data.ingredients_incomplete
+                    ? 'None found, but this ingredient list looks incomplete, so it can’t be relied on.'
+                    : 'None of the 14 major allergens found in the ingredient list.'}
+                </p>
+              )}
+              <p className="mt-4 text-small text-print-soft">{ALLERGEN_NOTE}</p>
+            </section>
 
             {(data.diet.length > 0 || data.diet_contains.length > 0) && (
               <section
