@@ -1,4 +1,5 @@
 import { WALL_FS, WALL_VS } from './wallShader.js'
+import { nameParts } from '../lib/recipeName.ts'
 import { DEMO, ctaText, decidingRule, finderHref, pickDemo, tieRules } from './rules.ts'
 // The homepage's kitchen pass: tickets on a rail ranked by the app's finder,
 // a WebGL tile wall lit by heat lamps, and one evening's service as you
@@ -30,6 +31,8 @@ export function mountLanding(ROOT, api) {
   const plural = (n, one, many) => (n === 1 ? one : many)
   const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1)
   const title = (s) => s.replace(/’/g, "'")
+  // a quoted nickname or pun in a name is set in italics, without its quotes
+  const nameHTML = (s) => nameParts(title(s)).map((p) => (p.em ? `<em>${esc(p.text)}</em>` : esc(p.text))).join('')
   // Serving sizes as the card gives them ("1-cup", "2 wraps"); some cards give none.
   const sizeOf = (r) => (/[0-9½¼¾⅓⅔]/.test(r.size || '') ? r.size.replace(/-/g, ' ') : '')
   const serving = (r) => (sizeOf(r) ? 'per ' + sizeOf(r) : 'per serving')
@@ -180,7 +183,7 @@ export function mountLanding(ROOT, api) {
     if (lines.length > max) { more = `<li class="more-lines"><i></i><span>+ ${lines.length - (max - 1)} more you have</span></li>`; lines = lines.slice(0, max - 1) }
     const buy = hit.toBuy === 0 ? '<div class="buy ready"><b>0</b><span>to buy</span><span class="stamp-ready" aria-hidden="true">Ready</span></div>' : `<div class="buy"><b>${hit.toBuy}</b><span>to buy</span></div>`
     return `<div class="clip"></div><div class="tp"><div class="row"><span class="no">No ${no2(no)}</span><span>${r.serves ? 'Serves ' + r.serves : ''}</span></div><div class="rule"></div>
-  <h3>${esc(title(r.name))}</h3>${buy}<ul>${lines.join('')}${more}</ul>
+  <h3>${nameHTML(r.name)}</h3>${buy}<ul>${lines.join('')}${more}</ul>
   <div class="foot"><div class="rule"></div><div class="row"><span>${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) + (r.serves ? ' kcal a serving' : ' kcal, whole recipe') : 'kcal not measured'}</span><span>${sizeOf(r) ? esc(sizeOf(r)) : 'size not given'}</span></div><button type="button" class="link open${hit.toBuy === 0 ? ' go' : ''}" data-open="${r.slug}">${hit.toBuy === 0 ? 'Cook it: open the recipe' : 'Open the recipe'} <span aria-hidden="true">→</span></button></div></div>`
   }
   function emptyTicketHTML(kind) {
@@ -361,7 +364,7 @@ export function mountLanding(ROOT, api) {
     const cells = `<i class="meter"><i style="width:${pct}%"></i></i>`
     const tb = h.toBuy === 0 ? 'ready' : `${h.toBuy} to buy`
     return `<button type="button" class="stub${i === 0 ? ' lead1' : ''}${small ? ' small' : ' mini'}" data-open="${h.r.slug}" style="--sr:${((hash(h.r.slug) - 0.5) * 2.4).toFixed(2)}deg"><span class="clip"></span><span class="sp">
-  <span class="sno">No ${no2(i)}</span><span class="sname">${esc(title(h.r.name))}</span><span class="cells" aria-label="${got} of ${h.total} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
+  <span class="sno">No ${no2(i)}</span><span class="sname">${nameHTML(h.r.name)}</span><span class="cells" aria-label="${got} of ${h.total} ingredients in your kitchen">${cells}</span><span class="stb">${tb}</span></span></button>`
   }
   // The close: your top three, still on the rail after service.
   function renderClose() {
@@ -388,7 +391,7 @@ export function mountLanding(ROOT, api) {
     if (!r) return
     if (hits[0]) $('#panel-front').innerHTML = ticketHTML(hits[0], 0, 0)
     const g = (v) => (v == null ? '<span class="nm">not measured</span>' : `<b>${r.partial ? '≥ ' : ''}${Math.round(v * 10) / 10} g</b>`)
-    $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${esc(title(r.name))}</h3><div class="fact" style="border:0;padding-top:0">${r.serves || r.kcal == null ? `Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Whole recipe, serving count not given'}</div>
+    $('#panel').innerHTML = `<div class="back">Back of ticket No 01</div><h3>${nameHTML(r.name)}</h3><div class="fact" style="border:0;padding-top:0">${r.serves || r.kcal == null ? `Per serving${sizeOf(r) ? ` (${esc(sizeOf(r))})` : ''}` : 'Whole recipe, serving count not given'}</div>
   <div class="fact big"><span>Calories</span><span>${r.kcal != null ? (r.partial ? '≥ ' : '') + Math.round(r.kcal) : '–'}</span><div class="note-row n1" aria-hidden="true">${r.kcal == null ? 'no number until someone measures it' : 'added up from its ingredients'}</div></div>
   <div class="fact"><span>Protein</span>${g(r.protein)}</div><div class="fact"><span>Carbohydrate</span>${g(r.carbs)}</div>
   <div class="fact"><span>Fat</span>${g(r.fat)}</div><div class="fact"><span>Fiber</span>${g(r.fiber)}</div>
@@ -806,7 +809,7 @@ export function mountLanding(ROOT, api) {
     const my = ++sheetSeq
     const hit = hits.find((h) => h.r.slug === slug)
     const head = `<div class="sh-meta"><span>${hit ? `No ${no2(hits.indexOf(hit))} · off the rail` : 'Not on your rail yet'}</span><span class="sv">${r.serves ? 'Serves ' + r.serves : ''}</span></div>
-  <h2 id="sh-title">${esc(title(r.name))}</h2>`
+  <h2 id="sh-title">${nameHTML(r.name)}</h2>`
     $('#sh-body').innerHTML = head + '<p class="sh-wait">Fetching the card…</p>'
     lastFocus = document.activeElement
     $('#sheet').inert = false
@@ -1074,7 +1077,7 @@ export function mountLanding(ROOT, api) {
       const el = document.createElement('article')
       el.className = 'st'
       el.dataset.slug = ex.slug
-      el.innerHTML = `<span class="clip"></span><div class="p"><span class="no">No --</span><h4>${esc(title(ex.name))}</h4><span class="meter"><i></i></span><span class="tb"></span><span class="stamp" aria-hidden="true">Ready</span></div>`
+      el.innerHTML = `<span class="clip"></span><div class="p"><span class="no">No --</span><h4>${nameHTML(ex.name)}</h4><span class="meter"><i></i></span><span class="tb"></span><span class="stamp" aria-hidden="true">Ready</span></div>`
       railEl.appendChild(el)
       stubs.set(ex.slug, { el, x: 0, tx: 0, m: null, y: 0, th: 0, w: 0, h: 160, rank: -1, rest: (hash(ex.slug) - 0.5) * 0.05 })
     }
@@ -1127,7 +1130,7 @@ export function mountLanding(ROOT, api) {
       // the Finder ticket and the to-buy slip print from the same order
       const lead = next[0]
       // Only the lines that changed are reprinted; the rest of the paper stays.
-      reprint(fticket, next.map((d, i) => `<b>${esc(title(d.name))}</b>${i === 0 && !provisional && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}`), 'li', animate)
+      reprint(fticket, next.map((d, i) => `<b>${nameHTML(d.name)}</b>${i === 0 && !provisional && lead.have ? `<span class="chips">${lead.have.map((n) => `<i>${esc(n)}</i>`).join('')}${(lead.need || []).map((n) => `<i class="m">${esc(n)}</i>`).join('')}</span>` : ''}`), 'li', animate)
       reprint(slip, provisional || !lead.need ? [broken ? '—' : 'ranking…'] : lead.need.length ? lead.need.map((n) => esc(n)) : ['nothing: it\'s ready'], 'span', animate)
       // the rules for this tab, the bracket under the pair a rule decided
       const text = tieRules(mode)

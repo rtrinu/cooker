@@ -19,6 +19,8 @@ import { licenseLabel, taxonomyLabel } from '../lib/labels'
 import { formatWeight, nutritionWarnings } from '../lib/nutrition'
 import { splitPantry, termsTouch } from '../lib/pantry'
 import { usePageTitle } from '../lib/usePageTitle'
+import { plainName } from '../lib/recipeName'
+import RecipeName from '../components/RecipeName'
 
 // A pantry term covers a line when it touches either the recipe's wording
 // ("ketchup") or the food it was matched to ("Catsup").
@@ -39,7 +41,7 @@ export default function RecipeDetailPage() {
     queryFn: () => getRecipeBySlug(slug),
     enabled: Boolean(slug),
   })
-  usePageTitle(recipe.data?.name)
+  usePageTitle(recipe.data ? plainName(recipe.data.name) : undefined)
 
   if (recipe.isPending) {
     return (
@@ -142,12 +144,12 @@ export default function RecipeDetailPage() {
         <div className="shell pb-12 pt-6 md:pb-16">
           <Breadcrumb
             trail={[{ to: '/recipes', label: 'Recipes' }]}
-            current={data.name}
+            current={plainName(data.name)}
           />
 
           <header className="mt-4">
             <h1 className="hero-rise h-poster max-w-[18ch] text-cream">
-              {data.name}
+              <RecipeName name={data.name} />
             </h1>
 
             {data.description && (

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import RecipeName from './RecipeName'
 import type { NutritionLimits, RecipeList } from '../api/client'
 import { taxonomyLabel } from '../lib/labels'
 import { basisFigures, nutritionFlagLabel } from '../lib/nutrition'
@@ -36,7 +37,7 @@ export default function RecipeListItem({
       className="group grid min-h-16 gap-x-6 gap-y-1.5 px-5 py-4 transition-colors -outline-offset-3 hover:bg-mark/10 focus-visible:bg-mark/10 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline md:px-8 md:py-5"
     >
       <h3 className="h-title min-w-0 text-[clamp(1.3125rem,1.15rem+0.5vw,1.625rem)]">
-        {recipe.name}
+        <RecipeName name={recipe.name} />
       </h3>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 font-print text-[0.8125rem] uppercase tracking-wide text-print-soft md:justify-end">
         {figures ? (

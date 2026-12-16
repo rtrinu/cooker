@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import RecipeName from './RecipeName'
 import type { FinderRecipe } from '../api/client'
 import { incompleteNote } from '../lib/diet'
 import { taxonomyLabel } from '../lib/labels'
@@ -53,7 +54,7 @@ export default function FinderResultCard({
           {recipe.servings ? <span>Serves {recipe.servings}</span> : null}
         </p>
 
-        <h3 className="h-title mt-4 text-[1.625rem]">{recipe.name}</h3>
+        <h3 className="h-title mt-4 text-[1.625rem]"><RecipeName name={recipe.name} /></h3>
         {categoryLine && (
           <p className="mt-1 text-[0.8125rem] uppercase tracking-wide text-print-soft">
             {categoryLine}
