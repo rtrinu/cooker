@@ -3829,3 +3829,27 @@ class OpenRecipeArchiveImportCommandTests(TestCase):
         self.assertEqual(
             list(Recipe.objects.values_list("name", flat=True)), ["New"]
         )
+
+
+class UnquoteNameTests(TestCase):
+    def test_quotes_go_except_around_puns_and_imitation_meat(self):
+        from .titles import unquote_name
+
+        cases = {
+            '"Black Magic" Chocolate Chip Cookies': "Black Magic Chocolate Chip Cookies",
+            'Lime Cilantro Cauliflower "Rice"': "Lime Cilantro Cauliflower Rice",
+            'Sugar-Free "Sugar" Cookies with Sugar-Free "Sugar" Icing': "Sugar-Free Sugar Cookies with Sugar-Free Sugar Icing",
+            '"Spa"ctacular Frozen Grapes': '"Spa"ctacular Frozen Grapes',
+            '"Grate" Apple Crisp': '"Grate" Apple Crisp',
+            '"Fish" and Chips': '"Fish" and Chips',
+            "Plain Pancakes": "Plain Pancakes",
+            "'Got Some Crust' Macaroni and Cheese": "Got Some Crust Macaroni and Cheese",
+            "Air Fryer Keto Garlic Cheese 'Bread'": "Air Fryer Keto Garlic Cheese Bread",
+            "Charleston Shrimp 'n' Gravy": "Charleston Shrimp 'n' Gravy",
+            "'Nuff Said Maple Bacon Fudge": "'Nuff Said Maple Bacon Fudge",
+            "Mom's 'Sweet' Ribs": "Mom's Sweet Ribs",
+            "Flat Iron Steak Grilled to a 'Tea'": "Flat Iron Steak Grilled to a 'Tea'",
+        }
+        for name, expected in cases.items():
+            with self.subTest(name=name):
+                self.assertEqual(unquote_name(name), expected)

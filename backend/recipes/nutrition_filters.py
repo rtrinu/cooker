@@ -38,7 +38,11 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db.models.functions import Coalesce, NullIf
+from django.db.models.functions import Coalesce, NullIf, Replace
+
+# Names sort as read: a kept pun quote ("Grate" Apple Crisp) files under G,
+# not ahead of every name.
+NAME_ORDER = Replace("name", Value('"'), Value(""))
 
 TIERS = ("full", "lower_bound", "unknown")
 FULL, LOWER_BOUND, UNKNOWN = range(len(TIERS))
@@ -102,7 +106,7 @@ def apply_nutrition_filters(
         "protein": (protein_min, protein_max),
     }
     if all(value is None for pair in limits.values() for value in pair):
-        return recipes.order_by("name")
+        return recipes.order_by(NAME_ORDER, "name")
 
     recipes = recipes.annotate(
         tier_rank=Case(
@@ -176,5 +180,5 @@ def apply_nutrition_filters(
         output_field=IntegerField(),
     )
     return recipes.annotate(**flags, order_rank=order_rank).order_by(
-        "order_rank", "name"
+        "order_rank", NAME_ORDER, "name"
     )

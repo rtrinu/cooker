@@ -25,6 +25,7 @@ import json
 import re
 from collections import namedtuple
 
+from .titles import unquote_name
 from .openrecipearchive import (
     SLUG_MAX_LENGTH,
     TITLE_MAX_LENGTH,
@@ -190,7 +191,7 @@ def parse_row(row, categories=None):
     source_id = source_id_for(recipe_key(row))
 
     return KaggleRecipe(
-        title=title[:TITLE_MAX_LENGTH],
+        title=unquote_name(title)[:TITLE_MAX_LENGTH],
         slug=_slug_for(title, source_id),
         source_id=source_id,
         collection=COLLECTION,
