@@ -1,13 +1,14 @@
 // Calorie and protein limits work on one of two bases, both of which judge
-// almost every recipe: the whole dish, or per 100 g. (Few recipes say how many
-// they serve, so a per-serving limit could judge almost none.)
+// almost every recipe: per 100 g (the default, which compares a light salad
+// with a rich bake whatever the batch size) or the whole dish. Few recipes say
+// how many they serve, so a per-serving limit could judge almost none.
 import { readRange, type Bounds } from './range'
 
 export type Basis = 'whole' | 'per100g'
 
 export const BASES: { value: Basis; label: string }[] = [
-  { value: 'whole', label: 'Whole recipe' },
   { value: 'per100g', label: 'Per 100 g' },
+  { value: 'whole', label: 'Whole recipe' },
 ]
 
 // The top of each scale means no limit. Per 100 g: most recipes fall under
@@ -32,7 +33,7 @@ export const NUTRITION_KEYS = [
 ] as const
 
 export function readBasis(params: URLSearchParams): Basis {
-  return params.get('basis') === 'per100g' ? 'per100g' : 'whole'
+  return params.get('basis') === 'whole' ? 'whole' : 'per100g'
 }
 
 /** The API's nutrition arguments from the URL; a bound at its end is none. */

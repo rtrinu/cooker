@@ -59,7 +59,7 @@ export default function NutritionRanges({
     for (const key of ['kcal_min', 'kcal_max', 'protein_min', 'protein_max']) {
       updated.delete(key)
     }
-    if (next === 'whole') {
+    if (next === 'per100g') {
       updated.delete('basis')
     } else {
       updated.set('basis', next)
@@ -88,7 +88,7 @@ export default function NutritionRanges({
       </div>
       <div className="mt-4 grid gap-6 sm:grid-cols-2">
         <RangeSlider
-          label="Calories"
+          label={basis === 'per100g' ? 'Calories per 100 g' : 'Calories, whole recipe'}
           min={bounds.kcal.min}
           max={bounds.kcal.max}
           step={bounds.kcal.step}
@@ -97,7 +97,7 @@ export default function NutritionRanges({
           onChange={setKcalRange}
         />
         <RangeSlider
-          label="Protein"
+          label={basis === 'per100g' ? 'Protein per 100 g' : 'Protein, whole recipe'}
           min={bounds.protein.min}
           max={bounds.protein.max}
           step={bounds.protein.step}
