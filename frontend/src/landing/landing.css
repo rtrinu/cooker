@@ -385,6 +385,17 @@
 .landing .docket .why a{font-weight:600;text-underline-offset:4px;text-decoration-thickness:2px}
 
 /* close */
+.landing .faq{position:relative;color:#f6eadb;padding-block:calc(var(--band)*.45)}
+.landing .faq .sec-head h2{color:#f6eadb}.landing .faq .sec-head p{color:#e9dccb}
+.landing .faq-list{border-top:2px dashed rgba(246,234,219,.25);max-width:880px}
+.landing .faq details{border-bottom:2px dashed rgba(246,234,219,.25)}
+.landing .faq summary{display:flex;justify-content:space-between;align-items:baseline;gap:16px;min-height:56px;padding:14px 0;cursor:pointer;list-style:none;font:400 var(--t-lead)/1.3 var(--f-serif)}
+.landing .faq summary::-webkit-details-marker{display:none}
+.landing .faq summary::after{content:'+';flex:none;font:400 28px/1 var(--f-text);color:var(--heat);transition:transform .2s}
+.landing .faq details[open] summary::after{transform:rotate(45deg)}
+.landing .faq summary:hover{color:var(--heat)}
+.landing .faq details p{margin:0 0 18px;max-width:62ch;color:#e9dccb}
+@media (prefers-reduced-motion:reduce){.landing .faq summary::after{transition:none}}
 .landing .close{position:relative;isolation:isolate;overflow:hidden;color:#f6eadb;padding-block:calc(var(--band)*.3) calc(var(--band)*.6)}
 .landing .close-top{padding-bottom:0!important}
 .landing .close::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse min(620px,90vw) 300px at 50% 52%,rgba(255,140,50,.5),transparent 100%)}

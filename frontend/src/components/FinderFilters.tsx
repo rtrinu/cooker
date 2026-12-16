@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { SetURLSearchParams } from 'react-router-dom'
 import { getStats } from '../api/client'
-import { DIETS, ESTIMATE_NOTE, parseDiets, toggleDiet } from '../lib/diet'
+import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
 import { taxonomyLabel } from '../lib/labels'
 import { activeFilterCount, FILTER_KEYS } from '../lib/finderFilters'
 import NutritionRanges from './NutritionRanges'
@@ -81,7 +81,6 @@ export default function FinderFilters({
                 </button>
               ))}
             </div>
-            <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>
           </fieldset>
 
           <div>

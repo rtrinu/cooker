@@ -106,11 +106,6 @@ export default function NutritionRanges({
           onChange={setProteinRange}
         />
       </div>
-      <p className="mt-4 text-small text-print-soft">
-        {basis === 'per100g'
-          ? 'Per 100 g compares light and rich dishes whatever the batch size.'
-          : 'For the whole dish, since most recipes don’t say how many they serve. A recipe whose ingredients weren’t all measured is kept while it could still pass.'}
-      </p>
     </div>
   )
 }

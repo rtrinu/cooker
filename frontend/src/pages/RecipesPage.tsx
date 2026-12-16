@@ -10,7 +10,7 @@ import RecipeListItem from '../components/RecipeListItem'
 import SearchForm from '../components/SearchForm'
 import { useSearchFeedback } from '../lib/searchFeedback'
 import { taxonomyLabel } from '../lib/labels'
-import { DIETS, ESTIMATE_NOTE, parseDiets, toggleDiet } from '../lib/diet'
+import { DIETS, parseDiets, toggleDiet } from '../lib/diet'
 import { usePageTitle } from '../lib/usePageTitle'
 import { nutritionFilterCount, nutritionLimits, readBasis } from '../lib/nutritionBasis'
 
@@ -199,14 +199,10 @@ export default function RecipesPage() {
                   </button>
                 ))}
               </div>
-              <p className="mt-4 text-small text-print-soft">{ESTIMATE_NOTE}</p>
             </fieldset>
 
             <div className="mt-7 border-t-2 print-rule border-dashed pt-5">
               <NutritionRanges params={params} setParams={setParams} />
-              <p className="mt-2 text-small text-print-soft">
-                Recipes with no nutrition data stay at the end of the list.
-              </p>
             </div>
 
             {hasFilters && (
