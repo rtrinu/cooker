@@ -4,6 +4,7 @@ from ninja import Router
 from ninja.errors import HttpError
 from ninja.pagination import PageNumberPagination, paginate
 
+from ..allergens import ALLERGEN_ORDER
 from ..finder import find_recipes, pantry_terms
 from ..models import DIET_FIELDS, Recipe
 from ..nutrition_filters import apply_nutrition_filters
@@ -24,7 +25,19 @@ def get_recipe_or_404(**lookup):
     return recipe
 
 
-def filter_cuisine_and_diet(recipes, cuisine=None, diet=None):
+def filter_cuisine_and_diet(recipes, cuisine=None, diet=None, free_from=None):
+    if free_from:
+        # Comma-separated allergen codes, none of which may be present. A list
+        # with gaps can't vouch for what it leaves out, so those recipes go.
+        for code in (part.strip() for part in free_from.split(",")):
+            if not code:
+                continue
+            if code not in ALLERGEN_ORDER:
+                raise HttpError(
+                    400, f"Unknown allergen '{code}'; use {', '.join(ALLERGEN_ORDER)}"
+                )
+            recipes = recipes.exclude(allergen_codes__contains=f",{code},")
+        recipes = recipes.filter(ingredients_incomplete=False)
     if cuisine:
         recipes = recipes.filter(cuisine=cuisine)
     if diet:
@@ -51,6 +64,7 @@ def list_recipes(
     contributor: str | None = None,
     tag: str | None = None,
     diet: str | None = None,
+    free_from: str | None = None,
     kcal_min: float | None = None,
     kcal_max: float | None = None,
     protein_min: float | None = None,
@@ -68,7 +82,7 @@ def list_recipes(
         # JSONField containment is not supported on SQLite, so fall back to a
         # text match against the serialized list. Good enough for filtering.
         recipes = recipes.filter(tags__icontains=tag)
-    recipes = filter_cuisine_and_diet(recipes, cuisine, diet)
+    recipes = filter_cuisine_and_diet(recipes, cuisine, diet, free_from)
     return apply_nutrition_filters(
         recipes,
         kcal_min=kcal_min,
@@ -88,6 +102,7 @@ def find_by_ingredients(
     mode: Literal["any", "most"] = "any",
     slugs: str | None = None,
     diet: str | None = None,
+    free_from: str | None = None,
     cuisine: str | None = None,
     kcal_min: float | None = None,
     kcal_max: float | None = None,
@@ -106,7 +121,7 @@ def find_by_ingredients(
     recipes = Recipe.objects.select_related("nutrition").prefetch_related(
         "ingredients__ingredient"
     )
-    recipes = filter_cuisine_and_diet(recipes, cuisine, diet)
+    recipes = filter_cuisine_and_diet(recipes, cuisine, diet, free_from)
     if any(v is not None for v in (kcal_min, kcal_max, protein_min, protein_max)):
         recipes = recipes.exclude(nutrition__isnull=True)
         if basis == "per100g":

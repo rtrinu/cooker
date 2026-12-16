@@ -214,6 +214,10 @@ class Recipe(models.Model):
     # still needs halal meat.
     is_halal = models.BooleanField(default=False, db_index=True)
     diet_contains = models.JSONField(default=list, blank=True)
+    # The 14 major allergens the ingredient lines name, estimated by
+    # ``recipes.allergens`` alongside the diet tags. Stored as ",eggs,milk,"
+    # so a "free from" filter is a substring test; ``allergens`` unpacks it.
+    allergen_codes = models.CharField(max_length=200, blank=True, default="")
 
     # Foods the directions use but no ingredient line names, found by
     # ``recipes.completeness`` whenever the dietary tags are estimated. A
@@ -233,6 +237,12 @@ class Recipe(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def allergens(self):
+        from .allergens import unpack
+
+        return unpack(self.allergen_codes)
 
     @property
     def diet(self):

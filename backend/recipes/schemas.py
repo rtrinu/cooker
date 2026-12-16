@@ -132,6 +132,9 @@ class RecipeListOut(Schema):
     # shellfish when a line names them. Estimates, not certifications.
     diet: list[str]
     diet_contains: list[str]
+    # Codes of the 14 major allergens the ingredient lines name (see
+    # ``recipes.allergens``). An estimate: check product labels.
+    allergens: list[str]
     # Foods the directions use but the ingredient list leaves out, and whether
     # there are enough of them to call the list incomplete.
     missing_ingredients: list[str]

@@ -270,3 +270,75 @@ class DietStorageTests(TestCase):
         recipe = Recipe.objects.get()
         self.assertEqual(recipe.diet, ["dairy-free", "nut-free"])
         self.assertEqual(recipe.diet_contains, ["pork"])
+
+
+class AllergenTests(SimpleTestCase):
+    def detect(self, *lines):
+        from .allergens import detect
+
+        return detect(lines)
+
+    def test_each_major_allergen_is_named(self):
+        cases = {
+            "2 stalks celery": "celery",
+            "2 cups all-purpose flour": "gluten",
+            "1 pound shrimp": "crustaceans",
+            "3 large eggs": "eggs",
+            "2 tablespoons fish sauce": "fish",
+            "1 cup lupini beans": "lupin",
+            "1 cup whole milk": "milk",
+            "1/4 cup oyster sauce": "molluscs",
+            "1 tablespoon Dijon mustard": "mustard",
+            "1/2 cup peanut butter": "peanuts",
+            "2 tablespoons tahini": "sesame",
+            "1 block firm tofu": "soya",
+            "1 cup dry white wine": "sulphites",
+            "1 cup chopped walnuts": "tree-nuts",
+        }
+        for line, code in cases.items():
+            self.assertEqual(self.detect(line), [code], line)
+
+    def test_look_alikes_are_not_allergens(self):
+        for line in (
+            "1 cup coconut milk", "1 teaspoon ground nutmeg", "1 butternut squash",
+            "1 cup almond milk", "1 eggplant", "8 oyster mushrooms",
+            "2 tablespoons soybean oil", "1 cup portobello mushrooms",
+            "2 tablespoons red wine vinegar", "1 piece dashi kombu (dried kelp)",
+        ):
+            found = self.detect(line)
+            # Almond milk is tree nuts, and wine vinegar still carries sulphites.
+            expected = {"1 cup almond milk": ["tree-nuts"],
+                        "2 tablespoons red wine vinegar": ["sulphites"]}.get(line, [])
+            self.assertEqual(found, expected, line)
+
+    def test_peanuts_are_not_tree_nuts(self):
+        self.assertEqual(self.detect("1 cup roasted peanuts"), ["peanuts"])
+        self.assertEqual(self.detect("1 cup mixed nuts"), ["tree-nuts"])
+
+
+class AllergenStorageTests(TestCase):
+    def test_compute_diet_stores_allergens_and_the_api_filters_by_them(self):
+        def recipe(name, *lines):
+            made = Recipe.objects.create(name=name, slug=name.lower().replace(" ", "-"))
+            for position, line in enumerate(lines, start=1):
+                ingredient, _ = Ingredient.objects.get_or_create(name=line.split()[-1])
+                RecipeIngredient.objects.create(
+                    recipe=made, ingredient=ingredient, raw_text=line, position=position
+                )
+            return made
+
+        cake = recipe("Cake", "2 cups flour", "3 eggs", "1 cup milk")
+        salad = recipe("Salad", "1 head lettuce", "1 tablespoon olive oil")
+        call_command("compute_diet", stdout=StringIO())
+        cake.refresh_from_db()
+        self.assertEqual(cake.allergens, ["gluten", "eggs", "milk"])
+
+        client = TestClient(api)
+        names = [r["name"] for r in client.get("/recipes/", query_params={"free_from": "eggs"}).json()["items"]]
+        self.assertEqual(names, [salad.name])
+        detail = client.get(f"/recipes/{cake.pk}").json()
+        self.assertEqual(detail["allergens"], ["gluten", "eggs", "milk"])
+        self.assertEqual(
+            client.get("/recipes/", query_params={"free_from": "chocolate"}).status_code, 400
+        )
+

@@ -146,6 +146,22 @@
           },
           {
             "in": "query",
+            "name": "free_from",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Free From"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
             "name": "kcal_min",
             "schema": {
               "anyOf": [
@@ -346,6 +362,22 @@
                 }
               ],
               "title": "Diet"
+            },
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "free_from",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Free From"
             },
             "required": false
           },
@@ -1104,6 +1136,13 @@
             "title": "Diet Contains",
             "type": "array"
           },
+          "allergens": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
           "missing_ingredients": {
             "items": {
               "type": "string"
@@ -1154,6 +1193,7 @@
           "license",
           "diet",
           "diet_contains",
+          "allergens",
           "missing_ingredients",
           "ingredients_incomplete",
           "nutrition_tier",
@@ -1399,6 +1439,13 @@
             "title": "Diet Contains",
             "type": "array"
           },
+          "allergens": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Allergens",
+            "type": "array"
+          },
           "missing_ingredients": {
             "items": {
               "type": "string"
@@ -1464,6 +1511,7 @@
           "license",
           "diet",
           "diet_contains",
+          "allergens",
           "missing_ingredients",
           "ingredients_incomplete",
           "nutrition_tier",

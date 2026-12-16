@@ -343,6 +343,8 @@ export interface components {
             diet: string[];
             /** Diet Contains */
             diet_contains: string[];
+            /** Allergens */
+            allergens: string[];
             /** Missing Ingredients */
             missing_ingredients: string[];
             /** Ingredients Incomplete */
@@ -432,6 +434,8 @@ export interface components {
             diet: string[];
             /** Diet Contains */
             diet_contains: string[];
+            /** Allergens */
+            allergens: string[];
             /** Missing Ingredients */
             missing_ingredients: string[];
             /** Ingredients Incomplete */
@@ -627,6 +631,7 @@ export interface operations {
                 contributor?: string | null;
                 tag?: string | null;
                 diet?: string | null;
+                free_from?: string | null;
                 kcal_min?: number | null;
                 kcal_max?: number | null;
                 protein_min?: number | null;
@@ -661,6 +666,7 @@ export interface operations {
                 mode?: "any" | "most";
                 slugs?: string | null;
                 diet?: string | null;
+                free_from?: string | null;
                 cuisine?: string | null;
                 kcal_min?: number | null;
                 kcal_max?: number | null;

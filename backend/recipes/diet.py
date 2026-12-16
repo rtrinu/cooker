@@ -261,6 +261,7 @@ DIET_UPDATE_FIELDS = (
     "is_nut_free",
     "is_halal",
     "diet_contains",
+    "allergen_codes",
     "missing_ingredients",
     "ingredients_incomplete",
 )
@@ -277,6 +278,7 @@ def apply_diet(recipe, lines):
     has too many such gaps no tag is claimed at all, because the rules cannot
     vouch for ingredients nobody wrote down.
     """
+    from .allergens import detect, pack
     from .models import DIET_FIELDS
 
     lines = list(lines)
@@ -284,7 +286,9 @@ def apply_diet(recipe, lines):
     recipe.missing_ingredients = missing
     recipe.ingredients_incomplete = is_incomplete(len(lines), missing)
 
-    profile = classify(lines + [MISSING_LINES.get(name, name) for name in missing])
+    every_line = lines + [MISSING_LINES.get(name, name) for name in missing]
+    profile = classify(every_line)
+    recipe.allergen_codes = pack(detect(every_line))
     if recipe.ingredients_incomplete:
         profile.tags = []
     for tag, field_name in DIET_FIELDS.items():
