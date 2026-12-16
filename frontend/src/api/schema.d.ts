@@ -285,6 +285,21 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** PhotoOut */
+        PhotoOut: {
+            /** Url */
+            url: string;
+            /** Kind */
+            kind: string;
+            /** Subject */
+            subject: string;
+            /** Credit */
+            credit: string;
+            /** License */
+            license: string;
+            /** Page Url */
+            page_url: string;
+        };
         /** RecipeListOut */
         RecipeListOut: {
             /** Id */
@@ -323,6 +338,7 @@ export interface components {
             collection: string;
             /** License */
             license: string;
+            photo?: components["schemas"]["PhotoOut"] | null;
             /** Diet */
             diet: string[];
             /** Diet Contains */
@@ -411,6 +427,7 @@ export interface components {
             collection: string;
             /** License */
             license: string;
+            photo?: components["schemas"]["PhotoOut"] | null;
             /** Diet */
             diet: string[];
             /** Diet Contains */

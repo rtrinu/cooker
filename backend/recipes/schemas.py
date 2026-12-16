@@ -90,6 +90,15 @@ class NutritionOut(Schema):
     warnings: list[str] = []
 
 
+class PhotoOut(Schema):
+    url: str
+    kind: str
+    subject: str
+    credit: str
+    license: str
+    page_url: str
+
+
 class RecipeListOut(Schema):
     id: int
     slug: str | None = None
@@ -109,6 +118,9 @@ class RecipeListOut(Schema):
     source_year: str
     collection: str
     license: str
+    # A picture: "recipe" is this recipe's own photo, "example" a freely
+    # licensed photo of the kind of dish (``photo_subject``), with its credit.
+    photo: PhotoOut | None = None
     # Dietary tags estimated from the ingredient lines, and pork, alcohol or
     # shellfish when a line names them. Estimates, not certifications.
     diet: list[str]
@@ -122,6 +134,19 @@ class RecipeListOut(Schema):
     # active nutrition filters this recipe only might meet.
     nutrition_tier: str
     nutrition_flags: list[str]
+
+    @staticmethod
+    def resolve_photo(obj):
+        if not getattr(obj, "photo_url", ""):
+            return None
+        return {
+            "url": obj.photo_url,
+            "kind": obj.photo_kind,
+            "subject": obj.photo_subject,
+            "credit": obj.photo_credit,
+            "license": obj.photo_license,
+            "page_url": obj.photo_page_url,
+        }
 
     @staticmethod
     def resolve_nutrition_tier(obj):

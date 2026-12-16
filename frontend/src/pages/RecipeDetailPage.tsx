@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { getRecipeBySlug } from '../api/client'
 import { Breadcrumb } from '../components/PageHero'
+import PhotoPrint from '../components/PhotoPrint'
 import { ButtonLink } from '../components/Button'
 import { ErrorState, RecipeSkeleton } from '../components/DataState'
 import NutritionFacts from '../components/NutritionFacts'
@@ -147,25 +148,30 @@ export default function RecipeDetailPage() {
             current={plainName(data.name)}
           />
 
-          <header className="mt-4">
-            <h1 className="hero-rise h-poster max-w-[18ch] text-cream">
-              <RecipeName name={data.name} />
-            </h1>
+          <header className="mt-4 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_auto]">
+            <div>
+              <h1 className="hero-rise h-poster max-w-[18ch] text-cream">
+                <RecipeName name={data.name} />
+              </h1>
 
-            {data.description && (
-              <p className="mt-6 max-w-[52ch] text-lead text-cream">
-                {data.description}
-              </p>
-            )}
-
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <ButtonLink to={resultHref} tone="quiet">
-                {pantryActive ? 'Back to results' : 'Browse all recipes'}
-              </ButtonLink>
-              {meta.length > 0 && (
-                <p className="meta-chip">{meta.join(' · ')}</p>
+              {data.description && (
+                <p className="mt-6 max-w-[52ch] text-lead text-cream">
+                  {data.description}
+                </p>
               )}
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <ButtonLink to={resultHref} tone="quiet">
+                  {pantryActive ? 'Back to results' : 'Browse all recipes'}
+                </ButtonLink>
+                {meta.length > 0 && (
+                  <p className="meta-chip">{meta.join(' · ')}</p>
+                )}
+              </div>
             </div>
+            {data.photo && (
+              <PhotoPrint photo={data.photo} name={plainName(data.name)} />
+            )}
           </header>
         </div>
       </section>

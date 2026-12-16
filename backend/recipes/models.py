@@ -187,6 +187,17 @@ class Recipe(models.Model):
     attribution = models.TextField(blank=True)
     collection = models.CharField(max_length=100, blank=True)
 
+    # A picture to show with the recipe, set by ``assign_photos`` (see
+    # ``recipes.dish_photos``). "recipe" is a photo of this very recipe (the
+    # USDA cards); "example" is a freely licensed photo of the kind of dish,
+    # so a cook can guess what to expect. Credit and licence go with it.
+    photo_url = models.URLField(max_length=500, blank=True)
+    photo_kind = models.CharField(max_length=10, blank=True)
+    photo_subject = models.CharField(max_length=200, blank=True)
+    photo_credit = models.CharField(max_length=300, blank=True)
+    photo_license = models.CharField(max_length=100, blank=True)
+    photo_page_url = models.URLField(max_length=500, blank=True)
+
     # Dietary tags estimated from the ingredient lines by ``recipes.diet``.
     # Each one is a claim that no blocking ingredient was found, never a
     # certification; ``diet_contains`` names pork, alcohol or shellfish when

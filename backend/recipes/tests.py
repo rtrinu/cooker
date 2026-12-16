@@ -3853,3 +3853,55 @@ class UnquoteNameTests(TestCase):
         for name, expected in cases.items():
             with self.subTest(name=name):
                 self.assertEqual(unquote_name(name), expected)
+
+
+class DishPhotoTests(TestCase):
+    def test_name_endings_longest_first(self):
+        from recipes.dish_photos import dish_terms
+
+        self.assertEqual(
+            dish_terms("Grandma's Easy Banana Bread II"),
+            ["easy banana bread", "banana bread", "bread"],
+        )
+        self.assertEqual(dish_terms("Lasagna with Spinach (Light)"), ["lasagna"])
+        self.assertEqual(dish_terms('"Spa"ctacular Pie - Make Ahead'), ["spactacular pie", "pie"])
+        # An ending never starts with a joining word.
+        self.assertNotIn("and cheese", dish_terms("Mac and Cheese"))
+
+    def test_dish_descriptions(self):
+        from recipes.dish_photos import is_dish
+
+        self.assertTrue(is_dish("Baked dessert"))
+        self.assertTrue(is_dish("Italian pasta dish"))
+        self.assertFalse(is_dish("Species of plant"))
+        self.assertFalse(is_dish("Domesticated bird"))
+        self.assertFalse(is_dish(""))
+
+    def test_photo_choice(self):
+        from types import SimpleNamespace
+
+        from recipes.dish_photos import photo_for
+
+        dishes = {
+            "banana bread": {"image": "https://x/bb.jpg", "article": "Banana bread",
+                             "artist": "A. Baker", "license": "CC BY 4.0",
+                             "file_page": "https://x/File:bb.jpg"},
+            "bread": {"image": "https://x/b.jpg", "article": "Bread",
+                      "license": "CC0", "file_page": "https://x/File:b.jpg"},
+        }
+        usda = {"PeppyQuinoaCACFPhomerecipe": {"image": "https://usda/pq.jpg"}}
+
+        loaf = SimpleNamespace(name="Easy Banana Bread", source="kaggle-64k", source_id="")
+        photo = photo_for(loaf, dishes, usda)
+        self.assertEqual(photo["photo_kind"], "example")
+        self.assertEqual(photo["photo_subject"], "Banana bread")
+        self.assertEqual(photo["photo_credit"], "A. Baker")
+
+        card = SimpleNamespace(name="Peppy Quinoa", source="usda-team-nutrition",
+                               source_id="PeppyQuinoaCACFPhomerecipe")
+        photo = photo_for(card, dishes, usda)
+        self.assertEqual((photo["photo_kind"], photo["photo_url"]), ("recipe", "https://usda/pq.jpg"))
+        self.assertEqual(photo["photo_license"], "Public domain")
+
+        odd = SimpleNamespace(name="Black Magic", source="kaggle-64k", source_id="")
+        self.assertEqual(photo_for(odd, dishes, usda)["photo_url"], "")
