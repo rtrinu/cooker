@@ -127,6 +127,15 @@ Still to do:
   at least 75% measured 17,846 recipes, complete panels 6,099; 13,707 names
   left. Also left out: MSG, gochujang, curry paste, lemon curd, pizza dough,
   gnocchi, sourdough starter, fresh tarragon (only dried in USDA).
+  Round 3 (282 aliases: salt-and-pepper pairs, liqueurs and vermouth, dry
+  beans and lentils, pasta shapes, cuts of lamb, beef and pork, hot dogs,
+  breadcrumbs, crackers, nuts, chocolate, salsas and spices) repointed 6,920
+  lines. Unmatched lines 29,650 → 22,713, at least 75% measured 17,846 →
+  18,461 recipes, complete panels 6,099 → 6,663; 12,924 names left. Also
+  left out: pepperoncini, pickle juice, French-fried onions, dry ranch and
+  Italian dressing mixes, crescent dough, ham hocks, prosciutto, adobo and
+  five-spice, sprinkles and food colouring, and "sausage" or "crackers" with
+  no kind given.
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.
