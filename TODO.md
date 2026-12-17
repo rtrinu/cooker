@@ -22,7 +22,7 @@ day or more.
 | 14 | ~~Make "Browse ingredients" more prominent~~ (done) | More people find the ingredient browser | S |
 | 15 | ~~Estimated time to make each recipe~~ (done) | Helps people choose what to cook | M–L |
 | 12 | ~~Landing page: no card flip in the "Only numbers someone measured" animation~~ (done) | Calmer homepage | S |
-| 9 | Recipe ranking by users: likes that raise a recipe's popularity | Helps people pick a recipe others trust | L |
+| 9 | Recipe ranking by users: likes that raise a recipe's popularity (waits for accounts) | Helps people pick a recipe others trust | L |
 | 8 | Smaller issues found along the way (see below) | Low | S each |
 
 Notes on the order:
@@ -232,6 +232,11 @@ Still to do:
 - [x] **Node version.** `engines` in `package.json` and `frontend/.nvmrc` (22).
 - [x] **README.** A top-level `README.md` covers setup from scratch, the
   rework commands, checks and the Windows notes.
+- [x] **Compound foods in the Finder.** "butter" ticked "peanut butter
+  cups" (2 Ingredient Reeses Brownies), and "peanut butter" ticked plain
+  butter. A word that makes another food (peanut, almond or apple butter;
+  coconut or oat milk; ice cream, cream of tartar, cream cheese) now keeps
+  the two apart, in the Finder and on the recipe page.
 - [x] **First search.** The server builds the Finder catalogue in a background
   thread as it starts (`warm_catalogue`, called from `wsgi.py` and
   `asgi.py`). The first search after a restart dropped from about 1.1–1.5 s
@@ -242,8 +247,8 @@ Still to do:
 Users can like a recipe. Likes raise its popularity, so recipes other people
 have cooked and liked are easier to find and more likely to be trusted.
 
-- [ ] Decide how a like is tied to a person: accounts, or one like per
-  browser without an account. Accounts make likes harder to game.
+- [x] **Decided: likes need an account.** Likes come with account creation,
+  which is planned separately; nothing here starts until accounts exist.
 - [ ] A like button on the recipe page and on Finder and recipe-list cards,
   with the count shown.
 - [ ] Store likes (a `RecipeLike` model, unique per user and recipe) and keep

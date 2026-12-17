@@ -117,6 +117,14 @@ class ApiTests(TestCase):
         detail = self.client.get(f"/recipes/{recipe.pk}").json()
         self.assertEqual([line["household"] for line in detail["ingredients"]], [False, True])
 
+    def test_finder_keeps_compound_foods_apart(self):
+        self._recipe_with("Reeses Brownies", ["Brownie mix", "Peanut butter cups"])
+        self._recipe_with("Toast", ["Bread", "Butter, salted"])
+        # Butter isn't peanut butter cups, and peanut butter isn't butter.
+        self.assertEqual(self._finder(ingredients="butter")["count"], 1)
+        names = [hit["recipe"]["name"] for hit in self._finder(ingredients="peanut butter")["items"]]
+        self.assertEqual(names, ["Reeses Brownies"])
+
     def test_finder_sees_ingredient_and_line_changes_after_a_search(self):
         self.assertEqual(self._finder(ingredients="cocoa")["count"], 0)
         # A save goes through Django's signals...

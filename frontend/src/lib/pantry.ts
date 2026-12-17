@@ -77,15 +77,56 @@ export function splitPantry(text: string) {
     .filter(Boolean)
 }
 
+// Words that turn a food into a different one: "peanut butter" is not butter
+// and "coconut milk" is not milk. Keep in step with COMPOUNDS in
+// backend/recipes/finder.py.
+const COMPOUNDS: Record<string, string[]> = {
+  butter: [
+    'peanut',
+    'nut',
+    'apple',
+    'cocoa',
+    'shea',
+    'sunflower',
+    'almond',
+    'cashew',
+    'pumpkin',
+    'bean',
+    'lettuce',
+    'coconut',
+    'soy',
+    'cookie',
+    'pecan',
+    'hazelnut',
+    'pistachio',
+    'walnut',
+  ],
+  milk: ['coconut', 'almond', 'soy', 'oat', 'rice', 'cashew', 'hemp'],
+  cream: ['ice', 'tartar', 'coconut', 'cheese'],
+  cheese: ['cream'],
+}
+
+function compoundApart(smaller: Set<string>, larger: Set<string>) {
+  return [...smaller].some((token) =>
+    (COMPOUNDS[token] ?? []).some(
+      (word) => larger.has(word) && !smaller.has(word),
+    ),
+  )
+}
+
 export function termsTouch(term: string, ingredient: string) {
   const a = pantryTokens(term)
   const b = pantryTokens(ingredient)
   if (!a.size || !b.size) {
     return false
   }
-  const aInB = [...a].every((token) => b.has(token))
-  const bInA = [...b].every((token) => a.has(token))
-  return aInB || bInA
+  if ([...a].every((token) => b.has(token))) {
+    return !compoundApart(a, b)
+  }
+  if ([...b].every((token) => a.has(token))) {
+    return !compoundApart(b, a)
+  }
+  return false
 }
 
 // The term being typed: suggestions describe only the text after the last

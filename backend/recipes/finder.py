@@ -72,11 +72,39 @@ def pantry_terms(raw):
     return terms
 
 
+# Words that turn a food into a different one: "peanut butter" is not butter
+# and "coconut milk" is not milk, so a pantry with one doesn't cover the other
+# (tokens are singular, as tokenize() leaves them). Keep in step with
+# COMPOUNDS in frontend/src/lib/pantry.ts.
+COMPOUNDS = {
+    "butter": frozenset({
+        "peanut", "nut", "apple", "cocoa", "shea", "sunflower", "almond",
+        "cashew", "pumpkin", "bean", "lettuce", "coconut", "soy", "cookie",
+        "pecan", "hazelnut", "pistachio", "walnut",
+    }),
+    "milk": frozenset({
+        "coconut", "almond", "soy", "oat", "rice", "cashew", "hemp",
+    }),
+    "cream": frozenset({"ice", "tartar", "coconut", "cheese"}),
+    "cheese": frozenset({"cream"}),
+}
+
+
+def compound_apart(smaller, larger):
+    """True when ``larger`` makes a word of ``smaller`` into another food."""
+    extra = larger - smaller
+    return any(COMPOUNDS.get(token, frozenset()) & extra for token in smaller)
+
+
 def terms_touch(left, right):
     """True when either token set describes the other, ignoring empty sets."""
     if not left or not right:
         return False
-    return left <= right or right <= left
+    if left <= right:
+        return not compound_apart(left, right)
+    if right <= left:
+        return not compound_apart(right, left)
+    return False
 
 
 # The catalogue the finder ranks against: every ingredient's tokens and every
@@ -205,9 +233,14 @@ def _touching_ingredients(term, catalogue):
     sets = [by_token.get(token, set()) for token in term.tokens]
     # The ingredient's tokens include every term token...
     touched = set.intersection(*sets) if all(sets) else set()
+    touched = {
+        pk for pk in touched
+        if not compound_apart(term.tokens, catalogue.ingredients[pk][1])
+    }
     # ...or the term's tokens include every ingredient token.
     for pk in set().union(*sets) - touched:
-        if catalogue.ingredients[pk][1] <= term.tokens:
+        tokens = catalogue.ingredients[pk][1]
+        if tokens <= term.tokens and not compound_apart(tokens, term.tokens):
             touched.add(pk)
     return touched
 

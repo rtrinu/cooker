@@ -5,6 +5,7 @@ import {
   ghostFor,
   pantryName,
   suggestionNames,
+  termsTouch,
 } from '../src/lib/pantry.ts'
 
 test('the current term is the text after the last comma', () => {
@@ -91,4 +92,14 @@ test('pantry names never pick a descriptor part', () => {
 test('pantry names prefer a part with a word starting the term', () => {
   assert.equal(pantryName('Oil, olive, salad or cooking', 'oli'), 'olive')
   assert.equal(pantryName('Cheese, cheddar, sharp', 'ched'), 'cheddar')
+})
+
+test('a compound food is not the food it names', () => {
+  assert.equal(termsTouch('butter', 'peanut butter cups'), false)
+  assert.equal(termsTouch('peanut butter', 'butter'), false)
+  assert.equal(termsTouch('milk', 'coconut milk'), false)
+  assert.equal(termsTouch('cream', 'cream of tartar'), false)
+  assert.equal(termsTouch('cheese', 'cream cheese'), false)
+  assert.equal(termsTouch('butter', 'unsalted butter'), true)
+  assert.equal(termsTouch('peanut butter', 'creamy peanut butter'), true)
 })
