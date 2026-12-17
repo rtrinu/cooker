@@ -136,6 +136,16 @@ Still to do:
   Italian dressing mixes, crescent dough, ham hocks, prosciutto, adobo and
   five-spice, sprinkles and food colouring, and "sausage" or "crackers" with
   no kind given.
+  Round 4 (300 aliases: salts, broths, dried beans and pasta shapes, cuts of
+  beef, pork and chicken, cooked chicken and turkey, pie crusts and puff
+  pastry, cake and pudding mixes, gelatin mixes, liqueurs, chiles, celery and
+  garlic wordings, canned tomatoes and corn) repointed 2,852 lines. Unmatched
+  lines 22,713 → 19,861, at least 75% measured 18,461 → 18,828 recipes,
+  complete panels 6,663 → 7,072; 12,208 names left. The next 300 names cover
+  only about 1,700 lines, so further gains need a general fix (brand names,
+  package sizes) rather than more aliases. Also left out: Swerve (no
+  erythritol row), light coconut milk, balsamic glaze, udon, halloumi, tater
+  tots, peanut butter chips, apple butter, Tajin, harissa and curry pastes.
 - [ ] **Frying oil (decided: leave unmeasured).** "Oil for frying" lines stay
   unmeasured on purpose. Counting the whole quart would be wrong, because most
   of it stays in the pan.
